@@ -833,16 +833,27 @@ $("paste-link").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.
 $("dlg-friends").addEventListener("close", () => { const m = $("dlg-friends").querySelector(".msg"); m.textContent = ""; m.classList.remove("show"); $("share-box").hidden = true; });
 
 // ---------- online: cloud save + friends that add both ways ----------
-const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("api")) || "__API_BASE__";
-const hasAPI = /^https?:\/\//.test(API);
+// Supabase project (config.js). Empty = offline: saves stay on this device, friends swap links.
+const CFG = window.BABYDEER_SUPABASE || {};
+const hasAPI = /^https:\/\/[^/]+$/.test(CFG.url || "") && !!CFG.key;
 let online = false, lastSync = 0, syncing = false;
-async function api(action, body = {}, keepalive = false) {
+async function rpc(fn, args, keepalive = false) {
   if (!hasAPI) throw new Error("offline");
-  const r = await fetch(`${API}/${action}`, { method: "POST", headers: { "content-type": "text/plain" }, keepalive,
-    body: JSON.stringify({ id: st.id, key: st.key, ...body }) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || "error"), { status: r.status });
+  const r = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, {
+    method: "POST", keepalive,
+    // new-style publishable keys (sb_...) go only in the apikey header; old anon JWTs also as a bearer token
+    headers: { "content-type": "application/json", apikey: CFG.key, ...(CFG.key.startsWith("sb_") ? {} : { authorization: `Bearer ${CFG.key}` }) },
+    body: JSON.stringify(args),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error((j && j.message) || "error"), { status: r.status });
   return j;
+}
+async function api(action, body = {}, keepalive = false) {
+  const me = { p_id: st.id, p_key: st.key };
+  if (action === "save") return { friends: await rpc("babydeer_save", { ...me, p_name: body.n, p_level: body.l, p_prog: body.prog, p_awws: body.awws, p_eq: body.e }, keepalive) };
+  if (action === "friend" || action === "unfriend") return { friends: await rpc("babydeer_friend", { ...me, p_friend: body.friend, p_add: action === "friend" }) };
+  throw new Error("unknown");
 }
 function applyFriends(list) {
   if (!Array.isArray(list)) return;
@@ -899,10 +910,8 @@ $("btn-loadcode").addEventListener("click", async () => {
   if (!loadArmed) { loadArmed = setTimeout(() => { loadArmed = 0; $("btn-loadcode").textContent = "Load"; }, 3000); $("btn-loadcode").textContent = "Sure?"; say("This replaces the deer on this device. Tap again to load.", true); return; }
   clearTimeout(loadArmed); loadArmed = 0; $("btn-loadcode").textContent = "Load";
   try {
-    const r = await fetch(`${API}/load`, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ id: m[1], key: m[2] }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    const v = j.save;
+    const v = await rpc("babydeer_load", { p_id: m[1], p_key: m[2] });
+    if (!v) throw new Error("none");
     Object.assign(st, { id: m[1], key: m[2], level: v.l, prog: v.prog, awws: v.awws, name: v.n || "", friends: [] });
     if (Array.isArray(v.e) && v.e.length === ITEMS.length) st.eq = v.e;
     document.querySelectorAll(".name-input").forEach((i) => (i.value = st.name));
