@@ -72,11 +72,12 @@
 <dialog id="dlg-friends" class="sheet" aria-labelledby="f-title">
   <div class="sheet-head"><h2 id="f-title">Friends</h2><button class="x" data-close aria-label="Close">✕</button></div>
   <div id="invite" class="invite" hidden></div>
+  <p class="sub online" id="online-status"></p>
   <label class="name-row">Your deer's name <input class="name-input" id="friends-name" maxlength="14" placeholder="Name your deer" autocomplete="off" spellcheck="false"></label>
   <button class="pill" id="btn-invite">Send my friend link ♡</button>
   <div class="link-box" id="share-box" hidden><input id="share-link" readonly aria-label="Your friend link"><button class="mini-btn" id="copy-link">Copy</button></div>
   <p class="msg" role="status" aria-live="polite"></p>
-  <p class="sub">Friends are added by swapping links: send yours, and ask your friend to send theirs back. Send it again any time to show your new level.</p>
+  <p class="sub" id="friends-how">Friends are added by swapping links: send yours, and ask your friend to send theirs back. Send it again any time to show your new level.</p>
   <div class="add-friend">
     <h3>Got a friend's link?</h3>
     <div class="link-box"><input id="paste-link" placeholder="Paste it here" autocomplete="off" spellcheck="false" aria-label="Friend's link"><button class="mini-btn" id="btn-add">Add</button></div>
@@ -88,6 +89,13 @@
   <div class="sheet-head"><h2 id="s-title">Settings</h2><button class="x" data-close aria-label="Close">✕</button></div>
   <div class="set-row"><span>Music</span><button class="switch" id="set-music" role="switch" aria-checked="true" aria-label="Music"></button></div>
   <div class="set-row"><span>Sound effects</span><button class="switch" id="set-sound" role="switch" aria-checked="true" aria-label="Sound effects"></button></div>
+  <div class="savecode" id="savecode-box" hidden>
+    <h3>Save code</h3>
+    <p class="sub">Your deer is saved online. Use this code to get her back on another phone or computer. Keep it secret, like a password.</p>
+    <div class="link-box"><input id="savecode" readonly aria-label="Your save code"><button class="mini-btn" id="copy-savecode">Copy</button></div>
+    <div class="link-box"><input id="loadcode" placeholder="Paste a save code" autocomplete="off" spellcheck="false" aria-label="Load a save code"><button class="mini-btn" id="btn-loadcode">Load</button></div>
+  </div>
+  <p class="msg" role="status" aria-live="polite"></p>
   <div class="danger">
     <h3>Start over</h3>
     <p class="sub">Your deer goes back to level 1 and loses her unlocked colors. Your friends list and her name stay.</p>

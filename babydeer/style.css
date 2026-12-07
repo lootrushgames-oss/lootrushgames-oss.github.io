@@ -199,3 +199,7 @@ dialog.sheet::backdrop { background: rgba(80,20,50,.18); }
 .add-friend h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .link-box[hidden] { display: none; }
 .invite .big-heart { font-size: 40px; color: var(--pink); margin: 0 !important; line-height: 1; }
+.online { margin: 0 0 8px; font-weight: 500; }
+.online.on { color: #2ea36f; }
+.savecode { margin-top: 16px; }
+.savecode h3 { margin: 0; font-size: 16px; }

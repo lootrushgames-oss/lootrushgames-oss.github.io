@@ -29,7 +29,8 @@ const RANKS = [
   [400, "Cuteness goddess"], [500, "Cuteness empress"], [700, "Queen of all the deer"], [1000, "Infinitely cute"],
 ];
 const BUTTON = [[0, "MAKE CUTER"], [10, "EVEN CUTER"], [20, "CUTER!!"], [30, "MORE CUTE"], [42, "CUTER!!!"], [50, "CUTER!!!!!"], [75, "♡ CUTER ♡"], [150, "∞ CUTER ∞"]];
-const pick = (table, L) => { let r = table[0][1]; for (const [l, v] of table) if (L >= l) r = v; return table === RANKS && L >= 2000 ? `${r} ×${Math.floor(L / 1000)}` : r; };
+const lv = (L) => (L + 1).toLocaleString("en");
+const pick = (table, L) => { let r = table[0][1]; for (const [l, v] of table) if (L >= l) r = v; return table === RANKS && L >= 1999 ? `${r} ×${Math.floor((L + 1) / 1000)}` : r; };
 
 // ---------- wardrobe items (unlock with levels, she picks what to wear) ----------
 const FURS = [["#c98652", "#a5673a", "Caramel"], ["#d9a06b", "#b9804c", "Honey"], ["#e0a890", "#c08670", "Rose gold"], ["#c9a0c8", "#a77fa6", "Lilac"],
@@ -97,18 +98,20 @@ function endlessNews(L) {
   return out;
 }
 function nextUnlock(L) {
-  for (let l = L + 1; l < L + 400; l++) { const n = levelNews(l); if (n.length) return `${n[0].toLowerCase()} (level ${l + 1})`; }
+  for (let l = L + 1; l < L + 400; l++) { const n = levelNews(l); if (n.length) return `${n[0].toLowerCase()} (level ${lv(l)})`; }
   return "even more cuteness";
 }
 
 // ---------- state ----------
 let st = { level: 0, prog: 0, awws: 0, sfx: true, music: true, name: "", eq: null, friends: [], id: "", newWardrobe: false };
 try { const s = JSON.parse(localStorage.getItem(SAVE) || "{}"); if ("muted" in s) { s.sfx = !s.muted; delete s.muted; } Object.assign(st, s); } catch {}
-if (!st.id) st.id = Math.random().toString(36).slice(2, 10);
+const randStr = (n, chars) => { const a = new Uint32Array(n); crypto.getRandomValues(a); return [...a].map((x) => chars[x % chars.length]).join(""); };
+if (!/^[a-z0-9]{6,16}$/.test(st.id || "")) st.id = randStr(10, "abcdefghijklmnopqrstuvwxyz0123456789");
+if (!/^[A-Za-z0-9]{16,48}$/.test(st.key || "")) st.key = randStr(24, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
 if (!Array.isArray(st.friends)) st.friends = [];
 if (!Array.isArray(st.eq) || st.eq.length !== ITEMS.length) st.eq = ITEMS.map((it) => { let b = 0; it.list.forEach((_, i) => { if (st.level >= it.at(i)) b = i; }); return b; });
-let saveTimer = 0, preview = false;
-const save = () => { if (preview) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => localStorage.setItem(SAVE, JSON.stringify(st)), 300); };
+let saveTimer = 0, preview = false, syncDirty = true;
+const save = () => { if (preview) return; syncDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => localStorage.setItem(SAVE, JSON.stringify(st)), 300); };
 
 // ---------- SVG drawing ----------
 const NOW = () => performance.now() / 1000;
@@ -435,7 +438,7 @@ function render() {
   $("bar").style.width = (st.prog / need(L) * 100).toFixed(1) + "%";
   $("awws").textContent = fmt(st.awws);
   $("next").textContent = `Next: ${nextUnlock(L)}`;
-  $("lvl").textContent = st.name ? `${st.name} · Level ${L + 1}` : `Level ${L + 1}`;
+  $("lvl").textContent = st.name ? `${st.name} · Level ${lv(L)}` : `Level ${lv(L)}`;
   $("btn-cute").textContent = pick(BUTTON, L);
   const rank = pick(RANKS, L), rk = $("rank");
   if (rk.textContent !== rank) { rk.textContent = rank; rk.classList.remove("pop"); void rk.offsetWidth; rk.classList.add("pop"); }
@@ -576,7 +579,7 @@ function levelUp(L) {
   if (!news.length) news.push(SWEET[L % SWEET.length]);
   news.forEach((t) => toast(`♡ ${t}!`));
   const [x, y] = stageCenter();
-  if (L % 10 === 0) { sfx.fanfare(); burst(x, y, 34, 0, 1.8); toast(`★ Level ${L + 1}! ${pick(RANKS, L)} ★`); }
+  if (L % 10 === 0) { sfx.fanfare(); burst(x, y, 34, 0, 1.8); toast(`★ Level ${lv(L)}! ${pick(RANKS, L)} ★`); }
   else { sfx.level(); burst(x, y, 14); }
 }
 function tap(px, py, boop = false) {
@@ -684,12 +687,12 @@ document.querySelectorAll(".name-input").forEach(bindName);
 function renderWardrobe() {
   const L = st.level;
   $("wardrobe-rows").innerHTML = ITEMS.map((it, n) => {
-    if (L < it.at(0)) return `<div class="row"><h3>${it.label}</h3><p class="locked-row">Unlocks at level ${it.at(0) + 1}</p></div>`;
+    if (L < it.at(0)) return `<div class="row"><h3>${it.label}</h3><p class="locked-row">Unlocks at level ${lv(it.at(0))}</p></div>`;
     const sw = it.list.map((v, i) => {
       const open = L >= it.at(i), sel = st.eq[n] === i;
       const bg = it.key === "sky" ? `linear-gradient(135deg, ${v[0]}, ${v[1]})` : v[0];
       return `<button class="sw${sel ? " sel" : ""}${open ? "" : " locked"}" data-n="${n}" data-i="${i}" style="--c:${bg}" ` +
-        `title="${open ? esc(nameOf(it, i)) : `Level ${it.at(i) + 1}`}" aria-label="${it.label} ${open ? esc(nameOf(it, i)) : `locked until level ${it.at(i) + 1}`}"${open ? "" : " disabled"}>${open ? "" : "🔒"}</button>`;
+        `title="${open ? esc(nameOf(it, i)) : `Level ${lv(it.at(i))}`}" aria-label="${it.label} ${open ? esc(nameOf(it, i)) : `locked until level ${lv(it.at(i))}`}"${open ? "" : " disabled"}>${open ? "" : "🔒"}</button>`;
     }).join("");
     return `<div class="row"><h3>${it.label} <span>${esc(nameOf(it, st.eq[n]))}</span></h3><div class="swatches">${sw}</div></div>`;
   }).join("");
@@ -726,14 +729,16 @@ function renderFriends() {
     const sky = look(f.e, f.l).sky;
     return `<li class="${f.me ? "me" : ""}"><span class="place">${i + 1}</span>` +
       `<div class="pic" style="background:linear-gradient(160deg, ${sky[0]}, ${sky[1]})">${miniDeer(f.l, f.e)}</div>` +
-      `<div class="who"><b>${esc(f.n)}${f.me ? " (you)" : ""}</b><span>Level ${f.l + 1} · ${esc(pick(RANKS, f.l))}</span>${f.me ? "" : `<small>updated ${ago(f.t)}</small>`}</div>` +
+      `<div class="who"><b>${esc(f.n)}${f.me ? " (you)" : ""}</b><span>Level ${lv(f.l)} · ${esc(pick(RANKS, f.l))}</span>${f.me ? "" : `<small>updated ${ago(f.t)}</small>`}</div>` +
       (f.me ? "" : `<button class="x small" data-remove="${esc(f.id)}" aria-label="Remove ${esc(f.n)}">✕</button>`) + `</li>`;
   }).join("");
   $("friends-empty").hidden = st.friends.length > 0;
 }
 $("friend-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-remove]"); if (!b) return;
-  st.friends = st.friends.filter((f) => f.id !== b.dataset.remove); save(); renderFriends();
+  const id = b.dataset.remove;
+  st.friends = st.friends.filter((f) => f.id !== id); save(); renderFriends();
+  if (online) api("unfriend", { friend: id }).then((j) => applyFriends(j.friends)).catch(() => {});
 });
 $("btn-friends").addEventListener("click", () => { $("invite").hidden = true; openFriends(); });
 // messages show inside whichever panel is open (a modal panel covers the toast)
@@ -750,7 +755,7 @@ async function copyText(text, input) {
 }
 $("btn-invite").addEventListener("click", async () => {
   if (!st.name) { const n = $("friends-name"); n.focus(); n.classList.add("want"); say("Give your deer a name first!", true); return; }
-  const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${st.level + 1}. Open this link to add me, then send me yours back:`;
+  const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${lv(st.level)}. Open this link to add me, then send me yours back:`;
   $("share-link").value = url; $("share-box").hidden = false;
   // the site plays the game inside a frame, where the share sheet is often blocked
   const fp = document.permissionsPolicy || document.featurePolicy;
@@ -779,19 +784,26 @@ function handleCode(code) {
   const old = st.friends.find((x) => x.id === f.id);
   if (old) {
     if (f.t >= old.t) Object.assign(old, f);
-    save(); renderFriends(); $("invite").hidden = true; say(`♡ Updated ${f.n}'s deer! Now level ${old.l + 1}.`); return true;
+    save(); renderFriends(); $("invite").hidden = true; say(`♡ Updated ${f.n}'s deer! Now level ${lv(old.l)}.`);
+    if (old.pending) addOnline(old.id, old.n);
+    return true;
   }
   pending = f;
   const sky = look(f.e, f.l).sky;
   $("invite").innerHTML = `<div class="pic big" style="background:linear-gradient(160deg, ${sky[0]}, ${sky[1]})">${miniDeer(f.l, f.e)}</div>` +
-    `<p><b>${esc(f.n)}</b> (level ${f.l + 1}) wants to be friends!</p>` +
+    `<p><b>${esc(f.n)}</b> (level ${lv(f.l)}) wants to be friends!</p>` +
     `<div class="invite-btns"><button class="pill" id="inv-yes">Add friend ♡</button><button class="pill ghost" id="inv-no">No thanks</button></div>`;
   $("invite").hidden = false;
   say(`Tap "Add friend" to add ${f.n}!`);
   $("invite").scrollIntoView({ block: "nearest", behavior: "smooth" });
   $("inv-yes").onclick = () => {
-    if (!st.friends.some((x) => x.id === pending.id)) st.friends.push(pending);
-    const n = pending.n; pending = null; save(); sfx.fanfare(); renderFriends();
+    if (!st.friends.some((x) => x.id === pending.id)) st.friends.push({ ...pending, pending: true });
+    const n = pending.n, fid = pending.id; pending = null; save(); sfx.fanfare(); renderFriends();
+    if (online) {
+      $("invite").innerHTML = `<p class="big-heart">♡</p><p><b>${esc(n)}</b> is your friend now!</p><p class="sub">Connecting…</p>`;
+      addOnline(fid, n, true);
+      return;
+    }
     // friends only travel by link, so ask them to send theirs back right away
     $("invite").innerHTML = `<p class="big-heart">♡</p><p><b>${esc(n)}</b> is your friend now!</p>` +
       `<p class="sub">Now send ${esc(n)} <b>your</b> link, so you show up in ${esc(n)}'s list too.</p>` +
@@ -820,6 +832,84 @@ $("btn-add").addEventListener("click", () => {
 $("paste-link").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("btn-add").click(); } });
 $("dlg-friends").addEventListener("close", () => { const m = $("dlg-friends").querySelector(".msg"); m.textContent = ""; m.classList.remove("show"); $("share-box").hidden = true; });
 
+// ---------- online: cloud save + friends that add both ways ----------
+const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("api")) || "__API_BASE__";
+const hasAPI = /^https?:\/\//.test(API);
+let online = false, lastSync = 0, syncing = false;
+async function api(action, body = {}, keepalive = false) {
+  if (!hasAPI) throw new Error("offline");
+  const r = await fetch(`${API}/${action}`, { method: "POST", headers: { "content-type": "text/plain" }, keepalive,
+    body: JSON.stringify({ id: st.id, key: st.key, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || "error"), { status: r.status });
+  return j;
+}
+function applyFriends(list) {
+  if (!Array.isArray(list)) return;
+  const live = new Map(list.map((f) => [f.id, f]));
+  // keep friends added by link that the server doesn't know yet (their game hasn't updated)
+  const waiting = st.friends.filter((f) => !live.has(f.id) && f.pending);
+  st.friends = [...list, ...waiting];
+  save(); if ($("dlg-friends").open) renderFriends();
+}
+async function addOnline(fid, name, fromInvite = false) {
+  try {
+    const j = await api("friend", { friend: fid }); applyFriends(j.friends);
+    if (fromInvite) { $("invite").innerHTML = `<p class="big-heart">♡</p><p><b>${esc(name)}</b> is your friend now!</p><p class="sub">You're in ${esc(name)}'s friends list too. Your levels update by themselves.</p>`; say(""); }
+  } catch (e) {
+    if (fromInvite) {
+      $("invite").innerHTML = `<p class="big-heart">♡</p><p><b>${esc(name)}</b> is your friend now!</p>` +
+        `<p class="sub">${esc(name)}'s game hasn't updated yet, so send ${esc(name)} <b>your</b> link too.</p>` +
+        `<button class="pill" id="inv-back">Send my link to ${esc(name)} ♡</button>`;
+      $("inv-back").onclick = () => $("btn-invite").click();
+    }
+  }
+}
+async function sync(keepalive = false) {
+  if (!hasAPI || preview || syncing) return;
+  syncing = true;
+  try {
+    const j = await api("save", { n: st.name, l: st.level, prog: st.prog, awws: st.awws, e: st.eq }, keepalive);
+    online = true; syncDirty = false; lastSync = Date.now();
+    applyFriends(j.friends);
+    for (const f of st.friends.filter((x) => x.pending)) await api("friend", { friend: f.id }).then((r) => applyFriends(r.friends)).catch(() => {});
+  } catch { online = false; }
+  syncing = false;
+  showOnline();
+}
+function showOnline() {
+  const el = $("online-status"); if (!el) return;
+  el.textContent = online ? "● Online: friends add each other and levels update by themselves." : hasAPI ? "○ Offline right now. Your deer is saved on this device." : "";
+  el.classList.toggle("on", online);
+  $("friends-how").textContent = online ? "Send your link to a friend. When they open it and tap Add friend, you're both in each other's lists, and your levels update by themselves."
+    : "Friends are added by swapping links: send yours, and ask your friend to send theirs back. Send it again any time to show your new level.";
+  $("savecode-box").hidden = !online;
+  if (online) $("savecode").value = `${st.id}-${st.key}`;
+}
+setInterval(() => { if (!document.hidden && (syncDirty && Date.now() - lastSync > 8000 || Date.now() - lastSync > 45000)) sync(); }, 2000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && syncDirty) sync(true); });
+$("btn-friends").addEventListener("click", () => sync());
+
+// save code: move your deer to another device
+$("copy-savecode").addEventListener("click", async () => { if (await copyText($("savecode").value, $("savecode"))) say("♡ Save code copied! Keep it secret."); });
+let loadArmed = 0;
+$("btn-loadcode").addEventListener("click", async () => {
+  const m = $("loadcode").value.trim().match(/^([a-z0-9]{6,16})-([A-Za-z0-9]{16,48})$/);
+  if (!m) { say("That save code doesn't look right.", true); return; }
+  if (!loadArmed) { loadArmed = setTimeout(() => { loadArmed = 0; $("btn-loadcode").textContent = "Load"; }, 3000); $("btn-loadcode").textContent = "Sure?"; say("This replaces the deer on this device. Tap again to load.", true); return; }
+  clearTimeout(loadArmed); loadArmed = 0; $("btn-loadcode").textContent = "Load";
+  try {
+    const r = await fetch(`${API}/load`, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ id: m[1], key: m[2] }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    const v = j.save;
+    Object.assign(st, { id: m[1], key: m[2], level: v.l, prog: v.prog, awws: v.awws, name: v.n || "", friends: [] });
+    if (Array.isArray(v.e) && v.e.length === ITEMS.length) st.eq = v.e;
+    document.querySelectorAll(".name-input").forEach((i) => (i.value = st.name));
+    save(); dirty = true; $("loadcode").value = ""; say("♡ Your deer is back!"); sync();
+  } catch { say("Couldn't load that save code. Check it and try again.", true); }
+});
+
 // ---------- start over ----------
 const resetBtn = $("btn-reset"); let armed = 0;
 const disarm = () => { clearTimeout(armed); armed = 0; resetBtn.textContent = "Start over"; resetBtn.classList.remove("armed"); };
@@ -837,4 +927,6 @@ if (qL !== null) { preview = true; st.level = Math.max(0, parseInt(qL, 10) || 0)
 
 render();
 checkInvite();
+showOnline();
+sync();
 requestAnimationFrame(loop);
