@@ -424,14 +424,15 @@ function tryFire(e, spread) {
   const muzzle = _o.clone().addScaledVector(_dir, 0.8).addScaledVector(_right, e.isPlayer ? 0.16 : 0.3).addScaledVector(_up, e.isPlayer ? -0.12 : -0.4);
   let anyHit = false, killed = false, headHit = false;
   const ends = [], claims = new Map();
+  const ab = e.isPlayer && aimbotOn && cheatsOK(); // owner aimbot: no spread, every hit is a headshot
   for (let p = 0; p < w.pellets; p++) {
-    _d.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(spread).add(_dir).normalize();
+    _d.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(ab ? 0 : spread).add(_dir).normalize();
     const wh = rayHit(_o, _d);
     let best = null, bestT = wh.t, bestHead = false;
     for (const f of fighters) {
       if (f === e || !f.alive) continue;
       const h = hitboxes(f, _o, _d, bestT);
-      if (h.t < bestT) { bestT = h.t; best = f; bestHead = h.head; }
+      if (h.t < bestT) { bestT = h.t; best = f; bestHead = h.head || ab; }
     }
     const end = _o.clone().addScaledVector(_d, Math.min(bestT, 300));
     if (p < 3 || e.isPlayer) { tracer(muzzle, end, e.isPlayer ? 0xfff2a8 : 0xffc2d2, w.id === 'longshot' ? 0.18 : 0.06); if (p < 3) ends.push([r2(end.x), r2(end.y), r2(end.z)]); }
