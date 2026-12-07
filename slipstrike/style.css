@@ -128,8 +128,8 @@ h3 small{display:block;text-transform:none;letter-spacing:0;font-weight:500;opac
 .seg button{background:#0d0a14;color:rgba(255,255,255,.7);border:0;border-right:1px solid rgba(255,255,255,.07);font:700 14px "Segoe UI",sans-serif;padding:7px 13px;cursor:pointer}
 .seg button:hover{color:#fff}
 .seg button.on{background:#ffd23f;color:#1b1430}
-#classPick{font-weight:700}
-#classPick small{font-weight:600;opacity:.55;margin-left:6px}
+#classPick,#classPick2{font-weight:700}
+#classPick small,#classPick2 small{font-weight:600;opacity:.55;margin-left:6px}
 .link{background:none;border:0;color:#ffd23f;text-decoration:underline;cursor:pointer;font:600 13px "Segoe UI",sans-serif}
 #menu .cta{display:block;margin:22px 0 0;width:100%;font:900 italic 30px/1 "Arial Black","Segoe UI Black",sans-serif;padding:16px;letter-spacing:.02em;
   text-transform:uppercase;border:0;border-radius:0;background:#ffd23f;color:#1b1430;cursor:pointer;box-shadow:0 5px 0 #a8831a}
@@ -213,5 +213,3 @@ h3 small{display:block;text-transform:none;letter-spacing:0;font-weight:500;opac
 @keyframes bindPulse{50%{background:#2a2140}}
 #bindHint{min-height:18px}
 #menu .tab{max-height:calc(100vh - 150px);overflow-y:auto}
-#aimbotTag{position:absolute;top:78px;left:50%;transform:translateX(-50%);font:800 11px "Segoe UI",sans-serif;letter-spacing:.12em;color:#ff5d6d;text-shadow:0 1px 2px #000}
-.tagbot.aim{background:rgba(255,93,109,.25);color:#ff8d99}

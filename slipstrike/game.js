@@ -424,15 +424,14 @@ function tryFire(e, spread) {
   const muzzle = _o.clone().addScaledVector(_dir, 0.8).addScaledVector(_right, e.isPlayer ? 0.16 : 0.3).addScaledVector(_up, e.isPlayer ? -0.12 : -0.4);
   let anyHit = false, killed = false, headHit = false;
   const ends = [], claims = new Map();
-  const ab = e.isPlayer && aimbotOn && cheatsOK(); // owner aimbot: no spread, every hit is a headshot
   for (let p = 0; p < w.pellets; p++) {
-    _d.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(ab ? 0 : spread).add(_dir).normalize();
+    _d.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(spread).add(_dir).normalize();
     const wh = rayHit(_o, _d);
     let best = null, bestT = wh.t, bestHead = false;
     for (const f of fighters) {
       if (f === e || !f.alive) continue;
       const h = hitboxes(f, _o, _d, bestT);
-      if (h.t < bestT) { bestT = h.t; best = f; bestHead = h.head || ab; }
+      if (h.t < bestT) { bestT = h.t; best = f; bestHead = h.head; }
     }
     const end = _o.clone().addScaledVector(_d, Math.min(bestT, 300));
     if (p < 3 || e.isPlayer) { tracer(muzzle, end, e.isPlayer ? 0xfff2a8 : 0xffc2d2, w.id === 'longshot' ? 0.18 : 0.06); if (p < 3) ends.push([r2(end.x), r2(end.y), r2(end.z)]); }
@@ -499,7 +498,7 @@ function damage(v, attacker, dmg, head) {
     attacker.kills++; attacker.streak++;
     if (attacker.alive) { attacker.hp = 100; if (attacker.kind === 'remote') net.send(net.connFor(attacker.id), { t: 'heal' }); } // full health on every kill
   }
-  const msg = { t: 'kill', k: attacker?.id ?? null, v: v.id, h: head, w: attacker?.w.name ?? '', ab: attacker && attacker.ab && attacker !== v ? 1 : 0 };
+  const msg = { t: 'kill', k: attacker?.id ?? null, v: v.id, h: head, w: attacker?.w.name ?? '' };
   onKill(msg);
   if (net.mode === 'host') { net.broadcast(msg); sendRoster(); }
   if (attacker && attacker.kills >= GOAL) endMatch();
@@ -518,9 +517,8 @@ function onKill(m) {
   if (authority() === false) { v.alive = false; if (k && k !== v) k.streak = (k.streak || 0) + 1; v.streak = 0; }
   if (v.avatar) v.avatar.visible = false;
   burst(new V3(v.pos.x, v.pos.y + 1, v.pos.z), v.color, 18, 6);
-  if (m.ab) killFeed(null, { name: `${v.name} is bad` }, false, '');
-  else killFeed(k, v, m.h, m.w);
-  if (v.isPlayer) { v.alive = false; v.killer = k; v.killedBad = !!m.ab; v.respawnT = RESPAWN; A.slide(false); }
+  killFeed(k, v, m.h, m.w);
+  if (v.isPlayer) { v.alive = false; v.killer = k; v.respawnT = RESPAWN; A.slide(false); }
   if (k && k.isPlayer && v !== k) {
     if (m.h) A.headCrunch(); A.killConfirm(m.h);
     if (!authority()) hitMarker(true, m.h);
@@ -779,19 +777,6 @@ const actionsFor = code => ACTIONS.map(x => x[0]).filter(a => binds[a].includes(
 function pressAction(a) {
   if (a === 'scoreboard') { if (running) $('scoreboard').hidden = false; return; }
   if (!running || paused || !player) return;
-  if (a === 'aimbot') {
-    if (!isOwner) return;
-    if (!cheatsOK()) {
-      const why = 'Off in public Quick Play. Use Practice offline or a private game with friends.';
-      banner('Aimbot is off in this match', why); return;
-    }
-    aimbotOn = !aimbotOn; if (aimbotOn && net.online) abSession = true; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui();
-    // online: everyone in the match is told
-    abFeed(player, aimbotOn);
-    if (net.mode === 'host') net.broadcast({ t: 'ab', id: player.id, on: aimbotOn });
-    else if (net.mode === 'client') net.sendHost({ t: 'ab', on: aimbotOn });
-    return;
-  }
   if (a === 'fire') fireQueued = 0.15;
   if (a === 'reload') startReload(player);
   if (a === 'primary') swapTo(player, 0);
@@ -808,7 +793,6 @@ addEventListener('keydown', e => {
   if (running && (e.code === 'Tab' || e.code === 'Space' || actionsFor(e.code).length)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (e.code === 'KeyX' && isOwner && !actionsFor('KeyX').length) { if (e.shiftKey) revealAimbot(); else pressAction('aimbot'); }
   actionsFor(e.code).forEach(pressAction);
 });
 addEventListener('keyup', e => release(e.code));
@@ -946,7 +930,6 @@ function updateHud(dt) {
   $('crosshair').style.setProperty('--g', `${(currentSpread(p) * 320 + 3).toFixed(1)}px`);
   $('crosshair').style.opacity = vm.ads > 0.5 ? 0 : 1;
   $('scope').classList.toggle('on', scoped(p.w) && vm.ads > 0.85);
-  $('aimbotTag').hidden = !(aimbotOn && cheatsOK());
   if (!$('scoreboard').hidden && (sbT -= dt) <= 0) { sbT = 0.25; $('sbTable').innerHTML = BOARD_HEAD + boardRows(); }
 }
 
@@ -1046,14 +1029,10 @@ function buildMenu() {
   $('practiceBtn').addEventListener('click', practice);
   $('offlineBtn').addEventListener('click', playOffline);
   $('resetBinds').addEventListener('click', () => { delete prefs.binds; savePrefs(); loadBinds(); drawBinds(); A.ui(); });
-  drawBinds(); buildCustom(); showOwner();
-  // owner unlock: open the game once with ?owner=CODE (nothing in the menus); ?owner=off locks it again
-  const oc = new URLSearchParams(location.search).get('owner');
-  if (oc) {
-    history.replaceState(null, '', location.pathname);
-    if (oc === 'off') { localStorage.removeItem('ss_owner'); isOwner = false; showOwner(); }
-    else unlockOwner(oc).then(ok => { if (ok) banner('Owner tools unlocked', 'Press X in a match'); });
-  }
+  drawBinds(); buildCustom();
+  // the old owner unlock is gone: forget any stored unlock and strip a leftover ?owner= link
+  localStorage.removeItem('ss_owner');
+  if (new URLSearchParams(location.search).has('owner')) history.replaceState(null, '', location.pathname);
   $('resumeBtn').addEventListener('click', resume);
   $('leaveBtn').addEventListener('click', () => leaveMatch());
   $('copyLink').addEventListener('click', copyInvite);
@@ -1075,69 +1054,15 @@ const MAX_PLAYERS = 10;
 const hello = () => ({ t: 'hello', name: myName || 'Player', wi: primaryIdx, v: 2 });
 const randomMap = () => MAPS[(Math.random() * MAPS.length) | 0];
 // match rules: public / quick practice use PUBLIC_CFG; custom games use the Custom tab
-const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300, cheats: false };
+const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300 };
 const custom = Object.assign({ ...PUBLIC_CFG, bots: 5 }, prefs.custom || {});
 let cfg = { ...PUBLIC_CFG };
 function useCfg(c) {
-  cfg = { ...c }; aimbotOn = false; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
+  cfg = { ...c }; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
 }
 const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
 const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
-function abFeed(f, on) { if (!f) return; f.ab = on; }
-// the owner's aimbot use is revealed to everyone: on Shift+X, when the owner leaves, or after 3 matches
-let abSession = false, abRevealed = false, abMatches = 0;
-function resetReveal() { abSession = false; abRevealed = false; abMatches = 0; }
-function showReveal(f) {
-  if (!f) return;
-  banner(`${esc(f.name)} had aimbot on the whole time!`, 'All those "is bad" kills? Aimbot.'); bannerT = 6;
-  killFeed(null, { name: `${f.name} had aimbot on` }, false, '');
-}
-function revealAimbot() {
-  if (!abSession || abRevealed || !player) return false;
-  abRevealed = true; showReveal(player);
-  if (net.mode === 'host') net.broadcast({ t: 'rv', id: player.id });
-  else if (net.mode === 'client') net.sendHost({ t: 'rv' });
-  return net.online;
-}
-function matchEnded() { if (abSession && !abRevealed && ++abMatches >= 3) revealAimbot(); }
 function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min`; }
-// host aimbot: offline any time; online only for the host of a private game with it switched on (never public)
-let aimbotOn = false;
-// only the game's owner: unlocked once per browser with the owner code (Settings), stored as its hash
-const OWNER_HASH = '73a20aed320086e22e513529bf61d8c95afc158e05add66fa698206acd160946';
-let isOwner = localStorage.getItem('ss_owner') === OWNER_HASH;
-async function unlockOwner(code) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase()));
-  const hx = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
-  if (hx !== OWNER_HASH) return false;
-  localStorage.setItem('ss_owner', hx); isOwner = true; showOwner(); return true;
-}
-function showOwner() { }
-const cheatsOK = () => isOwner && (net.mode === 'offline' || net.isPrivate);
-const _ah = new V3(), _ae = new V3();
-function aimbot(dt) {
-  if (!aimbotOn || !cheatsOK() || !player.alive || paused) return;
-  if (!(held('aim') || held('fire'))) return;
-  eyePos(player, _ae);
-  let best = null, bestA = 1.6, by = 0, bp = 0;
-  const fy = player.yaw, fp = player.pitch + player.recoil;
-  for (const f of fighters) {
-    if (f === player || !f.alive) continue;
-    _ah.set(f.pos.x, f.pos.y + f.h - 0.21, f.pos.z);
-    const dx = _ah.x - _ae.x, dy = _ah.y - _ae.y, dz = _ah.z - _ae.z, hd = Math.hypot(dx, dz), dist = Math.hypot(hd, dy);
-    if (dist > 120) continue;
-    const yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, hd);
-    const ang = Math.hypot(angDiff(yaw, fy), pitch - fp);
-    if (ang >= bestA) continue;
-    _d.set(dx / dist, dy / dist, dz / dist);
-    if (rayWorld(_ae, _d, dist) < dist - 0.3) continue;
-    best = f; bestA = ang; by = yaw; bp = pitch;
-  }
-  if (!best) return;
-  const k = Math.min(1, dt * 30);
-  player.yaw += angDiff(by, player.yaw) * k;
-  player.pitch = clamp(player.pitch + (bp - player.recoil - player.pitch) * k, -1.5, 1.5);
-}
 function clearFighters() { for (const f of fighters) if (f.avatar) scene.remove(f.avatar); fighters = []; }
 function enterGame() {
   A.initAudio(); A.warmGunshots([...WEAPONS, SECONDARY].map(w => w.snd));
@@ -1193,7 +1118,6 @@ function updateRoomInfo() {
 // ---------------- host (also used for offline practice)
 let botSeq = 0;
 function startHost() {
-  resetReveal();
   clearFighters(); botSeq = 0;
   player = new Fighter('H', myName || 'You', HUMAN_COLORS[0], 'local', WEAPONS[primaryIdx]);
   fighters = [player];
@@ -1240,7 +1164,7 @@ function startHostMatch(m) {
   if (net.mode === 'host') net.broadcast({ t: 'match', map: map.id, mt: matchT, g: GOAL, r: roster() });
   if (running && !locked && !paused) lockPointer();
 }
-function roster() { return fighters.map(f => ({ id: f.id, n: f.name, c: f.color, b: f.isBot ? 1 : 0, wi: WEAPONS.indexOf(f.defs[0]), k: f.kills, d: f.deaths, a: f.ab ? 1 : 0 })); }
+function roster() { return fighters.map(f => ({ id: f.id, n: f.name, c: f.color, b: f.isBot ? 1 : 0, wi: WEAPONS.indexOf(f.defs[0]), k: f.kills, d: f.deaths })); }
 function sendRoster() { if (net.mode === 'host') net.broadcast({ t: 'roster', r: roster() }); }
 function onHostData(conn, m) {
   if (!m || typeof m !== 'object') return;
@@ -1266,8 +1190,6 @@ function onHostData(conn, m) {
     case 'shot': if (f) { m.id = f.id; remoteShot(m); net.broadcast(m, conn); } break;
     case 'hit': { const v = byId(m.v); if (f && v && f.alive && v !== f) damage(v, f, clamp(+m.d || 0, 0, 260), !!m.h); break; }
     case 'fell': if (f && f.alive) damage(f, null, 999, false); break;
-    case 'rv': if (f && net.isPrivate) { net.broadcast({ t: 'rv', id: f.id }); showReveal(f); } break;
-    case 'ab': if (f && net.isPrivate) { net.broadcast({ t: 'ab', id: f.id, on: !!m.on }); abFeed(f, !!m.on); } break;
     case 'lo': if (f && WEAPONS[m.wi]) { f.defs[0] = WEAPONS[m.wi]; f.slots[0] = { ammo: WEAPONS[m.wi].mag, reloadT: 0, seq: 0 }; sendRoster(); } break;
   }
 }
@@ -1279,7 +1201,6 @@ function snapshot() {
 let myId = null;
 let clientRules = '';
 function startClient(w) {
-  resetReveal();
   clearFighters();
   myId = w.you;
   player = new Fighter(myId, myName || 'You', 0xffd23f, 'local', WEAPONS[primaryIdx]);
@@ -1302,7 +1223,7 @@ function syncRoster(r) {
     if (e.id === myId) { player.kills = e.k; player.deaths = e.d; player.color = e.c; continue; }
     let f = byId(e.id);
     if (!f) { f = new Fighter(e.id, e.n, e.c, 'remote', WEAPONS[e.wi] || WEAPONS[0], !!e.b); f.alive = false; f.avatar.visible = false; fighters.push(f); }
-    f.kills = e.k; f.deaths = e.d; f.ab = !!e.a;
+    f.kills = e.k; f.deaths = e.d;
     if (WEAPONS[e.wi] && f.defs[0] !== WEAPONS[e.wi]) f.defs[0] = WEAPONS[e.wi];
   }
   for (const f of [...fighters]) if (!f.isPlayer && !seen.has(f.id)) { scene.remove(f.avatar); fighters = fighters.filter(x => x !== f); }
@@ -1331,8 +1252,6 @@ function onClientData(m) {
     case 'kill': onKill(m); break;
     case 'hurt': { const a = m.a ? byId(m.a) : null; localHurt(a, m.h, m.hp); break; }
     case 'heal': player.hp = 100; break;
-    case 'ab': abFeed(m.id === myId ? player : byId(m.id), !!m.on); break;
-    case 'rv': if (m.id !== myId) showReveal(byId(m.id)); break;
     case 'spawn': {
       player.pos.set(...m.p); player.vel.set(0, 0, 0); player.yaw = m.yaw; player.pitch = 0; player.h = STAND_H; player.recoil = 0;
       player.hp = 100; player.alive = true; player.killer = null;
@@ -1348,7 +1267,7 @@ function onClientData(m) {
       if (!paused) lockPointer();
       break;
     }
-    case 'end': interT = m.next || 8; showBoard(m.rows, m.next); matchEnded(); break;
+    case 'end': interT = m.next || 8; showBoard(m.rows, m.next); break;
   }
 }
 function pushState(f, s) {
@@ -1373,7 +1292,6 @@ function puppetTick(f, now) {
   }
 }
 function leaveMatch(msg) {
-  if (!msg && revealAimbot()) { setTimeout(() => leaveMatch(), 400); return; }
   net.leave(); running = false; paused = false; interT = 0; A.slide(false);
   if (document.pointerLockElement) document.exitPointerLock();
   clearFighters(); player = null;
@@ -1403,7 +1321,6 @@ function endMatch() {
   interT = 8; A.slide(false);
   const rows = boardRows(true);
   showBoard(rows, 8);
-  matchEnded();
   if (net.mode === 'host') net.broadcast({ t: 'end', rows, next: 8 });
 }
 function showBoard(rows, next) {
@@ -1443,7 +1360,6 @@ function step(dt) {
   fireQueued -= dt;
   if (player.alive) {
     readPlayerInput();
-    aimbot(dt);
     const want = !paused && $('over').hidden && (player.w.auto ? held('fire') : fireQueued > 0);
     if (want && tryFire(player, currentSpread(player))) fireQueued = 0;
   }
@@ -1538,8 +1454,7 @@ function render(dt) {
   if (player && running && !hud.hidden) updateHud(dt);
   if (player && running && !player.alive && $('over').hidden) {
     $('banner').style.opacity = 1;
-    $('banner').innerHTML = player.killedBad ? `You're bad<small>respawning in ${Math.max(0, player.respawnT).toFixed(1)}</small>`
-      : player.killer ? `You were eliminated<small>by ${esc(player.killer.name)} · respawning in ${Math.max(0, player.respawnT).toFixed(1)}</small>`
+    $('banner').innerHTML = player.killer ? `You were eliminated<small>by ${esc(player.killer.name)} · respawning in ${Math.max(0, player.respawnT).toFixed(1)}</small>`
       : player.deaths ? `You were eliminated<small>respawning…</small>` : `${esc(map.name)}<small>Spawning…</small>`;
   }
   if (!$('over').hidden && overNextT > 0) { overNextT -= dt; $('overNext').textContent = `Next match in ${Math.max(0, Math.ceil(overNextT))}…`; }
@@ -1560,7 +1475,7 @@ function frame() {
 requestAnimationFrame(frame);
 // keep hosting when the tab is in the background (requestAnimationFrame stops there)
 setInterval(() => { if (running && player && net.mode === 'host' && performance.now() - lastFrame > 250) step(0.05); }, 50);
-addEventListener('beforeunload', () => { revealAimbot(); net.leave(); });
+addEventListener('beforeunload', () => net.leave());
 
 // debug handle for automated testing
 window.__ss = {
