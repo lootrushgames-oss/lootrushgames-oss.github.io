@@ -223,18 +223,12 @@ function initGlobe(){
     .polygonLabel(f => {
       const g = guessOf(f);
       const name = f.properties.n;
-      if (!g) return `<div class="glabel">${name}</div>`;
+      if (!g) return '';                          // never reveal unguessed names
       if (g.km < 0) return `<div class="glabel"><b>${name}</b> · found it!</div>`;
       return `<div class="glabel"><b>${name}</b> · ${tempFor(g.km).t} · ${fmtKm(g.km)}</div>`;
     })
-    .onPolygonHover(f => { hovered = f; refreshGlobe(); el.style.cursor = f ? 'pointer' : ''; })
-    .onPolygonClick(f => {
-      if (!f || game.won) return;
-      if (guessOf(f)) { toast(`Already guessed ${f.properties.n}`); return; }
-      $('#guess-input').value = f.properties.n;
-      hideSuggest();
-      toast(`Tap Guess to try ${f.properties.n}`);
-    });
+    .onPolygonHover(f => { hovered = f && guessOf(f) ? f : null; refreshGlobe(); el.style.cursor = hovered ? 'pointer' : ''; })
+    .onPolygonClick(f => { if (f && guessOf(f)) flyTo(f); });
 
   const mat = world.globeMaterial();
   mat.color && mat.color.set('#bfe0f2');
@@ -318,7 +312,7 @@ function render(){
   }
 
   $('#guess-input').disabled = $('#guess-btn').disabled = game.won;
-  $('#guess-input').placeholder = game.won ? (mode === 'daily' ? 'Come back tomorrow for a new country' : 'Tap ∞ for another round') : 'Type a country or tap the globe';
+  $('#guess-input').placeholder = game.won ? (mode === 'daily' ? 'Come back tomorrow for a new country' : 'Tap ∞ for another round') : 'Type a country';
   refreshGlobe();
 }
 
