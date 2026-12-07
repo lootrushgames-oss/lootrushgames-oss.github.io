@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* LootRush: opened directly? show it on the site, with the ads around the game */ if (window.top === window.self) location.replace('../play.html?focus=warmer');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Warmer: find the mystery country</title>
 <meta name="description" content="A new mystery country every day. Guess anywhere on the globe and every guess tells you how warm you are.">
@@ -16,13 +15,18 @@
 <body>
 <div id="app">
   <header class="top">
-    <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+    <div class="top-left">
+      <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.3-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
     <div class="brand">
       <span class="logo">WARMER</span>
       <span class="mode-tag" id="mode-tag">Daily #1</span>
     </div>
     <div class="top-right">
-      <button class="icon-btn" id="btn-mode" aria-label="Switch mode" title="Practice mode">∞</button>
+      <button class="icon-btn" id="btn-mode" aria-label="New custom game" title="Custom game: bots, difficulty, region">∞</button>
       <button class="icon-btn" id="btn-stats" aria-label="Stats">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
       </button>
@@ -54,6 +58,7 @@
       <span id="guess-count">0 guesses</span>
       <button type="button" class="link-btn" id="btn-hint">Need a hint?</button>
     </div>
+    <div id="rivals" hidden aria-label="Rival bots"></div>
     <ol id="guess-list"></ol>
   </section>
 </div>
@@ -69,7 +74,7 @@
   <div class="scale">
     <span style="--c:#4a78d8">Freezing</span><span style="--c:#7fb3e6">Cold</span><span style="--c:#f2d36b">Mild</span><span style="--c:#ffa040">Warm</span><span style="--c:#ff6a3d">Hot</span><span style="--c:#d6232f">Scorching</span>
   </div>
-  <p class="small">A new daily country at midnight. Tap <b>∞</b> for unlimited practice rounds.</p>
+  <p class="small">A new daily country at midnight. Tap <b>∞</b> for custom games: race up to 5 bots, pick their skill, or stick to one region. The gear button lets you change keyboard shortcuts, units and more.</p>
   <button class="go wide" data-close>Let's play</button>
 </dialog>
 
@@ -89,6 +94,44 @@
     <button class="go" id="btn-share" hidden>Share result</button>
     <button class="go ghost" id="btn-practice" hidden>Play practice</button>
     <button class="go ghost" data-close>Close</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-custom">
+  <h2>Custom game</h2>
+  <div class="field">
+    <label>Rival bots</label>
+    <div class="seg" id="cg-bots"><button data-v="0">None</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+  </div>
+  <div class="field">
+    <label>Bot skill</label>
+    <div class="seg" id="cg-skill"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
+  </div>
+  <div class="field">
+    <label for="cg-region">Mystery country is in</label>
+    <select id="cg-region"></select>
+  </div>
+  <p class="small" id="cg-summary"></p>
+  <p class="small">Custom games don't count toward your daily stats or streak.</p>
+  <div class="dlg-actions">
+    <button class="go" id="cg-start">Start game</button>
+    <button class="go ghost" id="cg-daily" hidden>Back to daily</button>
+    <button class="go ghost" data-close>Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <h2>Settings</h2>
+  <h3>Keyboard shortcuts</h3>
+  <p class="small">Click a key to change it, then press the new key. Esc cancels, Backspace clears. Shortcuts don't fire while you're typing a guess.</p>
+  <div id="keybinds" class="keybinds"></div>
+  <h3>Game</h3>
+  <div class="set-row"><span>Distance units</span><div class="seg small-seg" id="set-units"><button data-v="km">km</button><button data-v="mi">miles</button></div></div>
+  <label class="set-row"><span>Spin the globe when the page opens</span><input type="checkbox" id="set-spin" class="switch"></label>
+  <label class="set-row"><span>Show country borders<small>Turn off for a harder game: unguessed land is one shape</small></span><input type="checkbox" id="set-borders" class="switch"></label>
+  <div class="dlg-actions">
+    <button class="go ghost" id="set-reset">Reset to defaults</button>
+    <button class="go" data-close>Done</button>
   </div>
 </dialog>
 

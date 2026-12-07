@@ -113,3 +113,36 @@ dialog h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:va
 .glabel{background:#fff;color:var(--ink);padding:5px 10px;border-radius:9px;font:600 13px "Bricolage Grotesque",system-ui,sans-serif;
   box-shadow:0 4px 14px rgba(60,30,10,.18);white-space:nowrap}
 #suggest li.dym{cursor:default;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ember-dark);padding:6px 10px 2px;background:none}
+
+.top-left{display:flex;gap:8px}
+#rivals{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.rival{display:grid;grid-template-columns:22px auto auto auto;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;
+  background:var(--bg);border:2px solid var(--line);font-size:.8rem;font-weight:700}
+.rival .ava{width:22px;height:22px;border-radius:50%;background:var(--bc);color:#fff;display:grid;place-items:center;font-size:.72rem;font-weight:800}
+.rival .rt{display:flex;align-items:center;gap:4px;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.rival .rt i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rival .rg{font-variant-numeric:tabular-nums;color:var(--mute);font-size:.72rem}
+.rival .rg::after{content:' guesses'}
+.rival.won{border-color:#d6232f;background:#fff0ee}
+.field{margin:14px 0}
+.field>label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:700;font-size:.9rem}
+.seg button.on{background:var(--ink);color:#fff}
+.seg.off{opacity:.4;pointer-events:none}
+.small-seg{flex:0 0 auto;min-width:140px}
+.small-seg button{padding:5px 10px}
+select{width:100%;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-weight:600;padding:0 10px;color:var(--ink)}
+#dlg-settings{max-height:88dvh;overflow:auto}
+.keybinds{display:grid;gap:4px}
+.kb-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;padding:3px 0}
+.kb{min-width:64px;height:32px;border-radius:9px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font-weight:800;font-size:.85rem;padding:0 10px}
+.kb:hover{border-color:var(--ember)}
+.kb.cap{border-color:var(--ember);background:#fff1e8;color:var(--ember-dark);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,61,.2)}}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem;font-weight:600;cursor:pointer}
+.set-row small{display:block;font-weight:400;color:var(--mute);font-size:.78rem;margin-top:2px}
+.switch{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .15s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s}
+.switch:checked{background:var(--ember)}
+.switch:checked::after{transform:translateX(18px)}

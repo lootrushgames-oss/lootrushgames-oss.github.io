@@ -71,7 +71,10 @@ function colorFor(km){                            // smooth gradient between sto
   }
   return STOPS[STOPS.length - 1].c;
 }
-const fmtKm = km => km === 0 ? '0 km' : (km < 10 ? '<10 km' : Math.round(km).toLocaleString() + ' km');
+const fmtKm = km => {
+  const mi = settings && settings.units === 'mi', u = mi ? ' mi' : ' km', v = mi ? km * 0.621371 : km;
+  return km === 0 ? '0' + u : (v < 10 ? '<10' + u : Math.round(v).toLocaleString() + u);
+};
 
 // ---------- geometry ----------
 function prepGeom(f){
@@ -136,9 +139,49 @@ function borderDistance(a, b){                    // km between nearest borders
 // ---------- state ----------
 let features = [], byName = new Map(), searchIndex = [], answerPool = [];
 let world = null;
-let mode = 'daily';
-let game = null;          // { answer, guesses:[{name, km}], hints, won, day }
+let mode = 'daily';        // 'daily' | 'custom'
+let game = null;          // { answer, guesses:[{f, km}], hints, won, lost, day, bots }
 let store = loadStore();
+let DIST = null, fIndex = new Map();
+function distKm(a, b){
+  if (a === b) return 0;
+  const i = fIndex.get(a), j = fIndex.get(b);
+  if (!DIST || i === undefined || j === undefined) return borderDistance(a, b);
+  const [x, y] = i < j ? [i, j] : [j, i], n = DIST.n;
+  return DIST.d[x * n - x * (x + 1) / 2 + (y - x - 1)];
+}
+
+// settings + key bindings
+const ACTIONS = [
+  ['focus', 'Jump to the guess box', '/'],
+  ['hint', 'Use a hint', 'h'],
+  ['newgame', 'New custom game', 'n'],
+  ['daily', 'Back to the daily', 'd'],
+  ['stats', 'Stats', 's'],
+  ['help', 'How to play', '?'],
+  ['settings', 'Settings', ','],
+  ['left', 'Spin globe left', 'ArrowLeft'],
+  ['right', 'Spin globe right', 'ArrowRight'],
+  ['up', 'Tilt globe up', 'ArrowUp'],
+  ['down', 'Tilt globe down', 'ArrowDown'],
+  ['zoomin', 'Zoom in', '='],
+  ['zoomout', 'Zoom out', '-'],
+];
+const DEFAULT_SETTINGS = () => ({ keys: Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), units: 'km', autospin: true, borders: true });
+let settings = Object.assign(DEFAULT_SETTINGS(), store.settings || {});
+settings.keys = Object.assign(DEFAULT_SETTINGS().keys, (store.settings || {}).keys || {});
+function saveSettings(){ store.settings = settings; saveStore(); }
+
+// custom games
+const REGIONS = ['Anywhere', 'Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'];
+const SKILLS = {
+  easy:   { label: 'Easy',   noise: 0.85, tol: 3000 },   // ~14 guesses on average
+  medium: { label: 'Medium', noise: 0.6,  tol: 1000 },   // ~9
+  hard:   { label: 'Hard',   noise: 0.5,  tol: 600 },    // ~6
+  expert: { label: 'Expert', noise: 0.1,  tol: 80 },     // ~3-4
+};
+const BOT_NAMES = [['Pip', '#7b61ff'], ['Nova', '#00a99d'], ['Rook', '#e0559a'], ['Juno', '#3c8dde'], ['Taz', '#8a5a2b']];
+let custom = Object.assign({ bots: 2, skill: 'medium', region: 'Anywhere' }, store.custom || {});
 
 function loadStore(){
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
@@ -155,15 +198,87 @@ function newGame(m){
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     const answer = answerPool[order[((today % order.length) + order.length) % order.length]];
     const saved = store.daily && store.daily.day === today ? store.daily : null;
-    game = { day: today, answer, guesses: [], hints: saved ? saved.hints : 0, won: false };
+    game = { day: today, answer, guesses: [], hints: saved ? saved.hints : 0, won: false, lost: false, bots: [] };
     if (saved) for (const n of saved.guesses) { const f = byName.get(n); if (f) addGuess(f, true); }
   } else {
+    const pool = poolFor(custom.region);
     let answer;
-    do { answer = answerPool[Math.floor(Math.random() * answerPool.length)]; }
-    while (game && answer === game.answer);
-    game = { day: null, answer, guesses: [], hints: 0, won: false };
+    do { answer = pool[Math.floor(Math.random() * pool.length)]; }
+    while (game && answer === game.answer && pool.length > 1);
+    game = { day: null, answer, guesses: [], hints: 0, won: false, lost: false, cfg: { ...custom },
+      bots: BOT_NAMES.slice(0, custom.bots).map(([name, color]) => ({ name, color, guesses: [], found: false })) };
   }
+  botsBusy = false;
   render();
+}
+
+function poolFor(region){
+  const p = region && region !== 'Anywhere' ? answerPool.filter(f => f.properties.k === region) : answerPool;
+  return p.length ? p : answerPool;
+}
+const isOver = () => game.won || game.lost;
+
+// ---- bots: each one only learns from its own guesses ----
+let botsBusy = false;
+function botPick(bot){
+  const sk = SKILLS[game.cfg.skill] || SKILLS.medium;
+  const pool = poolFor(game.cfg.region);
+  const tried = new Set(bot.guesses.map(g => g.f));
+  const open = pool.filter(f => !tried.has(f));
+  if (!open.length) return null;
+  const any = () => open[Math.floor(Math.random() * open.length)];
+  if (!bot.guesses.length) return any();
+  const best = bot.guesses.reduce((a, b) => (b.km < a.km ? b : a));
+  const wander = () => {                          // look around its warmest guess
+    const near = open.filter(f => distKm(f, best.f) <= best.km * 1.5 + 800);
+    return near.length ? near[Math.floor(Math.random() * near.length)] : any();
+  };
+  if (Math.random() < sk.noise) return wander();
+  const fits = open.filter(f => bot.guesses.every(g => Math.abs(distKm(f, g.f) - g.km) <= sk.tol + g.km * 0.05));
+  return fits.length ? fits[Math.floor(Math.random() * fits.length)] : wander();
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function botsTurn(){
+  if (!game.bots.length || isOver()) return;
+  botsBusy = true; render();
+  const g0 = game;
+  for (const bot of game.bots) {
+    await wait(420);
+    if (game !== g0) return;                      // a new game started meanwhile
+    const f = botPick(bot);
+    if (!f) continue;
+    const km = f === game.answer ? -1 : distKm(f, game.answer);
+    bot.guesses.push({ f, km });
+    if (km < 0) {
+      bot.found = true; game.lost = true; game.winner = bot;
+      botsBusy = false; render();
+      flyTo(game.answer);
+      toast(`🤖 ${bot.name} found it first: ${game.answer.properties.n}`, 3000);
+      setTimeout(() => openStats(true), 1800);
+      return;
+    }
+    renderRivals();
+  }
+  botsBusy = false; render();
+  $('#guess-input').focus({ preventScroll: true });
+}
+function renderRivals(){
+  const box = $('#rivals');
+  if (!game.bots || !game.bots.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '';
+  for (const b of game.bots) {
+    const best = b.guesses.length ? Math.min(...b.guesses.map(g => g.km)) : null;
+    const chip = document.createElement('div');
+    chip.className = 'rival' + (b.found ? ' won' : '');
+    const temp = best === null ? 'Thinking' : best < 0 ? 'Found it!' : tempFor(best).t;
+    chip.style.setProperty('--bc', b.color);
+    chip.style.setProperty('--c', best === null ? '#cfd8e6' : best < 0 ? '#d6232f' : colorFor(best));
+    chip.innerHTML = `<span class="ava">${b.name[0]}</span><span class="rn"></span><span class="rt"><i></i>${temp}</span><span class="rg">${b.guesses.length}</span>`;
+    chip.querySelector('.rn').textContent = b.name;
+    chip.title = `${b.name}: ${b.guesses.length} guesses, warmest ${temp}`;
+    box.appendChild(chip);
+  }
 }
 
 function persist(){
@@ -173,8 +288,8 @@ function persist(){
 }
 
 function addGuess(f, replay = false){
-  if (game.won || game.guesses.some(g => g.f === f)) return false;
-  const km = f === game.answer ? 0 : borderDistance(f, game.answer);
+  if (isOver() || game.guesses.some(g => g.f === f)) return false;
+  const km = f === game.answer ? 0 : distKm(f, game.answer);
   game.guesses.push({ f, km: f === game.answer ? -1 : km });
   if (f === game.answer) {
     game.won = true;
@@ -204,6 +319,7 @@ function capColor(f){
   return g.km < 0 ? '#d6232f' : colorFor(g.km);
 }
 let hovered = null;
+function strokeFor(f){ return settings.borders || guessOf(f) ? STROKE : SAND; }
 function altFor(f){ const g = guessOf(f); return g ? (g.km < 0 ? 0.06 : 0.018) : (f === hovered ? 0.012 : 0.006); }
 
 function initGlobe(){
@@ -217,7 +333,7 @@ function initGlobe(){
     .polygonsData(features)
     .polygonCapColor(capColor)
     .polygonSideColor(() => SAND_SIDE)
-    .polygonStrokeColor(() => STROKE)
+    .polygonStrokeColor(strokeFor)
     .polygonAltitude(altFor)
     .polygonsTransitionDuration(450)
     .polygonLabel(f => {
@@ -236,7 +352,7 @@ function initGlobe(){
   if ('shininess' in mat) mat.shininess = 6;
 
   const ctl = world.controls();
-  ctl.autoRotate = true; ctl.autoRotateSpeed = 0.5;
+  ctl.autoRotate = !!settings.autospin; ctl.autoRotateSpeed = 0.5;
   el.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { once: true });
   world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 });
 
@@ -246,7 +362,7 @@ function initGlobe(){
 }
 function refreshGlobe(){
   if (!world) return;
-  world.polygonCapColor(f => capColor(f)).polygonAltitude(f => altFor(f));
+  world.polygonCapColor(f => capColor(f)).polygonAltitude(f => altFor(f)).polygonStrokeColor(f => strokeFor(f));
 }
 function flyTo(f, alt){
   prepGeom(f);
@@ -262,10 +378,14 @@ function toast(msg, ms = 1800){
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
 }
 
+function modeLabel(){
+  if (mode === 'daily') return `Daily #${game.day + 1}`;
+  const c = game.cfg, where = c.region !== 'Anywhere' ? ` · ${c.region}` : '';
+  return c.bots ? `Custom · ${c.bots} ${SKILLS[c.skill].label} bot${c.bots > 1 ? 's' : ''}${where}` : `Practice${where}`;
+}
 function render(){
-  $('#mode-tag').textContent = mode === 'daily' ? `Daily #${game.day + 1}` : 'Practice';
-  $('#btn-mode').classList.toggle('on', mode === 'practice');
-  $('#btn-mode').title = mode === 'daily' ? 'Practice mode' : 'Back to the daily';
+  $('#mode-tag').textContent = modeLabel();
+  $('#btn-mode').classList.toggle('on', mode === 'custom');
   const n = game.guesses.length;
   $('#guess-count').textContent = n === 1 ? '1 guess' : `${n} guesses`;
 
@@ -286,6 +406,8 @@ function render(){
     list.appendChild(li);
   }
 
+  renderRivals();
+
   // thermometer: best non-winning (or win) distance
   const best = game.won ? 0 : (n ? Math.min(...game.guesses.map(g => g.km)) : null);
   const fill = $('#thermo-fill'), lab = $('#thermo-label');
@@ -301,7 +423,7 @@ function render(){
   // hint button
   const hb = $('#btn-hint');
   const p = game.answer.properties;
-  if (game.won) { hb.disabled = true; hb.textContent = `It was ${p.n}`; }
+  if (isOver()) { hb.disabled = true; hb.textContent = `It was ${p.n}`; }
   else if (game.hints >= 2) { hb.disabled = true; hb.textContent = `Hint: ${p.s}`; }
   else if (game.hints === 1) {
     hb.disabled = n < 6;
@@ -311,8 +433,9 @@ function render(){
     hb.textContent = n < 3 ? 'Hint unlocks after 3 guesses' : 'Need a hint?';
   }
 
-  $('#guess-input').disabled = $('#guess-btn').disabled = game.won;
-  $('#guess-input').placeholder = game.won ? (mode === 'daily' ? 'Come back tomorrow for a new country' : 'Tap ∞ for another round') : 'Type a country';
+  $('#guess-input').disabled = $('#guess-btn').disabled = isOver() || botsBusy;
+  $('#guess-input').placeholder = isOver() ? (mode === 'daily' ? 'Come back tomorrow for a new country' : 'Tap ∞ for another game')
+    : botsBusy ? 'Bots are guessing…' : 'Type a country';
   refreshGlobe();
 }
 
@@ -366,7 +489,7 @@ function resolve(text){
 }
 
 function submit(){
-  if (game.won) return;
+  if (isOver() || botsBusy) return;
   const input = $('#guess-input');
   let f = resolve(input.value);
   if (!f && sugFuzzy && sugItems.length && !$('#suggest').hidden) f = sugItems[sugIdx].f;  // Enter confirms the correction shown
@@ -387,6 +510,7 @@ function submit(){
   } else {
     flyTo(f, Math.max(1.6, world.pointOfView().altitude));
     toast(`${f.properties.n}: ${tempFor(g.km).t}, ${fmtKm(g.km)} away`);
+    botsTurn();
   }
 }
 function shake(){ const i = $('#guess-input'); i.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220}); }
@@ -408,16 +532,20 @@ function openStats(justWon){
     `<div class="row"><span>${lab}</span><div class="bar${mine && mine >= lo && mine <= hi ? ' me' : ''}" style="width:${Math.max(8, counts[i] / max * 100)}%">${counts[i]}</div></div>`).join('');
 
   const wl = $('#win-line');
-  if (game.won) {
+  if (isOver()) {
     wl.hidden = false;
     const n = game.guesses.length;
-    wl.innerHTML = `The mystery country was <b></b>. You found it in ${n} ${n === 1 ? 'guess' : 'guesses'}${game.hints ? ` with ${game.hints} hint${game.hints > 1 ? 's' : ''}` : ''}.`;
+    const bots = game.bots.length ? ` You beat ${game.bots.length} ${SKILLS[game.cfg.skill].label} bot${game.bots.length > 1 ? 's' : ''}.` : '';
+    wl.innerHTML = game.won
+      ? `The mystery country was <b></b>. You found it in ${n} ${n === 1 ? 'guess' : 'guesses'}${game.hints ? ` with ${game.hints} hint${game.hints > 1 ? 's' : ''}` : ''}.${bots}`
+      : `The mystery country was <b></b>. 🤖 <span></span> found it first in ${game.winner.guesses.length} guesses. You had ${n}.`;
     wl.querySelector('b').textContent = game.answer.properties.n;
+    if (game.lost) wl.querySelector('span').textContent = game.winner.name;
   } else wl.hidden = true;
-  $('#stats-title').textContent = game.won && justWon ? 'Found it!' : 'Your stats';
+  $('#stats-title').textContent = justWon ? (game.won ? 'Found it!' : 'Beaten to it!') : 'Your stats';
   $('#btn-share').hidden = !game.won;
-  $('#btn-practice').hidden = !game.won;
-  $('#btn-practice').textContent = mode === 'daily' ? 'Play practice' : 'Next round';
+  $('#btn-practice').hidden = !isOver();
+  $('#btn-practice').textContent = mode === 'daily' ? 'Custom game' : 'Play again';
   $('#next-wrap').hidden = !(mode === 'daily' && game.won);
   $('#dlg-stats').showModal();
 }
@@ -430,7 +558,7 @@ function tickNext(){
 function shareText(){
   const emo = g => { if (g.km < 0) return '🎯'; const t = tempFor(g.km).t; return t === 'Scorching' ? '🟥' : t === 'Hot' || t === 'Warm' ? '🟧' : t === 'Mild' ? '🟨' : '🟦'; };
   const n = game.guesses.length;
-  const head = mode === 'daily' ? `Warmer #${game.day + 1}` : 'Warmer (practice)';
+  const head = mode === 'daily' ? `Warmer #${game.day + 1}` : `Warmer (${modeLabel().toLowerCase()})`;
   const trail = game.guesses.map(emo).join('');
   const url = location.origin + location.pathname.replace(/index\.html$/, '');
   return `${head} 🌡️\nFound it in ${n} ${n === 1 ? 'guess' : 'guesses'}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? 's' : ''})` : ''}\n${trail}\n${url}`;
@@ -442,6 +570,119 @@ async function share(){
   } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); toast('Copied! Paste it anywhere'); }
   catch { prompt('Copy your result:', text); }
+}
+
+// ---------- custom game dialog ----------
+function segment(el, value, onPick){
+  el.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === String(value));
+    b.onclick = () => { onPick(b.dataset.v); segment(el, b.dataset.v, onPick); };
+  });
+}
+function openCustom(){
+  const draw = () => {
+    segment($('#cg-bots'), custom.bots, v => { custom.bots = +v; draw(); });
+    segment($('#cg-skill'), custom.skill, v => { custom.skill = v; draw(); });
+    $('#cg-skill').classList.toggle('off', custom.bots === 0);
+    $('#cg-region').value = custom.region;
+    $('#cg-summary').textContent = custom.bots
+      ? `Race ${custom.bots} ${SKILLS[custom.skill].label.toLowerCase()} bot${custom.bots > 1 ? 's' : ''}. You guess first, then each bot takes a turn. First to find the country wins.`
+      : 'Solo practice with a random country. No stats, no pressure.';
+  };
+  draw();
+  $('#cg-daily').hidden = mode === 'daily';
+  $('#dlg-custom').showModal();
+}
+function bindCustom(){
+  $('#cg-region').innerHTML = REGIONS.map(r => `<option>${r}</option>`).join('');
+  $('#cg-region').addEventListener('change', e => { custom.region = e.target.value; });
+  $('#cg-start').addEventListener('click', () => { $('#dlg-custom').close(); startCustom(); });
+  $('#cg-daily').addEventListener('click', () => { $('#dlg-custom').close(); backToDaily(); });
+}
+function startCustom(){
+  store.custom = custom; saveStore();
+  newGame('custom');
+  world.pointOfView({ altitude: 2.3 }, 800);
+  toast(game.bots.length ? `Go! ${game.bots.map(b => b.name).join(', ')} ${game.bots.length > 1 ? 'are' : 'is'} racing you` : 'Practice round: a random country');
+}
+function backToDaily(){
+  if (mode === 'daily') return;
+  newGame('daily');
+  world.pointOfView({ altitude: 2.3 }, 800);
+  toast(`Back to Daily #${game.day + 1}`);
+}
+
+// ---------- settings dialog + hotkeys ----------
+const keyLabel = k => !k ? '—' : ({ ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ' ': 'Space', Escape: 'Esc' })[k] || (k.length === 1 ? k.toUpperCase() : k);
+const keyOf = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
+let capturing = null;
+function openSettings(){ drawSettings(); $('#dlg-settings').showModal(); }
+function drawSettings(){
+  const list = $('#keybinds');
+  list.innerHTML = '';
+  for (const [id, label] of ACTIONS) {
+    const row = document.createElement('div');
+    row.className = 'kb-row';
+    row.innerHTML = `<span></span><button type="button" class="kb${capturing === id ? ' cap' : ''}">${capturing === id ? 'Press a key…' : keyLabel(settings.keys[id])}</button>`;
+    row.querySelector('span').textContent = label;
+    row.querySelector('button').addEventListener('click', () => { capturing = capturing === id ? null : id; drawSettings(); });
+    list.appendChild(row);
+  }
+  segment($('#set-units'), settings.units, v => { settings.units = v; saveSettings(); render(); });
+  $('#set-spin').checked = settings.autospin;
+  $('#set-borders').checked = settings.borders;
+}
+function bindSettings(){
+  $('#set-spin').addEventListener('change', e => {
+    settings.autospin = e.target.checked; saveSettings();
+    world.controls().autoRotate = settings.autospin;
+  });
+  $('#set-borders').addEventListener('change', e => { settings.borders = e.target.checked; saveSettings(); refreshGlobe(); });
+  $('#set-reset').addEventListener('click', () => {
+    settings = DEFAULT_SETTINGS(); capturing = null; saveSettings(); drawSettings(); render();
+    world.controls().autoRotate = settings.autospin;
+    toast('Settings reset');
+  });
+  $('#dlg-settings').addEventListener('close', () => { capturing = null; });
+}
+function onHotkey(e){
+  if (capturing) {                                 // rebinding a key
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === 'Escape') { capturing = null; drawSettings(); return; }
+    if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'Enter'].includes(e.key)) return;
+    const k = (e.key === 'Backspace' || e.key === 'Delete') ? '' : keyOf(e);
+    if (k) for (const id in settings.keys) if (id !== capturing && settings.keys[id] === k) settings.keys[id] = settings.keys[capturing];  // swap
+    settings.keys[capturing] = k;
+    capturing = null; saveSettings(); drawSettings();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.target.matches('input, select, textarea')) {
+    if (e.key === 'Escape') { hideSuggest(); e.target.blur(); }
+    return;
+  }
+  const k = keyOf(e);
+  const act = Object.keys(settings.keys).find(id => settings.keys[id] && settings.keys[id] === k);
+  if (!act) return;
+  e.preventDefault();
+  const pov = world.pointOfView(), step = Math.max(4, pov.altitude * 9);
+  const look = o => { world.controls().autoRotate = false; world.pointOfView({ ...pov, ...o }, 280); };
+  switch (act) {
+    case 'focus': $('#guess-input').focus(); break;
+    case 'hint': if (!$('#btn-hint').disabled) $('#btn-hint').click(); break;
+    case 'newgame': openCustom(); break;
+    case 'daily': backToDaily(); break;
+    case 'stats': openStats(false); break;
+    case 'help': $('#dlg-help').showModal(); break;
+    case 'settings': openSettings(); break;
+    case 'left': look({ lng: pov.lng - step }); break;
+    case 'right': look({ lng: pov.lng + step }); break;
+    case 'up': look({ lat: Math.min(85, pov.lat + step) }); break;
+    case 'down': look({ lat: Math.max(-85, pov.lat - step) }); break;
+    case 'zoomin': look({ altitude: Math.max(0.6, pov.altitude * 0.8) }); break;
+    case 'zoomout': look({ altitude: Math.min(4, pov.altitude * 1.25) }); break;
+  }
 }
 
 // ---------- wire up ----------
@@ -456,23 +697,23 @@ function bind(){
   });
   $('#guess-form').addEventListener('submit', e => { e.preventDefault(); submit(); });
   $('#btn-hint').addEventListener('click', () => {
-    if (game.won) return;
+    if (isOver()) return;
     game.hints++; persist(); render();
     const p = game.answer.properties;
     toast(game.hints === 1 ? `It's in ${p.k}` : `It's in ${p.s}`, 2600);
   });
   $('#btn-help').addEventListener('click', () => $('#dlg-help').showModal());
   $('#btn-stats').addEventListener('click', () => openStats(false));
-  $('#btn-mode').addEventListener('click', () => {
-    newGame(mode === 'daily' ? 'practice' : 'daily');
-    world.pointOfView({ altitude: 2.3 }, 800);
-    toast(mode === 'daily' ? `Back to Daily #${game.day + 1}` : 'Practice round: a random country');
-  });
+  $('#btn-mode').addEventListener('click', openCustom);
+  $('#btn-settings').addEventListener('click', openSettings);
+  bindCustom();
+  bindSettings();
+  document.addEventListener('keydown', onHotkey);
   $('#btn-share').addEventListener('click', share);
   $('#btn-practice').addEventListener('click', () => {
     $('#dlg-stats').close();
-    newGame('practice');
-    world.pointOfView({ altitude: 2.3 }, 800);
+    if (mode === 'daily') return openCustom();
+    startCustom();
   });
   document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
@@ -480,8 +721,13 @@ function bind(){
 }
 
 async function boot(){
-  const data = await fetch('data/countries.json').then(r => r.json());
+  const [data, dist] = await Promise.all([
+    fetch('data/countries.json').then(r => r.json()),
+    fetch('data/dist.json').then(r => r.json()).catch(() => null),
+  ]);
   features = data.features;
+  features.forEach((f, i) => fIndex.set(f, i));
+  if (dist && dist.n === features.length && dist.names.every((n, i) => n === features[i].properties.n)) DIST = dist;
   for (const f of features) {
     const n = f.properties.n;
     byName.set(n, f);
@@ -501,11 +747,11 @@ async function boot(){
   bind();
   render();
   if (!store.seenHelp) { store.seenHelp = true; saveStore(); $('#dlg-help').showModal(); }
-  else if (game.won) setTimeout(() => openStats(false), 600);
+  else if (isOver()) setTimeout(() => openStats(false), 600);
   if (game.guesses.length) flyTo(game.guesses[game.guesses.length - 1].f, 2);
 }
 
 // expose a tiny debug hook for testing
-window.__warmer = { get game(){ return game; }, get pool(){ return answerPool; }, borderDistance, byName: n => byName.get(n) };
+window.__warmer = { get game(){ return game; }, get pool(){ return answerPool; }, get settings(){ return settings; }, SKILLS, borderDistance, distKm, botPick, byName: n => byName.get(n) };
 boot().catch(err => { console.error(err); $('#loading').textContent = 'Could not load the map. Please refresh.'; });
 })();
