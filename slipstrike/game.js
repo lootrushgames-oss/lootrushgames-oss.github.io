@@ -760,12 +760,12 @@ function updateViewmodel(dt) {
 const ACTIONS = [
   ['forward', 'Move forward'], ['back', 'Move back'], ['left', 'Strafe left'], ['right', 'Strafe right'],
   ['jump', 'Jump (hold to hop)'], ['slide', 'Slide / crouch'], ['fire', 'Fire'], ['aim', 'Aim down sights'],
-  ['reload', 'Reload'], ['primary', 'Primary weapon'], ['secondary', 'Sidearm'], ['swap', 'Swap weapon'], ['scoreboard', 'Scoreboard'], ['aimbot', 'Host aimbot on/off'],
+  ['reload', 'Reload'], ['primary', 'Primary weapon'], ['secondary', 'Sidearm'], ['swap', 'Swap weapon'], ['scoreboard', 'Scoreboard'],
 ];
 const DEFAULT_BINDS = {
   forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
   jump: ['Space', ''], slide: ['ShiftLeft', 'KeyC'], fire: ['Mouse0', ''], aim: ['Mouse2', ''],
-  reload: ['KeyR', ''], primary: ['Digit1', ''], secondary: ['Digit2', ''], swap: ['KeyQ', ''], scoreboard: ['Tab', ''], aimbot: ['KeyX', ''],
+  reload: ['KeyR', ''], primary: ['Digit1', ''], secondary: ['Digit2', ''], swap: ['KeyQ', ''], scoreboard: ['Tab', ''],
 };
 const binds = {};
 function loadBinds() { for (const [a] of ACTIONS) binds[a] = (prefs.binds?.[a] || DEFAULT_BINDS[a]).slice(0, 2); }
@@ -778,7 +778,8 @@ function pressAction(a) {
   if (a === 'scoreboard') { if (running) $('scoreboard').hidden = false; return; }
   if (!running || paused || !player) return;
   if (a === 'aimbot') {
-    if (!cheatsOK()) { banner('Aimbot unavailable', 'Only the host, offline or in a private game with host aimbot on'); return; }
+    if (!isOwner) return;
+    if (!cheatsOK()) { banner('Aimbot unavailable here', 'Works offline, or in your private games with Host aimbot allowed'); return; }
     aimbotOn = !aimbotOn; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui(); return;
   }
   if (a === 'fire') fireQueued = 0.15;
@@ -797,6 +798,7 @@ addEventListener('keydown', e => {
   if (running && (e.code === 'Tab' || e.code === 'Space' || actionsFor(e.code).length)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
+  if (e.code === 'KeyX' && isOwner && !actionsFor('KeyX').length) pressAction('aimbot');
   actionsFor(e.code).forEach(pressAction);
 });
 addEventListener('keyup', e => release(e.code));
@@ -1035,7 +1037,14 @@ function buildMenu() {
   $('practiceBtn').addEventListener('click', practice);
   $('offlineBtn').addEventListener('click', playOffline);
   $('resetBinds').addEventListener('click', () => { delete prefs.binds; savePrefs(); loadBinds(); drawBinds(); A.ui(); });
-  drawBinds(); buildCustom();
+  drawBinds(); buildCustom(); showOwner();
+  // owner unlock: open the game once with ?owner=CODE (nothing in the menus); ?owner=off locks it again
+  const oc = new URLSearchParams(location.search).get('owner');
+  if (oc) {
+    history.replaceState(null, '', location.pathname);
+    if (oc === 'off') { localStorage.removeItem('ss_owner'); isOwner = false; showOwner(); }
+    else unlockOwner(oc).then(ok => { if (ok) banner('Owner tools unlocked', 'Press X in a match'); });
+  }
   $('resumeBtn').addEventListener('click', resume);
   $('leaveBtn').addEventListener('click', () => leaveMatch());
   $('copyLink').addEventListener('click', copyInvite);
@@ -1068,7 +1077,17 @@ const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insa
 function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min${cfg.cheats && net.isPrivate ? ' · host aimbot allowed' : ''}`; }
 // host aimbot: offline any time; online only for the host of a private game with it switched on (never public)
 let aimbotOn = false;
-const cheatsOK = () => net.mode === 'offline' || (net.mode === 'host' && net.isPrivate && cfg.cheats);
+// only the game's owner: unlocked once per browser with the owner code (Settings), stored as its hash
+const OWNER_HASH = '73a20aed320086e22e513529bf61d8c95afc158e05add66fa698206acd160946';
+let isOwner = localStorage.getItem('ss_owner') === OWNER_HASH;
+async function unlockOwner(code) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase()));
+  const hx = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (hx !== OWNER_HASH) return false;
+  localStorage.setItem('ss_owner', hx); isOwner = true; showOwner(); return true;
+}
+function showOwner() { $('cheatsLine').hidden = !isOwner; }
+const cheatsOK = () => isOwner && (net.mode === 'offline' || (net.mode === 'host' && net.isPrivate && cfg.cheats));
 const _ah = new V3(), _ae = new V3();
 function aimbot(dt) {
   if (!aimbotOn || !cheatsOK() || !player.alive || paused) return;
