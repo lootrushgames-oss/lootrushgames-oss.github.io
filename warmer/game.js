@@ -331,8 +331,11 @@ function updateSuggest(){
   }
   hits.sort((a, b) => a.score - b.score);
   sugItems = hits.slice(0, 7);
+  sugFuzzy = false;
+  if (!sugItems.length && q.length >= 3) { sugItems = fuzzy(q); sugFuzzy = sugItems.length > 0; }
   if (!sugItems.length) return hideSuggest();
   ul.innerHTML = '';
+  if (sugFuzzy) { const h = document.createElement('li'); h.className = 'dym'; h.textContent = 'Did you mean…'; ul.appendChild(h); }
   sugItems.forEach((h, i) => {
     const li = document.createElement('li');
     li.setAttribute('role', 'option');
@@ -344,8 +347,31 @@ function updateSuggest(){
   });
   sugIdx = 0; markSug(); ul.hidden = false;
 }
-function markSug(){ [...$('#suggest').children].forEach((li, i) => li.setAttribute('aria-selected', i === sugIdx)); }
-function hideSuggest(){ $('#suggest').hidden = true; sugItems = []; sugIdx = -1; }
+function markSug(){ [...$('#suggest').querySelectorAll('li:not(.dym)')].forEach((li, i) => li.setAttribute('aria-selected', i === sugIdx)); }
+let sugFuzzy = false;
+function lev(a, b){                               // edit distance (adjacent swaps count as 1)
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[m][n];
+}
+function fuzzy(q){                                // closest spellings for a misspelled guess
+  const best = new Map();
+  for (const e of searchIndex) {
+    let d = lev(q, e.key);
+    if (d > Math.max(1, Math.floor(e.key.length * 0.3))) {
+      d = lev(q, e.key.slice(0, q.length)) + 0.5;            // a misspelled start of a longer name
+      if (q.length < 4 || d - 0.5 > Math.max(1, Math.floor(q.length * 0.2))) continue;
+    }
+    const cur = best.get(e.f);
+    if (!cur || d < cur.d) best.set(e.f, { f: e.f, alias: e.alias, d });
+  }
+  return [...best.values()].sort((a, b) => a.d - b.d).slice(0, 3);
+}
+function hideSuggest(){ $('#suggest').hidden = true; sugItems = []; sugIdx = -1; sugFuzzy = false; }
 function pick(f){ $('#guess-input').value = f.properties.n; hideSuggest(); submit(); }
 
 function resolve(text){
@@ -360,8 +386,15 @@ function submit(){
   if (game.won) return;
   const input = $('#guess-input');
   let f = resolve(input.value);
+  if (!f && sugFuzzy && sugItems.length) {          // misspelled: ask, don't spend a guess
+    toast(`Did you mean ${sugItems[0].f.properties.n}?`, 2600); shake(); $('#suggest').hidden = false; return;
+  }
   if (!f && sugItems.length && sugIdx >= 0) f = sugItems[sugIdx].f;
-  if (!f) { toast(input.value.trim() ? "That's not on our map" : 'Type a country first'); shake(); return; }
+  if (!f) {
+    const q = norm(input.value), alt = q.length >= 3 ? fuzzy(q) : [];
+    if (alt.length) { updateSuggest(); toast(`Did you mean ${alt[0].f.properties.n}?`, 2600); shake(); return; }
+    toast(input.value.trim() ? "That's not on our map" : 'Type a country first'); shake(); return;
+  }
   if (guessOf(f)) { toast(`Already guessed ${f.properties.n}`); input.value = ''; hideSuggest(); return; }
   addGuess(f);
   input.value = ''; hideSuggest();

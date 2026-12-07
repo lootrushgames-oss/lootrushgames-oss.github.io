@@ -112,3 +112,4 @@ dialog h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:va
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .glabel{background:#fff;color:var(--ink);padding:5px 10px;border-radius:9px;font:600 13px "Bricolage Grotesque",system-ui,sans-serif;
   box-shadow:0 4px 14px rgba(60,30,10,.18);white-space:nowrap}
+#suggest li.dym{cursor:default;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ember-dark);padding:6px 10px 2px;background:none}
