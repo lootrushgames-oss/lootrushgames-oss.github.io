@@ -6,7 +6,7 @@ const CFG = {
   PRICE: '$2.99',      // one-time "remove ads" price
   PAY_URL: '',         // Stripe Payment Link. Set its after-payment redirect to https://lootrushgames-oss.github.io/?adfree=paid
   ADSENSE_CLIENT: '',  // e.g. 'ca-pub-1234567890123456'. Leave empty to show placeholder boxes.
-  ADSENSE_SLOTS: { left: '', right: '' }, // ad unit ids for the 160x600 side rails
+  ADSENSE_SLOTS: { left: '', right: '', banner: '' }, // ad unit ids: 160x600 side rails, responsive banner under the game
 };
 
 (async () => {
@@ -28,13 +28,14 @@ const CFG = {
   document.body.classList.toggle('adfree', adFree);
 
   if (!adFree) {
-    document.querySelectorAll('.ad-rail').forEach((rail) => {
+    document.querySelectorAll('.ad-rail, .ad-banner').forEach((rail) => {
       const slot = CFG.ADSENSE_SLOTS[rail.dataset.side];
+      const banner = rail.dataset.side === 'banner';
       if (CFG.ADSENSE_CLIENT && slot) {
-        rail.innerHTML = `<ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="${CFG.ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins>`;
+        rail.innerHTML = `<ins class="adsbygoogle" style="display:block;${banner ? 'width:100%;height:100%' : 'width:160px;height:600px'}" data-ad-client="${CFG.ADSENSE_CLIENT}" data-ad-slot="${slot}"${banner ? ' data-full-width-responsive="true"' : ''}></ins>`;
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } else {
-        rail.innerHTML = '<div class="ad-slot"><span>Advertisement</span><small>160 × 600</small></div>';
+        rail.innerHTML = `<div class="ad-slot"><span>Advertisement</span>${banner ? '' : '<small>160 × 600</small>'}</div>`;
       }
     });
     if (CFG.ADSENSE_CLIENT) {
@@ -90,15 +91,19 @@ const CFG = {
 
   // ---------- Play page ----------
   if ($('stage')) {
-    const g = games.find((x) => x.slug === new URLSearchParams(location.search).get('g'));
+    const q = new URLSearchParams(location.search);
+    const g = games.find((x) => x.slug === (q.get('g') || q.get('focus')));
     if (!g) { location.replace('./'); return; }
+    // Focus view ("Open in a new tab"): just the game, filling the window, with the same ads around it.
+    const focus = q.has('focus');
+    document.body.classList.toggle('focus', focus);
     document.title = `${g.title} | LootRush Games`;
     $('head').innerHTML = `
       <img src="${esc(g.cover)}" alt="" width="56" height="56">
       <div><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
       ${g.url ? `<div class="actions">
         <button class="btn dark" id="fs" type="button">Full screen</button>
-        <a class="btn open-tab" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab</a>
+        ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener">Open in a new tab</a>`}
       </div>` : ''}`;
     $('stage').innerHTML = g.url
       ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
@@ -110,7 +115,9 @@ const CFG = {
     const fit = () => {
       const stage = $('stage');
       const topEdge = stage.getBoundingClientRect().top + scrollY;
-      const h = (window.visualViewport?.height || innerHeight) - topEdge - 12;
+      const banner = $('banner');
+      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + 10 : 0;
+      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - 12;
       document.documentElement.style.setProperty('--stage-h', `${Math.max(320, Math.round(h))}px`);
     };
     fit();
