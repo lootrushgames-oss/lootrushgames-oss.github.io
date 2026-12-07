@@ -15,9 +15,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const GRAV = 24, JUMP = 8.8, RUN = 8.5, CROUCH_SPD = 4;
 const ACC = 12, FRIC = 7, SLIDE_FRIC = 0.45, AIR_ACC = 12, AIR_CAP = 0.85, MAX_SPD = 24;
 const SLIDE_BOOST = 4.5, SLIDE_CAP = 16, SLIDE_TIME = 0.8, SLIDE_CD = 0.9;
-const DIFF = { easy: { react: 1.7, spread: 0.035, skill: [0.4, 0.6] }, normal: { react: 1.2, spread: 0.018, skill: [0.55, 0.8] }, hard: { react: 0.85, spread: 0.006, skill: [0.75, 0.95] } };
+const DIFF = { easy: { react: 1.7, spread: 0.035, skill: [0.4, 0.6] }, normal: { react: 1.2, spread: 0.018, skill: [0.55, 0.8] }, hard: { react: 0.85, spread: 0.006, skill: [0.75, 0.95] }, insane: { react: 0.55, spread: 0.002, skill: [0.9, 1] } };
 let diff = DIFF.normal;
-const MATCH_TIME = 300, GOAL = 20, RESPAWN = 2.5;
+const RESPAWN = 2.5;
+let MATCH_TIME = 300, GOAL = 20;
 const BOT_NAMES = ['Vexa', 'Bolt', 'Mako', 'Rook', 'Juno', 'Kestrel', 'Nyx', 'Pike', 'Sable'];
 const BOT_COLORS = [0xff5d8f, 0x4dd6ff, 0x9bff6a, 0xffa94d, 0xc77dff, 0xff4d4d, 0x4dffc3, 0xffe14d, 0x7d8cff];
 
@@ -755,28 +756,55 @@ function updateViewmodel(dt) {
   rig.flash.visible = vm.flash > 0;
   rig.flash.rotation.z = Math.random() * 3; rig.flash.scale.setScalar(rand(0.8, 1.3) * (heavy ? 1.6 : 1));
 }
-// ---------------------------------------------------------------- input
-const keys = new Set();
-let mouseDown = false, rmb = false, sens = +(prefs.sens || 1), locked = false, fireQueued = 0;
-addEventListener('keydown', e => {
-  if (e.code === 'Tab') { e.preventDefault(); if (running) $('scoreboard').hidden = false; return; }
-  if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
-  keys.add(e.code);
+// ---------------------------------------------------------------- input (rebindable)
+const ACTIONS = [
+  ['forward', 'Move forward'], ['back', 'Move back'], ['left', 'Strafe left'], ['right', 'Strafe right'],
+  ['jump', 'Jump (hold to hop)'], ['slide', 'Slide / crouch'], ['fire', 'Fire'], ['aim', 'Aim down sights'],
+  ['reload', 'Reload'], ['primary', 'Primary weapon'], ['secondary', 'Sidearm'], ['swap', 'Swap weapon'], ['scoreboard', 'Scoreboard'],
+];
+const DEFAULT_BINDS = {
+  forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
+  jump: ['Space', ''], slide: ['ShiftLeft', 'KeyC'], fire: ['Mouse0', ''], aim: ['Mouse2', ''],
+  reload: ['KeyR', ''], primary: ['Digit1', ''], secondary: ['Digit2', ''], swap: ['KeyQ', ''], scoreboard: ['Tab', ''],
+};
+const binds = {};
+function loadBinds() { for (const [a] of ACTIONS) binds[a] = (prefs.binds?.[a] || DEFAULT_BINDS[a]).slice(0, 2); }
+loadBinds();
+const keys = new Set(); // every held key code and mouse button ('Mouse0' = left)
+let sens = +(prefs.sens || 1), locked = false, fireQueued = 0, rebinding = null;
+const held = a => binds[a].some(c => c && keys.has(c));
+const actionsFor = code => ACTIONS.map(x => x[0]).filter(a => binds[a].includes(code));
+function pressAction(a) {
+  if (a === 'scoreboard') { if (running) $('scoreboard').hidden = false; return; }
   if (!running || paused || !player) return;
-  if (e.code === 'KeyR') startReload(player);
-  if (e.code === 'Digit1') swapTo(player, 0);
-  if (e.code === 'Digit2') swapTo(player, 1);
-  if (e.code === 'KeyQ') swapTo(player, 1 - player.slot);
-  if (['Space', 'ShiftLeft', 'KeyC'].includes(e.code)) e.preventDefault();
+  if (a === 'fire') fireQueued = 0.15;
+  if (a === 'reload') startReload(player);
+  if (a === 'primary') swapTo(player, 0);
+  if (a === 'secondary') swapTo(player, 1);
+  if (a === 'swap') swapTo(player, 1 - player.slot);
+}
+function release(code) {
+  keys.delete(code);
+  if (binds.scoreboard.includes(code) && !held('scoreboard')) $('scoreboard').hidden = true;
+}
+addEventListener('keydown', e => {
+  if (rebinding) { e.preventDefault(); finishRebind(e.code); return; }
+  if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (running && (e.code === 'Tab' || e.code === 'Space' || actionsFor(e.code).length)) e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  actionsFor(e.code).forEach(pressAction);
 });
-addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Tab') $('scoreboard').hidden = true; });
-addEventListener('blur', () => { keys.clear(); mouseDown = rmb = false; });
-canvas.addEventListener('mousedown', e => {
+addEventListener('keyup', e => release(e.code));
+addEventListener('blur', () => { keys.clear(); $('scoreboard').hidden = true; });
+addEventListener('mousedown', e => {
+  if (rebinding) { if (e.target.closest('#binds button')) { e.preventDefault(); finishRebind('Mouse' + e.button); } return; }
+  if (e.target !== canvas) return;
   if (running && !paused && !locked) lockPointer();
-  if (e.button === 0) { mouseDown = true; fireQueued = 0.15; }
-  if (e.button === 2) rmb = true;
+  const code = 'Mouse' + e.button;
+  keys.add(code); actionsFor(code).forEach(pressAction);
 });
-addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) rmb = false; });
+addEventListener('mouseup', e => release('Mouse' + e.button));
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', () => { if (running && !paused && player) swapTo(player, 1 - player.slot); });
 addEventListener('mousemove', e => {
@@ -795,10 +823,45 @@ document.addEventListener('pointerlockchange', () => {
 function readPlayerInput() {
   const i = player.input;
   if (paused) { i.f = i.s = 0; i.jump = i.slide = false; return; }
-  i.f = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
-  i.s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
-  i.jump = keys.has('Space');
-  i.slide = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyC');
+  i.f = (held('forward') ? 1 : 0) - (held('back') ? 1 : 0);
+  i.s = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
+  i.jump = held('jump');
+  i.slide = held('slide');
+}
+// controls screen
+const MOUSE_NAMES = ['Left mouse', 'Middle mouse', 'Right mouse', 'Mouse 4', 'Mouse 5'];
+function keyName(code) {
+  if (!code) return '—';
+  if (code.startsWith('Mouse')) return MOUSE_NAMES[+code.slice(5)] || code;
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+  const named = { ShiftLeft: 'L Shift', ShiftRight: 'R Shift', ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl', AltLeft: 'L Alt', AltRight: 'R Alt',
+    ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', CapsLock: 'Caps', Backquote: '`', Minus: '-', Equal: '=',
+    BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' };
+  return named[code] || code;
+}
+function drawBinds() {
+  $('binds').innerHTML = ACTIONS.map(([a, label]) => `<tr><td>${label}</td>${[0, 1].map(s =>
+    `<td><button data-a="${a}" data-s="${s}" class="${rebinding && rebinding.a === a && rebinding.s === s ? 'wait' : ''}${binds[a][s] ? '' : ' empty'}">${rebinding && rebinding.a === a && rebinding.s === s ? 'Press a key…' : keyName(binds[a][s])}</button></td>`).join('')}</tr>`).join('');
+  $('binds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (rebinding) return;
+    rebinding = { a: b.dataset.a, s: +b.dataset.s }; drawBinds();
+    $('bindHint').textContent = 'Press a key or mouse button. Esc cancels, Backspace clears.';
+  }));
+}
+function finishRebind(code) {
+  const { a, s } = rebinding; rebinding = null;
+  $('bindHint').textContent = 'Click a slot to change it.';
+  if (code === 'Escape') { drawBinds(); return; }
+  if (code === 'Backspace' || code === 'Delete') binds[a][s] = '';
+  else {
+    for (const [o] of ACTIONS) binds[o] = binds[o].map(c => (c === code ? '' : c)); // one action per key
+    binds[a][s] = code;
+    const other = actionsFor(code).filter(x => x !== a);
+    if (other.length) $('bindHint').textContent = `${keyName(code)} moved from another action.`;
+  }
+  prefs.binds = binds; savePrefs(); drawBinds(); A.ui();
 }
 
 // ---------------------------------------------------------------- HUD
@@ -941,8 +1004,17 @@ function renderPreview(t) {
   pv.holder.rotation.x = Math.sin(t * 0.4) * 0.08;
   pv.r.render(pv.sc, pv.cam);
 }
-function status(msg, err) { $('netStatus').textContent = msg; $('netStatus').classList.toggle('err', !!err); }
+function status(msg, err) { for (const id of ['netStatus', 'customStatus']) { $(id).textContent = msg; $(id).classList.toggle('err', !!err); } }
 const inviteCode = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+function buildCustom() {
+  const save = () => { prefs.custom = custom; savePrefs(); };
+  $('cBots').value = custom.bots; $('cBotsOut').textContent = custom.bots;
+  $('cBots').addEventListener('input', e => { custom.bots = +e.target.value; $('cBotsOut').textContent = custom.bots; save(); });
+  segment($('cDiff'), Object.keys(DIFF_LABEL), custom.diff, v => { custom.diff = v; save(); }, v => DIFF_LABEL[v]);
+  segment($('cMap'), ['random', ...MAPS.map(m => m.id)], custom.map, v => { custom.map = v; save(); }, v => (v === 'random' ? 'Random' : MAPS.find(m => m.id === v).name));
+  segment($('cGoal'), [10, 20, 30, 50], custom.goal, v => { custom.goal = +v; save(); });
+  segment($('cTime'), [180, 300, 600, 900], custom.time, v => { custom.time = +v; save(); }, v => `${v / 60} min`);
+}
 function buildMenu() {
   $('nameIn').value = myName;
   $('nameIn').addEventListener('input', e => { myName = e.target.value.replace(/[^\w .-]/g, '').slice(0, 16); localStorage.setItem('ss_name', myName); });
@@ -955,6 +1027,9 @@ function buildMenu() {
   $('joinBtn').addEventListener('click', () => joinCode($('codeIn').value));
   $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinCode($('codeIn').value); });
   $('practiceBtn').addEventListener('click', practice);
+  $('offlineBtn').addEventListener('click', playOffline);
+  $('resetBinds').addEventListener('click', () => { delete prefs.binds; savePrefs(); loadBinds(); drawBinds(); A.ui(); });
+  drawBinds(); buildCustom();
   $('resumeBtn').addEventListener('click', resume);
   $('leaveBtn').addEventListener('click', () => leaveMatch());
   $('copyLink').addEventListener('click', copyInvite);
@@ -970,11 +1045,21 @@ function buildMenu() {
 
 // ---------------------------------------------------------------- sessions (offline / host / client)
 const net = new Net();
-let running = false, paused = false, matchT = MATCH_TIME, interT = 0, busy = false, fillBots = true;
+let running = false, paused = false, matchT = MATCH_TIME, interT = 0, busy = false;
 const HUMAN_COLORS = [0xffd23f, 0x4dd6ff, 0x9bff6a, 0xff5d8f, 0xffa94d, 0xc77dff, 0x4dffc3, 0xff4d4d, 0x7d8cff, 0xffffff];
 const MAX_PLAYERS = 10;
 const hello = () => ({ t: 'hello', name: myName || 'Player', wi: primaryIdx, v: 2 });
 const randomMap = () => MAPS[(Math.random() * MAPS.length) | 0];
+// match rules: public / quick practice use PUBLIC_CFG; custom games use the Custom tab
+const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300 };
+const custom = Object.assign({ ...PUBLIC_CFG, bots: 5 }, prefs.custom || {});
+let cfg = { ...PUBLIC_CFG };
+function useCfg(c) {
+  cfg = { ...c }; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
+}
+const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
+const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
+function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min`; }
 function clearFighters() { for (const f of fighters) if (f.avatar) scene.remove(f.avatar); fighters = []; }
 function enterGame() {
   A.initAudio(); A.warmGunshots([...WEAPONS, SECONDARY].map(w => w.snd));
@@ -994,11 +1079,11 @@ async function guarded(label, fn) {
 const quickPlay = () => guarded('Finding a match…', async () => {
   if (!netAvailable()) throw new Error('Online play is unavailable right now.');
   const r = await net.quickPlay(hello());
-  if (r.joined) startClient(r.joined); else { fillBots = true; startHost(); }
+  if (r.joined) startClient(r.joined); else { useCfg(PUBLIC_CFG); startHost(); }
 });
 const createPrivate = () => guarded('Creating your game…', async () => {
   if (!netAvailable()) throw new Error('Online play is unavailable right now.');
-  fillBots = $('fillBots').checked;
+  useCfg(custom);
   await net.createPrivate(); startHost();
   copyInvite();
 });
@@ -1010,7 +1095,8 @@ const joinCode = code => guarded('Joining…', async () => {
   try { w = await net.joinCode(code, hello()); } catch { throw new Error(`No open game with code ${code}. It may have ended or be full.`); }
   startClient(w);
 });
-function practice() { net.leave(); fillBots = true; A.initAudio(); status(''); startHost(); }
+function practice() { net.leave(); useCfg(PUBLIC_CFG); A.initAudio(); status(''); startHost(); }
+function playOffline() { net.leave(); useCfg(custom); A.initAudio(); status(''); startHost(); }
 function inviteLink() { return `${location.origin}${location.pathname}?join=${net.room.slice(2)}`; }
 function copyInvite() {
   if (!net.isPrivate) return;
@@ -1019,9 +1105,10 @@ function copyInvite() {
   updateRoomInfo();
 }
 function updateRoomInfo() {
-  $('roomInfo').innerHTML = !net.online ? 'Offline practice against bots.'
+  const rules = net.mode === 'client' ? clientRules : cfgText();
+  $('roomInfo').innerHTML = (!net.online ? 'Offline match'
     : net.isPrivate ? `Private game · code <b>${net.room.slice(2)}</b><br><span class="link-text">${esc(inviteLink())}</span>`
-      : `Public match · ${fighters.filter(f => !f.isBot).length} of ${MAX_PLAYERS} players`;
+      : `Public match · ${fighters.filter(f => !f.isBot).length} of ${MAX_PLAYERS} players`) + (rules ? `<br><span class="rules">${esc(rules)}</span>` : '');
   $('copyLink').hidden = !net.isPrivate;
 }
 
@@ -1042,7 +1129,7 @@ function startHost() {
     });
   }
   enterGame();
-  startHostMatch(randomMap());
+  startHostMatch(nextMap());
   updateRoomInfo();
 }
 function addBot() {
@@ -1054,7 +1141,7 @@ function addBot() {
 }
 function rebalance() {
   const humans = fighters.filter(f => !f.isBot).length;
-  const want = fillBots ? Math.max(0, MAX_PLAYERS - humans) : 0;
+  const want = Math.max(0, Math.min(cfg.bots, MAX_PLAYERS - humans));
   const bots = fighters.filter(f => f.isBot);
   while (bots.length < want) { const b = addBot(); if (running) spawn(b); bots.push(b); }
   while (bots.length > want) { const b = bots.pop(); scene.remove(b.avatar); fighters = fighters.filter(x => x !== b); }
@@ -1069,8 +1156,9 @@ function startHostMatch(m) {
   for (const f of fighters) spawn(f);
   pendingFoley.length = 0;
   $('mapName').textContent = map.name;
-  banner(map.name, 'First to 20 · Go!'); A.ui('start');
-  if (net.mode === 'host') net.broadcast({ t: 'match', map: map.id, mt: matchT, r: roster() });
+  $('goal').textContent = GOAL;
+  banner(map.name, `First to ${GOAL} · Go!`); A.ui('start');
+  if (net.mode === 'host') net.broadcast({ t: 'match', map: map.id, mt: matchT, g: GOAL, r: roster() });
   if (running && !locked && !paused) lockPointer();
 }
 function roster() { return fighters.map(f => ({ id: f.id, n: f.name, c: f.color, b: f.isBot ? 1 : 0, wi: WEAPONS.indexOf(f.defs[0]), k: f.kills, d: f.deaths })); }
@@ -1089,7 +1177,7 @@ function onHostData(conn, m) {
       net.accept(conn);
       fighters.push(nf);
       rebalance();
-      net.send(conn, { t: 'welcome', you: conn.peer, map: map.id, mt: matchT, private: net.isPrivate, r: roster() });
+      net.send(conn, { t: 'welcome', you: conn.peer, map: map.id, mt: matchT, g: GOAL, rules: cfgText(), private: net.isPrivate, r: roster() });
       if (running && interT <= 0) spawn(nf);
       sendRoster(); updateRoomInfo();
       killFeed(null, { name: `${nf.name} joined` }, false, '');
@@ -1108,6 +1196,7 @@ function snapshot() {
 
 // ---------------- client
 let myId = null;
+let clientRules = '';
 function startClient(w) {
   clearFighters();
   myId = w.you;
@@ -1116,7 +1205,7 @@ function startClient(w) {
   fighters = [player];
   loadMap(MAPS.find(m => m.id === w.map) || MAPS[0]);
   syncRoster(w.r);
-  matchT = w.mt; interT = 0;
+  matchT = w.mt; interT = 0; GOAL = +w.g || 20; $('goal').textContent = GOAL; clientRules = w.rules || '';
   net.on('clientData', onClientData);
   net.on('hostLost', () => { leaveMatch('The host left, so the match ended.'); });
   enterGame();
@@ -1170,7 +1259,8 @@ function onClientData(m) {
       loadMap(MAPS.find(x => x.id === m.map) || MAPS[0]); matchT = m.mt; interT = 0;
       syncRoster(m.r); $('over').hidden = true; player.alive = false; player.killer = null;
       for (const f of fighters) if (f.avatar) f.avatar.visible = false;
-      $('mapName').textContent = map.name; banner(map.name, 'First to 20 · Go!'); A.ui('start');
+      GOAL = +m.g || GOAL; $('goal').textContent = GOAL;
+      $('mapName').textContent = map.name; banner(map.name, `First to ${GOAL} · Go!`); A.ui('start');
       if (!paused) lockPointer();
       break;
     }
@@ -1207,7 +1297,7 @@ function leaveMatch(msg) {
   status(msg || '', !!msg);
 }
 function pause() {
-  paused = true; mouseDown = rmb = false; keys.clear(); A.slide(false);
+  paused = true; keys.clear(); $('scoreboard').hidden = true; A.slide(false);
   $('menu').hidden = false; $('lobbyBox').hidden = true; $('pauseBox').hidden = false; setTab('play');
   updateRoomInfo();
   $('pauseNote').textContent = net.online ? 'The match keeps going while this menu is open.' : '';
@@ -1267,7 +1357,7 @@ function step(dt) {
   fireQueued -= dt;
   if (player.alive) {
     readPlayerInput();
-    const want = !paused && $('over').hidden && (player.w.auto ? mouseDown : fireQueued > 0);
+    const want = !paused && $('over').hidden && (player.w.auto ? held('fire') : fireQueued > 0);
     if (want && tryFire(player, currentSpread(player))) fireQueued = 0;
   }
   for (const f of fighters) {
@@ -1295,7 +1385,7 @@ function step(dt) {
   }
   netTick(dt);
   if (auth && matchT <= 0) endMatch();
-  if (interT > 0 && auth) { interT -= dt; if (interT <= 0) startHostMatch(randomMap()); }
+  if (interT > 0 && auth) { interT -= dt; if (interT <= 0) startHostMatch(nextMap()); }
 }
 
 function render(dt) {
@@ -1328,7 +1418,7 @@ function render(dt) {
       camera.position.set(p.pos.x, p.pos.y + 3, p.pos.z);
       camera.lookAt(_cam);
     }
-    const ads = !paused && rmb && p.alive && p.ws.reloadT <= 0 && vm.swap < 0.3;
+    const ads = !paused && held('aim') && p.alive && p.ws.reloadT <= 0 && vm.swap < 0.3;
     vm.ads += ((ads ? 1 : 0) - vm.ads) * Math.min(1, dt * (scoped(p.w) ? 10 : 14));
     const hs = Math.hypot(p.vel.x, p.vel.z);
     const baseFov = 80 + clamp((hs - RUN) * 0.8, 0, 10);
@@ -1387,6 +1477,6 @@ addEventListener('beforeunload', () => net.leave());
 // debug handle for automated testing
 window.__ss = {
   get solids() { return solids; }, nav, MAPS, loadMap, get player() { return player; }, get fighters() { return fighters; }, step, practice, keys, net,
-  setMouse: v => { mouseDown = v; if (v) fireQueued = 0.15; }, setADS: v => { rmb = v; }, vm, findPath, nearestNode, setPrimary: i => { primaryIdx = i; },
+  setMouse: v => { if (v) { keys.add('Mouse0'); fireQueued = 0.15; } else keys.delete('Mouse0'); }, setADS: v => { if (v) keys.add('Mouse2'); else keys.delete('Mouse2'); }, vm, findPath, nearestNode, setPrimary: i => { primaryIdx = i; },
   get paused() { return paused; }, quickPlay, joinCode, createPrivate,
 };

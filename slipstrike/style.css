@@ -194,3 +194,22 @@ h3 small{display:block;text-transform:none;letter-spacing:0;font-weight:500;opac
 .seg.col i{display:block;width:18px;height:18px;border-radius:50%}
 .inspect .line .lbl{width:70px!important}
 #overNext{opacity:.7;margin:8px 0}
+
+/* v0.4 — custom games, rebindable controls */
+#menu .line.btns{gap:10px;margin-top:20px}
+#menu .line.btns .cta{flex:1;font-size:24px;padding:14px}
+#menu .line.btns .btn{padding:16px 22px}
+#customStatus.err{color:#ff7d8f}
+#cBots{flex:1;max-width:260px;accent-color:#ffd23f}
+#cBotsOut{width:30px;font-weight:800;font-size:18px}
+.rules{font-size:13px;opacity:.75}
+.binds{border-collapse:collapse;width:100%;max-width:520px;font-size:14px}
+.binds td{padding:3px 6px}
+.binds td:first-child{color:rgba(255,255,255,.8);font-weight:600;width:46%}
+.binds button{width:100%;background:#0d0a14;border:2px solid rgba(255,255,255,.08);color:#fff;font:700 13px "Segoe UI",sans-serif;padding:6px 8px;border-radius:5px;cursor:pointer}
+.binds button:hover{border-color:rgba(255,210,63,.6)}
+.binds button.empty{color:rgba(255,255,255,.3)}
+.binds button.wait{border-color:#ffd23f;color:#ffd23f;animation:bindPulse 1s infinite}
+@keyframes bindPulse{50%{background:#2a2140}}
+#bindHint{min-height:18px}
+#menu .tab{max-height:calc(100vh - 150px);overflow-y:auto}

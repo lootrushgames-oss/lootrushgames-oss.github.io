@@ -39,6 +39,7 @@
   <div class="logo">SLIP<span>STRIKE</span></div>
   <nav id="tabs">
     <button data-tab="play" class="on">Play</button>
+    <button data-tab="custom">Custom</button>
     <button data-tab="class">Class</button>
     <button data-tab="settings">Settings</button>
   </nav>
@@ -51,11 +52,10 @@
       <div class="line loadline"><span class="lbl">Class</span><span id="classPick"></span><button class="link" data-goto="class">change</button></div>
       <button id="quickBtn" class="cta">Quick Play</button>
       <p class="sub">Joins a public 10-player match. Empty slots are filled with bots.</p>
-      <h2 class="mt">Play with friends</h2>
-      <div class="line"><button id="createBtn" class="btn">Create private game</button><label class="chk"><input id="fillBots" type="checkbox" checked> Fill with bots</label></div>
-      <div class="line"><input id="codeIn" maxlength="5" placeholder="CODE" spellcheck="false" autocomplete="off"><button id="joinBtn" class="btn">Join</button></div>
+      <h2 class="mt">Join a friend</h2>
+      <div class="line"><input id="codeIn" maxlength="5" placeholder="CODE" spellcheck="false" autocomplete="off"><button id="joinBtn" class="btn">Join</button><button class="link" data-goto="custom">or host your own custom game</button></div>
       <p id="netStatus"></p>
-      <button id="practiceBtn" class="link">Practice offline against bots</button>
+      <button id="practiceBtn" class="link">Quick practice offline (9 bots)</button>
     </div>
     <div id="pauseBox" hidden>
       <h2>Paused</h2>
@@ -64,6 +64,18 @@
       <p id="pauseNote" class="sub"></p>
       <div class="line loadline"><span class="lbl">Class</span><span id="classPick2"></span><button class="link" data-goto="class">change</button></div>
     </div>
+  </section>
+
+  <section id="tab-custom" class="tab">
+    <h2>Custom game</h2>
+    <div class="line"><span class="lbl">Bots</span><input id="cBots" type="range" min="0" max="9" step="1"><output id="cBotsOut"></output></div>
+    <div class="line"><span class="lbl">Bot skill</span><div class="seg" id="cDiff"></div></div>
+    <div class="line"><span class="lbl">Map</span><div class="seg" id="cMap"></div></div>
+    <div class="line"><span class="lbl">Kills to win</span><div class="seg" id="cGoal"></div></div>
+    <div class="line"><span class="lbl">Time limit</span><div class="seg" id="cTime"></div></div>
+    <div class="line btns"><button id="createBtn" class="cta">Create private game</button><button id="offlineBtn" class="btn">Play offline</button></div>
+    <p class="sub">A private game gets a 5-letter code and an invite link. Up to 10 players; bots only take slots that friends leave empty.</p>
+    <p id="customStatus" class="sub"></p>
   </section>
 
   <section id="tab-class" class="tab">
@@ -86,16 +98,13 @@
     <label class="line"><span class="lbl">Mouse sensitivity</span><input id="sens" type="range" min="0.2" max="3" step="0.1" value="1"><output id="sensOut">1.0</output></label>
     <label class="line"><span class="lbl">Volume</span><input id="vol" type="range" min="0" max="1.2" step="0.05" value="0.7"><output id="volOut">70%</output></label>
     <h2 class="mt">Controls</h2>
-    <table class="controls">
-      <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Fire / aim</td><td>Left / right mouse</td></tr>
-      <tr><td>Jump</td><td><kbd>Space</kbd> (hold to hop)</td><td>Reload</td><td><kbd>R</kbd></td></tr>
-      <tr><td>Scoreboard</td><td><kbd>Tab</kbd></td><td>Menu</td><td><kbd>Esc</kbd></td></tr>
-      <tr><td>Slide</td><td><kbd>Shift</kbd> or <kbd>C</kbd></td><td>Swap weapon</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>Q</kbd> or wheel</td></tr>
-    </table>
+    <p id="bindHint" class="sub">Click a slot to change it.</p>
+    <table id="binds" class="binds"></table>
+    <div class="line"><button id="resetBinds" class="btn">Reset to defaults</button><span class="sub">Esc always opens the menu.</span></div>
     <p class="sub">Slide right as you land, then keep jumping. Strafe and turn in the air to carry your speed around corners.</p>
   </section>
 
-  <div class="ver">v0.3 · LootRush Games</div>
+  <div class="ver">v0.4 · LootRush Games</div>
 </div>
 
 <div id="over" class="panel" hidden>
