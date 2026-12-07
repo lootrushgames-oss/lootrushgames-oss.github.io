@@ -779,7 +779,11 @@ function pressAction(a) {
   if (!running || paused || !player) return;
   if (a === 'aimbot') {
     if (!isOwner) return;
-    if (!cheatsOK()) { banner('Aimbot unavailable here', 'Works offline, or in your private games with Host aimbot allowed'); return; }
+    if (!cheatsOK()) {
+      const why = net.mode === 'client' ? "Only in games you host. Create a private game and invite friends."
+        : 'Off in public Quick Play. Use Practice offline or a private game you host.';
+      banner('Aimbot is off in this match', why); return;
+    }
     aimbotOn = !aimbotOn; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui(); return;
   }
   if (a === 'fire') fireQueued = 0.15;
@@ -1020,7 +1024,6 @@ function buildCustom() {
   segment($('cDiff'), Object.keys(DIFF_LABEL), custom.diff, v => { custom.diff = v; save(); }, v => DIFF_LABEL[v]);
   segment($('cMap'), ['random', ...MAPS.map(m => m.id)], custom.map, v => { custom.map = v; save(); }, v => (v === 'random' ? 'Random' : MAPS.find(m => m.id === v).name));
   segment($('cGoal'), [10, 20, 30, 50], custom.goal, v => { custom.goal = +v; save(); });
-  segment($('cCheats'), ['off', 'on'], custom.cheats ? 'on' : 'off', v => { custom.cheats = v === 'on'; save(); }, v => (v === 'on' ? 'Allowed' : 'Off'));
   segment($('cTime'), [180, 300, 600, 900], custom.time, v => { custom.time = +v; save(); }, v => `${v / 60} min`);
 }
 function buildMenu() {
@@ -1074,7 +1077,7 @@ function useCfg(c) {
 }
 const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
 const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
-function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min${cfg.cheats && net.isPrivate ? ' · host aimbot allowed' : ''}`; }
+function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min${isOwner && net.mode === 'host' && net.isPrivate ? ' · host aimbot allowed' : ''}`; }
 // host aimbot: offline any time; online only for the host of a private game with it switched on (never public)
 let aimbotOn = false;
 // only the game's owner: unlocked once per browser with the owner code (Settings), stored as its hash
@@ -1086,8 +1089,8 @@ async function unlockOwner(code) {
   if (hx !== OWNER_HASH) return false;
   localStorage.setItem('ss_owner', hx); isOwner = true; showOwner(); return true;
 }
-function showOwner() { $('cheatsLine').hidden = !isOwner; }
-const cheatsOK = () => isOwner && (net.mode === 'offline' || (net.mode === 'host' && net.isPrivate && cfg.cheats));
+function showOwner() { }
+const cheatsOK = () => isOwner && (net.mode === 'offline' || (net.mode === 'host' && net.isPrivate));
 const _ah = new V3(), _ae = new V3();
 function aimbot(dt) {
   if (!aimbotOn || !cheatsOK() || !player.alive || paused) return;
