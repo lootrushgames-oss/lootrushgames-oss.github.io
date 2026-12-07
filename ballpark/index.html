@@ -503,8 +503,23 @@ if(!store.get('bp:seen',false)){store.set('bp:seen',true);setTimeout(showHelp,30
 }
 </script>
 <style id="lootrush-host">
+/* Short frames (phones in portrait): scale the whole board to the frame height so Submit is always on screen */
+@media(max-height:780px){
+header{height:clamp(40px,7vh,60px)}.logo{font-size:22px}.logo svg{width:26px;height:26px}.ib{width:38px;height:38px}
+.board{padding:clamp(6px,1.6vh,18px) 0 clamp(6px,1.6vh,20px)}
+.lbl{margin-top:clamp(2px,1vh,12px);font-size:12px}
+.target{font-size:clamp(44px,min(22vw,12vh),104px)}
+.tline{margin-top:clamp(4px,1.2vh,14px)}.track{height:10px}.secs{font-size:16px}
+.near{margin-top:clamp(2px,1vh,10px);font-size:13px;min-height:0;line-height:1.3}
+.play{padding-top:clamp(8px,2vh,22px)}
+.chips{gap:clamp(8px,1.6vh,14px)}.chip{height:clamp(42px,9.5vh,76px);font-size:clamp(22px,4.6vh,32px)}
+.ops{gap:clamp(8px,1.6vh,14px);margin-top:clamp(8px,2vh,20px)}.op{height:clamp(38px,7.4vh,58px);font-size:clamp(22px,4vh,30px)}
+.acts{margin-top:clamp(8px,2vh,20px)}.act{height:clamp(40px,7vh,52px)}
+.steps{margin-top:clamp(6px,1.4vh,16px);min-height:0}
+}
 /* Hosted on LootRush Games: on short frames (small iPhones) compact the pop-up cards so How to play fits without scrolling */
 @media(max-height:640px){.card{padding:16px 16px}.card h2{font-size:24px}.card h3{margin:10px 0 4px}.card p,.card li{font-size:13.5px;line-height:1.4}.card p{margin:4px 0}.card ul{margin:4px 0}.mini{margin:6px 0}.mini span{font-size:15px;padding:2px 8px}}
+@media(max-height:520px){.card p[style]{display:none}.card h2{font-size:21px}.card h3{margin:6px 0 2px}.card p,.card li{font-size:13px;line-height:1.35}}
 </style>
 </body>
 </html>

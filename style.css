@@ -232,3 +232,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .play:not(.focus) .stage { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; box-shadow: none; }
   .play:not(.focus) .ad-banner { margin-top: 0; }
 }
+
+/* Phones in portrait: one header row (LootRush chest = home, game title, buttons) so the game gets the height */
+.mini-home { display: none; }
+@media (max-width: 600px) {
+  .play:not(.focus) .top { display: none; }
+  .play:not(.focus) .game-head { padding: 6px 0; gap: 10px; }
+  .play:not(.focus) .game-head > img { display: none; }
+  .play:not(.focus) .mini-home { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; }
+  .mini-home img { width: 28px; height: auto; }
+}

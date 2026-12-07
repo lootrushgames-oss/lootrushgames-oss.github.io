@@ -85,6 +85,7 @@ const CFG = {
     document.body.classList.toggle('focus', focus);
     document.title = `${g.title} | LootRush Games`;
     $('head').innerHTML = `
+      <a class="mini-home" href="./" title="LootRush Games home"><img src="assets/logo-mark.png" alt="LootRush Games home" width="31" height="32"></a>
       <img src="${esc(g.cover)}" alt="" width="56" height="56">
       <div><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
       ${g.url ? `<div class="actions">
