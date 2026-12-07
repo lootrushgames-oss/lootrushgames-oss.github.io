@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crowd Blast: grow your crowd, crush the fort</title>
+<meta name="description" content="Fire your crowd through multiplier gates, grow it huge, and crush the enemy fort. Free 3D browser game, no download.">
+<meta name="theme-color" content="#6cc6ff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+
+  <header class="hud">
+    <button class="icon-btn" id="btn-home" aria-label="Menu">☰</button>
+    <div class="pill lvl" id="lvl">Level 1</div>
+    <div class="lives" id="lives" aria-label="Cannon health"></div>
+    <div class="pill coins"><span class="coin" aria-hidden="true"></span><b id="coins">0</b></div>
+    <button class="icon-btn" id="btn-sound" aria-label="Sound" aria-pressed="true">♪</button>
+  </header>
+
+  <div class="bottom">
+    <div class="count" id="count"><span class="dude" aria-hidden="true"></span><b id="count-n">0</b></div>
+    <div class="charge" id="charge-wrap" aria-label="Giant charge">
+      <div class="charge-fill" id="charge"></div>
+      <span>GIANT</span>
+    </div>
+  </div>
+  <div class="hint off" id="hint">Hold and drag to fire</div>
+
+  <section class="overlay" id="menu">
+    <div class="card">
+      <h1 class="logo">Crowd<br><span>Blast</span></h1>
+      <p class="tag">Fire your crowd through the gates, grow it huge, and crush the fort.</p>
+      <button class="big-btn" id="btn-play">Play level 1</button>
+      <h2 class="shop-title">Upgrades <span class="shop-coins"><span class="coin"></span><b id="shop-coins">0</b></span></h2>
+      <div class="shop" id="shop"></div>
+    </div>
+  </section>
+
+  <section class="overlay" id="result" hidden>
+    <div class="card">
+      <h2 class="res-title" id="res-title">Fort crushed!</h2>
+      <p class="res-sub" id="res-sub"></p>
+      <div class="res-lines" id="res-lines"></div>
+      <div class="res-coins"><span class="coin"></span>+<b id="res-coins">0</b></div>
+      <button class="big-btn" id="btn-next">Next level</button>
+      <button class="ghost-btn" id="btn-upgrades">Upgrades</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="game.js"></script>
+<script type="module" src="/lootrush-live.js" data-game="crowdblast"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Crowd Blast scene: original artwork for LootRush Games. -->
+  <defs><linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb4ff"/><stop offset="1" stop-color="#fff1d6"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#cs-sky)"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="90" cy="300" rx="70" ry="28"/><ellipse cx="560" cy="250" rx="80" ry="30"/><ellipse cx="520" cy="80" rx="50" ry="18"/></g>
+  <path d="M270 110h100l130 290H140z" fill="#fbf1de"/><path d="M270 110L140 400h-24l144-290zM370 110l130 290h24L380 110z" fill="#7ccf5e"/>
+  <g fill="#f0613f" stroke="#1d2a44" stroke-width="3"><rect x="272" y="60" width="96" height="52"/><rect x="262" y="44" width="22" height="68"/><rect x="356" y="44" width="22" height="68"/></g>
+  <path d="M258 46l15-22 15 22zM352 46l15-22 15 22z" fill="#2b3a5c"/><rect x="310" y="84" width="20" height="28" rx="10" fill="#3a1d14"/>
+  <g stroke="#1d2a44" stroke-width="3"><rect x="210" y="190" width="100" height="34" rx="12" fill="#14a3ff"/><rect x="330" y="190" width="100" height="34" rx="12" fill="#ff3b5c"/></g>
+  <g font-family="Lilita One, Arial Black, sans-serif" font-size="28" fill="#fff" text-anchor="middle"><text x="260" y="217">×3</text><text x="380" y="217">÷2</text></g>
+  <g stroke="#1d2a44" stroke-width="2.5" fill="#ff7a45"><rect x="300" y="130" width="12" height="19" rx="6"/><rect x="324" y="140" width="12" height="19" rx="6"/><rect x="286" y="156" width="12" height="19" rx="6"/></g>
+  <g stroke="#1d2a44" stroke-width="2.5" fill="#22c9a6">
+    <rect x="220" y="240" width="15" height="23" rx="7.5"/><rect x="242" y="250" width="15" height="23" rx="7.5"/><rect x="264" y="238" width="15" height="23" rx="7.5"/><rect x="232" y="270" width="15" height="23" rx="7.5"/>
+    <rect x="256" y="278" width="15" height="23" rx="7.5"/><rect x="280" y="262" width="15" height="23" rx="7.5"/><rect x="290" y="300" width="15" height="23" rx="7.5"/>
+  </g>
+  <g stroke="#1d2a44" stroke-width="3"><circle cx="320" cy="370" r="30" fill="#22c9a6"/><rect x="306" y="314" width="28" height="46" rx="9" fill="#22c9a6"/><rect x="301" y="312" width="38" height="11" rx="5.5" fill="#ffc533"/></g>
+</svg>
