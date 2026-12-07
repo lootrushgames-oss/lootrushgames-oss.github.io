@@ -1,4 +1,4 @@
-// Downbore game rules. Pure module with no DOM, shared by the game, the balance sim
+// Shaftfall game rules. Pure module with no DOM, shared by the game, the balance sim
 // and (later) server-side replay checks. Everything here must stay deterministic.
 
 export const W = 7;                 // shaft width in cells
@@ -31,11 +31,11 @@ export function mulberry32(a) {
 
 // ---------- strata (depth bands) ----------
 export const STRATA = [
-  { from: 0,   name: 'Topsoil' },
-  { from: 50,  name: 'Clay' },
-  { from: 120, name: 'Basalt' },
-  { from: 200, name: 'Crystal caves' },
-  { from: 300, name: 'Magma' },
+  { from: 0,   name: 'Worm Town' },
+  { from: 50,  name: 'Rust Belt' },
+  { from: 120, name: 'Ironclad' },
+  { from: 200, name: 'Glimmer Deep' },
+  { from: 300, name: 'The Furnace' },
 ];
 export const stratumAt = d => { let i = 0; for (let k = 0; k < STRATA.length; k++) if (d >= STRATA[k].from) i = k; return i; };
 

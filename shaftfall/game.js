@@ -3,8 +3,8 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 const $ = id => document.getElementById(id);
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('downbore:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('downbore:' + k, JSON.stringify(v)); } catch {} },
+  get(k, d) { try { const v = localStorage.getItem('shaftfall:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('shaftfall:' + k, JSON.stringify(v)); } catch {} },
 };
 
 // ---------- day ----------
@@ -12,7 +12,7 @@ const pad2 = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const TODAY = dayKey();
 const DAY_NUM = Math.round((new Date(TODAY + 'T12:00:00') - new Date('2026-12-06T12:00:00')) / 864e5) + 1;
-const DAILY_SEED = 'downbore:' + TODAY;
+const DAILY_SEED = 'shaftfall:' + TODAY;
 
 // ---------- look ----------
 const COLOURS = [null, '#f2a93b', '#2bb3a3', '#e8566c', '#8a6cf0', '#9ccc3c'];
@@ -414,7 +414,7 @@ function showEnd() {
   const d = $('dlg-end');
   $('end-over').textContent = (mode === 'daily' ? `Daily #${DAY_NUM} · ` : 'Practice · ') + (REASONS[g.reason] || 'Dig over');
   $('end-depth').textContent = g.depth;
-  $('end-sub').textContent = 'You reached the ' + R.STRATA[R.stratumAt(g.depth)].name.toLowerCase() + '.';
+  $('end-sub').textContent = 'You reached ' + R.STRATA[R.stratumAt(g.depth)].name + '.';
   $('end-strip').innerHTML = stripHTML(g.depth);
   $('end-stats').innerHTML = `<div><b>${g.moves}</b><span>Moves</span></div><div><b>${g.collected}</b><span>Fuel cells</span></div><div><b>${g.biggest}</b><span>Biggest break</span></div>`;
   $('btn-share').hidden = mode !== 'daily';
@@ -432,7 +432,7 @@ $('btn-again').onclick = () => { $('dlg-end').close(); startPractice(); };
 $('btn-share').onclick = async () => {
   const em = []; for (let m = 0; m < Math.max(g.depth, 1); m += 25) em.push(STRATA_LOOK[R.stratumAt(m)].emoji);
   const url = location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
-  const text = `Downbore #${DAY_NUM} ⛏️ ${g.depth}m\n${em.slice(0, 16).join('')}\n${g.moves} moves · ${g.collected} fuel cells\n${url}`;
+  const text = `Shaftfall #${DAY_NUM} ⛏️ ${g.depth}m\n${em.slice(0, 16).join('')}\n${g.moves} moves · ${g.collected} fuel cells\n${url}`;
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text });
     else { await navigator.clipboard.writeText(text); toast('Result copied'); }
@@ -444,15 +444,15 @@ const LB_ON = !!(SUPABASE_URL && SUPABASE_KEY);
 const PLAYER = LS.get('player', null) || (() => { const id = crypto.randomUUID(); LS.set('player', id); return id; })();
 const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
 async function lbTop(day) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/downbore_scores?day=eq.${day}&select=name,depth,moves&order=depth.desc,moves.asc,created_at.asc&limit=50`, { headers: H });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/shaftfall_scores?day=eq.${day}&select=name,depth,moves&order=depth.desc,moves.asc,created_at.asc&limit=50`, { headers: H });
   if (!r.ok) throw new Error('board ' + r.status); return r.json();
 }
 async function lbRank(day, depth, moves) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/downbore_scores?day=eq.${day}&or=(depth.gt.${depth},and(depth.eq.${depth},moves.lt.${moves}))&select=day`, { headers: { ...H, Prefer: 'count=exact', Range: '0-0' } });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/shaftfall_scores?day=eq.${day}&or=(depth.gt.${depth},and(depth.eq.${depth},moves.lt.${moves}))&select=day`, { headers: { ...H, Prefer: 'count=exact', Range: '0-0' } });
   const m = (r.headers.get('content-range') || '').match(/\/(\d+)/); return m ? +m[1] + 1 : null;
 }
 async function lbSubmit(name) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/downbore_scores`, {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/shaftfall_scores`, {
     method: 'POST', headers: { ...H, 'content-type': 'application/json', Prefer: 'return=minimal' },
     body: JSON.stringify({ day: TODAY, player_id: PLAYER, name, depth: g.depth, moves: g.moves, log: g.log }),
   });

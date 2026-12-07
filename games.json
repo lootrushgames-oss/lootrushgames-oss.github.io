@@ -75,16 +75,16 @@
     "daily": true
   },
   {
-    "slug": "downbore",
-    "title": "Downbore",
+    "slug": "shaftfall",
+    "title": "Shaftfall",
     "tagline": "A new shaft every day. Drill as deep as you can before your fuel runs out.",
     "tags": [
       "Puzzle",
       "Daily",
-      "Leaderboard"
+      "Digging"
     ],
-    "cover": "assets/downbore.svg",
-    "box": "assets/box-downbore.svg",
+    "cover": "assets/shaftfall.svg",
+    "box": "assets/box-shaftfall.svg",
     "color": "#ff8a1f",
     "ink": "#1d130c",
     "facts": [
@@ -92,10 +92,10 @@
       "New shaft daily",
       "Free"
     ],
-    "url": "downbore/",
+    "url": "shaftfall/",
     "added": "2026-12-06",
     "featured": false,
-    "scene": "assets/scene-downbore.svg",
+    "scene": "assets/scene-shaftfall.svg",
     "section": "Daily puzzles",
     "daily": true
   },
