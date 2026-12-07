@@ -129,3 +129,58 @@ footer img { height: 38px; width: auto; }
   .stage { aspect-ratio: auto; height: calc(100svh - 150px); min-height: 480px; max-height: none; border-radius: 14px; }
   .game-head .actions { margin-left: 0; }
 }
+
+/* ---------- Ads: side rails outside the content, never inside a game ---------- */
+.ad-rail { display: none; position: fixed; top: 96px; z-index: 5; width: 160px; height: 600px; }
+.ad-rail[data-side="left"] { left: calc(50% - 500px - 160px - 32px); }
+.ad-rail[data-side="right"] { right: calc(50% - 500px - 160px - 32px); }
+@media (min-width: 1400px) { .ad-rail { display: block; } }
+body.adfree .ad-rail { display: none; }
+.ad-slot { height: 100%; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: var(--radius); border: 1.5px dashed var(--line); background: var(--soft); color: var(--mute); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ad-slot small { font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .8; }
+
+.noads { border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; background: var(--soft); color: var(--ink); font-weight: 700; transition: background .2s; }
+.noads:hover { background: var(--line); }
+.noads:disabled { cursor: default; background: transparent; color: var(--mute); }
+
+/* ---------- Ad-free dialog ---------- */
+.dlg { width: min(400px, calc(100vw - 32px)); padding: 28px 28px 24px; border: 0; border-radius: 20px; text-align: center; color: var(--ink); box-shadow: 0 30px 60px -20px #0006; }
+.dlg::backdrop { background: #17140f80; }
+.dlg[open] { animation: dlg-in .35s var(--ease-out); }
+@keyframes dlg-in { from { opacity: 0; translate: 0 12px; scale: .97; } }
+.dlg img { width: 64px; margin: 0 auto 8px; }
+.dlg h2 { margin: 0; font: 400 1.9rem/1.05 var(--display); }
+.dlg .price { margin: 10px 0 6px; }
+.dlg .price b { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dlg .price span { color: var(--mute); font-weight: 600; }
+.dlg p { margin: 0 0 16px; color: var(--mute); }
+.dlg .fine { margin: 10px 0 0; font-size: .85rem; }
+.dlg .wide { width: 100%; justify-content: center; padding: 12px; font-size: 1.05rem; }
+.dlg-close { position: absolute; top: 10px; right: 10px; }
+.dlg-close button { border: 0; background: transparent; padding: 8px; border-radius: 999px; cursor: pointer; color: var(--mute); }
+.dlg-close button:hover { background: var(--soft); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .dlg[open] { animation: none; } }
+
+/* ---------- Play page: the game fills the screen, no page scroll needed ---------- */
+.play .top { padding-block: 8px; }
+.play .sign img { height: 38px; }
+.play .game-head { flex-wrap: nowrap; gap: 12px; padding: 6px 0 10px; }
+.play .game-head > img { width: 40px; height: 40px; border-radius: 10px; }
+.play .game-head > div { min-width: 0; }
+.play .game-head h1 { font-size: clamp(1.3rem, 3vw, 1.7rem); }
+.play .game-head p { margin-top: 2px; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play .game-head .actions { flex-wrap: nowrap; }
+.play .game-head .btn { padding: 7px 12px; font-size: .9rem; }
+.play .stage { aspect-ratio: auto; height: var(--stage-h, calc(100dvh - 130px)); min-height: 320px; max-height: none; border-radius: 14px; }
+@media (max-width: 600px) {
+  .top nav { gap: 8px; }
+  .sign img, .play .sign img { height: 32px; }
+  .noads, .pill { padding: 7px 11px; font-size: .88rem; }
+  .play .game-head p { display: none; }
+  .play .game-head .open-tab { display: none; }
+  .play .stage { border-radius: 10px; }
+}
+.top nav > * { flex: none; white-space: nowrap; }
+.sign { flex: none; }
+@media (max-width: 600px) { .top .wrap { gap: 10px; } .top nav { margin-left: auto; } }
+@media (max-width: 420px) { .sign img, .play .sign img { width: 34px; height: 32px; object-fit: cover; object-position: left center; } }

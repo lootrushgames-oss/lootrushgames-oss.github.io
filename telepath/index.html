@@ -422,5 +422,15 @@ $('pnum').textContent=`Puzzle #${PUZ} · ${today.toLocaleDateString(undefined,{m
 })();
 }
 </script>
+<style id="lootrush-host">
+/* Hosted on LootRush Games: ads live on the website, not in the game. */
+.ad,.rail{display:none!important}
+@media(min-width:700px) and (max-width:1439px){.wrap{max-width:560px}}
+/* Fit the start screen to the frame's height so nothing needs scrolling. */
+.heroBox{width:min(300px,78vw,30vh)}
+.start h1{font-size:clamp(40px,min(16vw,9vh),92px)}
+@media(max-height:820px){.start{padding-bottom:12px}.start h1{margin:0 0 6px}.steps{margin-bottom:14px;gap:8px}.step{padding:8px 12px}.step p{font-size:13px}.tag{margin:0 0 10px}}
+@media(max-height:680px){.th{display:none}.steps{display:none}}
+</style>
 </body>
 </html>

@@ -1,9 +1,64 @@
 // LootRush Games. Every game lives in games.json; add an entry there to list a new one.
+
+// ---------- Settings to fill in ----------
+// Ads live only on the website, in rails outside the game frame. Games themselves carry no ads.
+const CFG = {
+  PRICE: '$2.99',      // one-time "remove ads" price
+  PAY_URL: '',         // Stripe Payment Link. Set its after-payment redirect to https://lootrushgames-oss.github.io/?adfree=paid
+  ADSENSE_CLIENT: '',  // e.g. 'ca-pub-1234567890123456'. Leave empty to show placeholder boxes.
+  ADSENSE_SLOTS: { left: '', right: '' }, // ad unit ids for the 160x600 side rails
+};
+
 (async () => {
   const $ = (id) => document.getElementById(id);
   $('yr').textContent = new Date().getFullYear();
   const top = $('top');
   addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // ---------- Side-rail ads and the ad-free purchase ----------
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const params = new URLSearchParams(location.search);
+  if (params.get('adfree') === 'paid') {
+    // Back from Stripe checkout. On a static site this flag is not checked by a server.
+    store.set('lr:adfree', '1');
+    params.delete('adfree');
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
+  }
+  const adFree = store.get('lr:adfree') === '1';
+  document.body.classList.toggle('adfree', adFree);
+
+  if (!adFree) {
+    document.querySelectorAll('.ad-rail').forEach((rail) => {
+      const slot = CFG.ADSENSE_SLOTS[rail.dataset.side];
+      if (CFG.ADSENSE_CLIENT && slot) {
+        rail.innerHTML = `<ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="${CFG.ADSENSE_CLIENT}" data-ad-slot="${slot}"></ins>`;
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } else {
+        rail.innerHTML = '<div class="ad-slot"><span>Advertisement</span><small>160 × 600</small></div>';
+      }
+    });
+    if (CFG.ADSENSE_CLIENT) {
+      const s = document.createElement('script');
+      s.async = true; s.crossOrigin = 'anonymous';
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(CFG.ADSENSE_CLIENT)}`;
+      document.head.append(s);
+    }
+  }
+
+  const noAds = $('noads');
+  if (adFree) { noAds.textContent = 'Ad-free'; noAds.disabled = true; }
+  const dlg = $('adfree-dialog');
+  dlg.innerHTML = `
+    <form method="dialog" class="dlg-close"><button aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+    <img src="assets/logo-mark.svg" alt="" width="64" height="62">
+    <h2>Go ad-free</h2>
+    <p class="price"><b>${CFG.PRICE}</b> <span>one time</span></p>
+    <p>Removes the ads beside every game on LootRush, in this browser. No account needed.</p>
+    ${CFG.PAY_URL
+      ? `<a class="btn dark wide" href="${CFG.PAY_URL}">Pay ${CFG.PRICE}</a><p class="fine">Secure checkout by Stripe.</p>`
+      : '<p class="fine">Payments aren’t switched on yet. Check back soon.</p>'}`;
+  noAds.addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
   let games = [];
   try { games = await (await fetch('games.json', { cache: 'no-cache' })).json(); }
@@ -43,12 +98,25 @@
       <div><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
       ${g.url ? `<div class="actions">
         <button class="btn dark" id="fs" type="button">Full screen</button>
-        <a class="btn" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab</a>
+        <a class="btn open-tab" href="${esc(g.url)}" target="_blank" rel="noopener">Open in a new tab</a>
       </div>` : ''}`;
     $('stage').innerHTML = g.url
       ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
       : `<div class="workshop" style="height:100%;aspect-ratio:auto"><b>${esc(g.title)} isn't playable yet</b><span>Check back soon.</span></div>`;
     $('fs')?.addEventListener('click', () => { const f = $('stage').querySelector('iframe'); (f.requestFullscreen || f.webkitRequestFullscreen)?.call(f); });
+
+    // Size the game to exactly the space left on screen, so playing never needs a page scroll.
+    // The game inside the frame then lays itself out for that size (phone, tablet or desktop).
+    const fit = () => {
+      const stage = $('stage');
+      const topEdge = stage.getBoundingClientRect().top + scrollY;
+      const h = (window.visualViewport?.height || innerHeight) - topEdge - 12;
+      document.documentElement.style.setProperty('--stage-h', `${Math.max(320, Math.round(h))}px`);
+    };
+    fit();
+    addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    document.fonts?.ready.then(fit);
     $('more').innerHTML = games.filter((x) => x !== g).sort(byNewest).map(card).join('') + workshop;
     return;
   }

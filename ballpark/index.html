@@ -9,7 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <!--
   ADS: when hosted on your own domain, paste your Google AdSense loader here, e.g.
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   Then put an <ins class="adsbygoogle"> unit inside each .ad box (#adTop, #adBottom, #adModal, #adLeft, #adRight).
 
   REWARDED ADS (bonus tries): after Google approves you for H5 game ads, also paste
@@ -234,7 +233,7 @@ const MAX_TRIES=3;   // try 1 is free and is the only one that counts; tries 2 a
 
 /* ---------- state ---------- */
 let P=null,R=null;   // puzzle, record {tries:[],unlocked,active,counted,posted}
-let chips=[],sel=null,op=null,hist=[],steps=[],t0=0,timer=null,lastNew=-1,adTimer=null,adFree=false;
+let chips=[],sel=null,op=null,hist=[],steps=[],t0=0,timer=null,lastNew=-1,adTimer=null,adFree=true; // hosted on LootRush: ads live on the website, not in the game
 const stats=store.get('bp:stats',{played:0,points:0,exact:0,streak:0,max:0,dist:[0,0,0,0],last:null});
 const pts=d=>d===0?10:d<=5?7:d<=10?5:0;
 const ORD=['First','Second','Third'];
