@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Slipstrike scene: original artwork for LootRush Games. -->
+  <defs>
+    <linearGradient id="ss-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f45"/><stop offset=".55" stop-color="#8a4370"/><stop offset="1" stop-color="#f4a77e"/></linearGradient>
+    <linearGradient id="ss-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d55"/><stop offset="1" stop-color="#1b1430"/></linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#ss-s)"/>
+  <circle cx="470" cy="230" r="70" fill="#ffd9a0" opacity=".55"/>
+  <g fill="#1f1736"><rect x="0" y="200" width="120" height="200"/><rect x="110" y="240" width="90" height="160"/><rect x="430" y="215" width="110" height="185"/><rect x="530" y="180" width="110" height="220"/></g>
+  <g fill="#ffd23f" opacity=".9"><rect x="22" y="225" width="14" height="10"/><rect x="60" y="250" width="14" height="10"/><rect x="560" y="210" width="14" height="10"/><rect x="600" y="245" width="14" height="10"/></g>
+  <path d="M0 330L640 300V400H0z" fill="url(#ss-g)"/>
+  <g transform="translate(250 175) rotate(-8)">
+    <rect x="-60" y="40" width="250" height="26" rx="4" fill="#2c2342"/>
+    <rect x="-20" y="40" width="70" height="60" rx="6" fill="#ff5d8f"/>
+    <path d="M-40 30h120v18H-40z" fill="#3a2f57"/>
+  </g>
+  <g stroke="#ffd23f" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M120 300h120M90 280h90M140 320h80"/></g>
+  <g transform="translate(320 160)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle r="28"/><path d="M0 -48v18M0 30v18M-48 0h18M30 0h18"/></g>
+  <circle cx="320" cy="160" r="5" fill="#ff2b3a"/>
+</svg>
