@@ -4,39 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Play | LootRush Games</title>
-  <meta name="theme-color" content="#17402e">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bowlby-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top" id="top">
     <div class="wrap">
-      <a class="sign" href="./"><img src="assets/logo.svg" alt="LootRush Games" width="216" height="62"></a>
+      <a class="sign" href="./"><img src="assets/logo-dark.svg" alt="LootRush Games" width="174" height="50"></a>
       <nav aria-label="Main">
-        <a class="back" href="./#games">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-          Back to the shelf
-        </a>
+        <a class="pill" href="./">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All games</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="lid" id="lid"></div>
-    <div class="tray" id="tray"><div class="stage" id="stage"></div></div>
+    <div class="game-head" id="head"></div>
+    <div class="stage" id="stage"></div>
 
     <section class="section" aria-labelledby="more-title">
-      <div class="section-head"><h2 id="more-title">More from the shelf</h2></div>
-      <div class="rack" id="rack"></div>
+      <div class="section-head"><h2 id="more-title">More games</h2></div>
+      <div class="grid" id="more"></div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <img src="assets/logo.svg" alt="LootRush Games" width="174" height="50">
-      <span>&copy; <span id="yr"></span> LootRush Games</span>
-      <a href="https://github.com/lootrushgames-oss">GitHub</a>
+      <img src="assets/logo-dark.svg" alt="LootRush Games" width="132" height="38">
+      <span>Original games, free to play. &copy; <span id="yr"></span> LootRush Games</span>
     </div>
   </footer>
 

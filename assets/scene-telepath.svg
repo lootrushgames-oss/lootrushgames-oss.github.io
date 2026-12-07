@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Telepath scene: original artwork for LootRush Games. -->
+  <defs>
+    <radialGradient id="tp-sun" cx="30%" cy="60%" r="80%">
+      <stop offset="0" stop-color="#ffe37a"/><stop offset=".55" stop-color="#ffcb2e"/><stop offset="1" stop-color="#f5a800"/>
+    </radialGradient>
+    <linearGradient id="tp-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b5bff"/><stop offset="1" stop-color="#1b1464"/>
+    </linearGradient>
+    <linearGradient id="tp-screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f6dff"/><stop offset="1" stop-color="#2b45d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#tp-sun)"/>
+  <!-- sunburst rays from the robot -->
+  <g fill="#fff" opacity=".18" transform="translate(190 230)">
+    <path d="M0 0L-60 -420L60 -420Z"/><path d="M0 0L200 -380L290 -300Z"/><path d="M0 0L-290 -300L-200 -380Z"/>
+    <path d="M0 0L420 -120L420 10Z"/><path d="M0 0L-420 10L-420 -120Z"/><path d="M0 0L440 200L380 290Z"/>
+  </g>
+  <!-- floor -->
+  <path d="M0 318 Q320 292 640 318 V400 H0Z" fill="url(#tp-floor)"/>
+  <ellipse cx="190" cy="326" rx="120" ry="18" fill="#0d0a3a" opacity=".45"/>
+  <!-- word cards drifting toward the robot -->
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <g transform="translate(470 92) rotate(8)">
+      <rect x="-70" y="-28" width="140" height="56" rx="14" fill="#1b1464" opacity=".25" transform="translate(6 8)"/>
+      <rect x="-70" y="-28" width="140" height="56" rx="14" fill="#fff" stroke="#1b1464" stroke-width="5"/>
+      <text y="10" font-size="26" fill="#1b1464">TIDE</text>
+    </g>
+    <g transform="translate(548 190) rotate(-6)">
+      <rect x="-62" y="-26" width="124" height="52" rx="14" fill="#1b1464" opacity=".25" transform="translate(6 8)"/>
+      <rect x="-62" y="-26" width="124" height="52" rx="14" fill="#ff5d5d" stroke="#1b1464" stroke-width="5"/>
+      <text y="9" font-size="24" fill="#fff">SALT</text>
+    </g>
+    <g transform="translate(440 262) rotate(4)">
+      <rect x="-80" y="-30" width="160" height="60" rx="16" fill="#1b1464" opacity=".25" transform="translate(6 8)"/>
+      <rect x="-80" y="-30" width="160" height="60" rx="16" fill="#1b1464" stroke="#1b1464" stroke-width="5"/>
+      <text y="11" font-size="28" fill="#ffcb2e" letter-spacing="6">? ? ? ?</text>
+    </g>
+    <path d="M396 120 Q330 140 318 176" fill="none" stroke="#1b1464" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <path d="M486 206 Q400 206 330 196" fill="none" stroke="#1b1464" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
+  </g>
+  <!-- thought bubble -->
+  <g fill="#fff" stroke="#1b1464" stroke-width="5">
+    <ellipse cx="300" cy="96" rx="58" ry="40"/>
+    <circle cx="262" cy="150" r="10"/><circle cx="246" cy="172" r="6"/>
+  </g>
+  <text x="300" y="110" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40" fill="#1b1464">…?</text>
+  <!-- robot -->
+  <g transform="translate(190 236)">
+    <path d="M0 -96V-128" stroke="#1b1464" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="0" cy="-136" r="17" fill="#ff5d5d" stroke="#1b1464" stroke-width="8"/>
+    <circle cx="-5" cy="-141" r="5" fill="#fff" opacity=".8"/>
+    <rect x="-120" y="-44" width="22" height="58" rx="11" fill="#ff5d5d" stroke="#1b1464" stroke-width="8"/>
+    <rect x="98" y="-44" width="22" height="58" rx="11" fill="#ff5d5d" stroke="#1b1464" stroke-width="8"/>
+    <rect x="-100" y="-100" width="200" height="160" rx="50" fill="#3b5bff" stroke="#1b1464" stroke-width="10"/>
+    <rect x="-76" y="-76" width="152" height="112" rx="32" fill="url(#tp-screen)"/>
+    <path d="M-60 -64 Q-40 -72 0 -72" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+    <ellipse cx="-34" cy="-22" rx="17" ry="19" fill="#fff"/><ellipse cx="34" cy="-22" rx="17" ry="19" fill="#fff"/>
+    <circle cx="-28" cy="-18" r="8" fill="#1b1464"/><circle cx="40" cy="-18" r="8" fill="#1b1464"/>
+    <path d="M-30 14 Q0 38 30 14" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <rect x="-44" y="60" width="88" height="34" rx="12" fill="#2b45d9" stroke="#1b1464" stroke-width="8"/>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Ballpark scene: original artwork for LootRush Games. -->
+  <defs>
+    <linearGradient id="bp-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0f3d"/><stop offset=".7" stop-color="#1c2fb8"/><stop offset="1" stop-color="#2340ff"/>
+    </linearGradient>
+    <linearGradient id="bp-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bp-field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2ec27e"/><stop offset="1" stop-color="#14874f"/>
+    </linearGradient>
+    <pattern id="bp-led" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#ffffff" opacity=".07"/></pattern>
+  </defs>
+  <rect width="640" height="400" fill="url(#bp-sky)"/>
+  <g fill="#fff"><circle cx="70" cy="40" r="1.6"/><circle cx="150" cy="80" r="1.2"/><circle cx="560" cy="30" r="1.8"/><circle cx="600" cy="110" r="1.2"/><circle cx="40" cy="140" r="1"/><circle cx="510" cy="70" r="1"/></g>
+  <!-- floodlight beams -->
+  <path d="M60 30 L250 310 L120 330 Z" fill="url(#bp-beam)"/>
+  <path d="M580 30 L390 310 L520 330 Z" fill="url(#bp-beam)"/>
+  <g fill="#fff6c8" stroke="#0b0f3d" stroke-width="4"><rect x="36" y="14" width="48" height="26" rx="6"/><rect x="556" y="14" width="48" height="26" rx="6"/></g>
+  <g fill="#0b0f3d"><rect x="56" y="40" width="8" height="120"/><rect x="576" y="40" width="8" height="120"/></g>
+  <!-- stands -->
+  <path d="M0 250 Q320 200 640 250 V290 H0Z" fill="#0f1660"/>
+  <g fill="#ffd23f" opacity=".6"><circle cx="90" cy="252" r="3"/><circle cx="130" cy="246" r="3"/><circle cx="210" cy="236" r="3"/><circle cx="420" cy="236" r="3"/><circle cx="500" cy="244" r="3"/><circle cx="560" cy="250" r="3"/></g>
+  <!-- field -->
+  <path d="M0 284 Q320 254 640 284 V400 H0Z" fill="url(#bp-field)"/>
+  <path d="M0 330 Q320 300 640 330" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>
+  <!-- scoreboard -->
+  <g transform="translate(320 128)">
+    <rect x="-150" y="-92" width="300" height="168" rx="22" fill="#14142b" stroke="#ffd23f" stroke-width="8"/>
+    <rect x="-134" y="-76" width="268" height="136" rx="12" fill="#1d1d3f"/>
+    <rect x="-134" y="-76" width="268" height="136" rx="12" fill="url(#bp-led)"/>
+    <text y="-46" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="18" fill="#ff5a3c" letter-spacing="6">TARGET</text>
+    <text y="40" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="96" fill="#ffd23f" letter-spacing="4">742</text>
+    <rect x="-10" y="76" width="20" height="40" fill="#14142b"/>
+  </g>
+  <!-- number tiles on the field -->
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#14142b">
+    <g transform="translate(96 330) rotate(-8)"><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#0b4d2c" opacity=".5" transform="translate(4 8)"/><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">25</text></g>
+    <g transform="translate(206 350) rotate(5)"><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#0b4d2c" opacity=".5" transform="translate(4 8)"/><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">30</text></g>
+    <g transform="translate(320 328)"><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#0b4d2c" opacity=".5" transform="translate(4 8)"/><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#ff5a3c" stroke="#14142b" stroke-width="6"/><text y="12" fill="#fff" font-size="36">×</text></g>
+    <g transform="translate(434 352) rotate(-4)"><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#0b4d2c" opacity=".5" transform="translate(4 8)"/><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">8</text></g>
+    <g transform="translate(546 332) rotate(7)"><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#0b4d2c" opacity=".5" transform="translate(4 8)"/><rect x="-38" y="-30" width="76" height="60" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">100</text></g>
+  </g>
+</svg>

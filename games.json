@@ -19,7 +19,10 @@
     ],
     "url": "telepath/",
     "added": "2026-12-06",
-    "featured": true
+    "featured": true,
+    "scene": "assets/scene-telepath.svg",
+    "section": "Daily puzzles",
+    "daily": true
   },
   {
     "slug": "ballpark",
@@ -41,7 +44,10 @@
     ],
     "url": "ballpark/",
     "added": "2026-12-06",
-    "featured": false
+    "featured": false,
+    "scene": "assets/scene-ballpark.svg",
+    "section": "Daily puzzles",
+    "daily": true
   },
   {
     "slug": "putt-peaks",
@@ -63,6 +69,9 @@
     ],
     "url": "putt-peaks/",
     "added": "2026-12-06",
-    "featured": false
+    "featured": false,
+    "scene": "assets/scene-putt-peaks.svg",
+    "section": "Arcade & sports",
+    "daily": false
   }
 ]

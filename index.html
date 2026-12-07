@@ -5,79 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LootRush Games | Original games, free in your browser</title>
   <meta name="description" content="LootRush Games makes original browser games, many with a new puzzle every day. Free to play, no download, no sign-up.">
-  <meta name="theme-color" content="#17402e">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bowlby-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top" id="top">
     <div class="wrap">
-      <a class="sign" href="./"><img src="assets/logo.svg" alt="LootRush Games" width="216" height="62"></a>
+      <a class="sign" href="./"><img src="assets/logo-dark.svg" alt="LootRush Games" width="174" height="50"></a>
       <nav aria-label="Main">
-        <a href="#games">All games</a>
-        <a href="#rules">House rules</a>
+        <a class="hide-sm" href="#all">All games</a>
+        <a class="pill" href="https://github.com/lootrushgames-oss">GitHub
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="intro">
-      <h1>Pick a box off the shelf.</h1>
-      <p>Original games you can play right here in your browser. Free, no download, no sign-up, and new puzzles every day.</p>
+    <section class="hero">
+      <div>
+        <h1>Today's Games</h1>
+        <p class="date" id="date"></p>
+      </div>
+      <aside class="today" aria-labelledby="today-title">
+        <h2 id="today-title">Daily puzzles</h2>
+        <p>New puzzles in <b id="reset">--</b></p>
+        <ul id="dailies"></ul>
+      </aside>
     </section>
 
-    <section aria-label="Featured shelf">
-      <div class="shelf">
-        <div class="shelf-row" id="shelf"></div>
-      </div>
-      <p class="shelf-hint" id="hint"></p>
+    <section class="strip" aria-label="Today">
+      <div><h2 id="greet">Hello</h2><p>It's <b id="clock">--</b> where you are.</p></div>
+      <div><h2>New on LootRush</h2><p id="newest"></p></div>
     </section>
 
-    <section class="section" id="games" aria-labelledby="games-title">
-      <div class="section-head">
-        <h2 id="games-title">Every game on the shelf</h2>
-        <div class="finder">
-          <div class="labels" id="labels" role="group" aria-label="Filter by type"></div>
-          <label class="search">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-            <span hidden>Search games</span>
-            <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
-          </label>
-        </div>
-      </div>
-      <div class="rack" id="rack" aria-live="polite"></div>
-    </section>
+    <div id="sections"></div>
 
-    <section class="section" id="rules" aria-labelledby="rules-title">
-      <div class="leaflet">
-        <div class="leaflet-head">
-          <h2 id="rules-title">House rules</h2>
-          <img src="assets/logo-mark.svg" alt="" width="56" height="54">
-        </div>
-        <ul class="rules">
-          <li>
-            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="11" width="28" height="22" rx="4"/><path d="M6 18h28M20 11v22M14 11c-4-6 6-8 6 0M26 11c4-6-6-8-6 0"/></svg>
-            <div><b>Every game is free.</b><span>Open it and play. No download, no account, no waiting.</span></div>
-          </li>
-          <li>
-            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="28" height="25" rx="4"/><path d="M6 16h28M13 5v7M27 5v7M14 23l4 4 8-8"/></svg>
-            <div><b>Come back tomorrow.</b><span>Our daily games get a fresh puzzle every day, the same one for everybody.</span></div>
-          </li>
-          <li>
-            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 24 16M22 8l10 10-5 5-10-10zM8 32l-2 2"/><path d="M30 26c2 2 2 6 0 6s-2-4 0-6zM12 8c2 2 2 6 0 6s-2-4 0-6z"/></svg>
-            <div><b>Made here, all of it.</b><span>We design and build every game ourselves. Fewer games, each one finished properly.</span></div>
-          </li>
-        </ul>
-      </div>
+    <section class="section" id="all" aria-labelledby="all-title">
+      <div class="section-head"><h2 id="all-title">All games</h2><span id="count"></span></div>
+      <ul class="list" id="list"></ul>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <img src="assets/logo.svg" alt="LootRush Games" width="174" height="50">
-      <span>&copy; <span id="yr"></span> LootRush Games</span>
-      <a href="https://github.com/lootrushgames-oss">GitHub</a>
+      <img src="assets/logo-dark.svg" alt="LootRush Games" width="132" height="38">
+      <span>Original games, free to play. &copy; <span id="yr"></span> LootRush Games</span>
     </div>
   </footer>
 

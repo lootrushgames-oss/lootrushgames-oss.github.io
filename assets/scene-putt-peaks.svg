@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Putt Peaks scene: original artwork for LootRush Games. -->
+  <defs>
+    <linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a86ff"/><stop offset=".65" stop-color="#8ec5ff"/><stop offset="1" stop-color="#ffd6a5"/>
+    </linearGradient>
+    <linearGradient id="pp-rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9c49a"/><stop offset="1" stop-color="#9c8058"/>
+    </linearGradient>
+    <linearGradient id="pp-fall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f6ff"/><stop offset="1" stop-color="#e8f6ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#pp-sky)"/>
+  <circle cx="540" cy="88" r="44" fill="#fff3c4"/>
+  <circle cx="540" cy="88" r="62" fill="#fff3c4" opacity=".25"/>
+  <!-- clouds -->
+  <g fill="#fff">
+    <g opacity=".9"><ellipse cx="90" cy="70" rx="60" ry="18"/><ellipse cx="120" cy="58" rx="34" ry="20"/></g>
+    <g opacity=".7"><ellipse cx="420" cy="40" rx="46" ry="12"/><ellipse cx="440" cy="32" rx="24" ry="13"/></g>
+    <g opacity=".95"><ellipse cx="560" cy="350" rx="90" ry="22"/><ellipse cx="520" cy="336" rx="44" ry="24"/></g>
+    <g opacity=".85"><ellipse cx="70" cy="370" rx="100" ry="24"/></g>
+  </g>
+  <!-- small far island -->
+  <g transform="translate(110 176)">
+    <path d="M-50 0 H50 L26 34 L4 62 L-18 36 Z" fill="url(#pp-rock)" stroke="#1b2a38" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse rx="52" ry="14" fill="#2a9d8f" stroke="#1b2a38" stroke-width="5"/>
+    <path d="M-18 -4 V-34 L-4 -28 L-18 -22" fill="#2a9d8f" stroke="#1b2a38" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- main island with waterfall -->
+  <g transform="translate(360 222)">
+    <rect x="-132" y="10" width="26" height="150" fill="url(#pp-fall)"/>
+    <path d="M-170 0 H170 L120 60 L64 112 L18 150 L-24 110 L-72 128 L-120 64 Z" fill="url(#pp-rock)" stroke="#1b2a38" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M-90 40 l26 18 M40 50 l-20 30 M-10 98 l12 18 M90 40 l18 14" stroke="#8a6d45" stroke-width="7" stroke-linecap="round"/>
+    <ellipse rx="176" ry="44" fill="#2a9d8f" stroke="#1b2a38" stroke-width="7"/>
+    <ellipse cx="-6" cy="-6" rx="150" ry="32" fill="#38b9a8"/>
+    <!-- bumper walls -->
+    <path d="M-120 -10 Q-40 -40 70 -28" fill="none" stroke="#fff7e8" stroke-width="8" stroke-linecap="round"/>
+    <!-- hole + flag -->
+    <ellipse cx="96" cy="-4" rx="20" ry="7" fill="#1b2a38"/>
+    <path d="M100 -6 V-142" stroke="#1b2a38" stroke-width="7" stroke-linecap="round"/>
+    <path d="M103 -142 L168 -120 L103 -98 Z" fill="#c1121f" stroke="#1b2a38" stroke-width="6" stroke-linejoin="round"/>
+    <!-- ball and its arc -->
+    <path d="M-104 -18 Q-10 -120 86 -12" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>
+    <circle cx="-110" cy="-14" r="14" fill="#fff" stroke="#1b2a38" stroke-width="5"/>
+    <circle cx="-114" cy="-18" r="4" fill="#dfe8f0"/>
+    <!-- trees -->
+    <g stroke="#1b2a38" stroke-width="5" stroke-linejoin="round">
+      <path d="M150 -10 L132 -10 L141 -52 Z" fill="#1f7a5c"/><path d="M-150 4 L-168 4 L-159 -34 Z" fill="#1f7a5c"/>
+    </g>
+  </g>
+</svg>
