@@ -4,7 +4,7 @@
 // Ads live only on the website, in rails outside the game frame. Games themselves carry no ads.
 const CFG = {
   PRICE: '$2.99',      // one-time "remove ads" price
-  PAY_URL: '',         // Stripe Payment Link. Set its after-payment redirect to https://lootrushgames-oss.github.io/?adfree=paid
+  PAY_URL: 'https://buy.stripe.com/test_aFa6oI1fY8Ko8pc4SN2oE00', // Stripe Payment Link (TEST mode). Swap for the live link before taking real money. Redirects to /?adfree=paid
   ADSENSE_CLIENT: 'ca-pub-9454209807465336', // loader script is in each page's <head>
   ADSENSE_SLOTS: { left: '', right: '', banner: '' }, // ad unit ids: 160x600 side rails, responsive banner under the game
 };
@@ -21,7 +21,7 @@ const CFG = {
   if (params.get('adfree') === 'paid') {
     // Back from Stripe checkout. On a static site this flag is not checked by a server.
     store.set('lr:adfree', '1');
-    params.delete('adfree');
+    params.delete('adfree'); params.delete('session_id');
     history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
   }
   const adFree = store.get('lr:adfree') === '1';
