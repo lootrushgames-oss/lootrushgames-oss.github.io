@@ -215,21 +215,20 @@ body.adfree .ad-banner { display: none !important; }
 }
 @media (max-width: 1399px) { .focus .ad-banner { display: block; } }
 
-/* Home button in the dedicated game tab: sits outside the game, beside the ads */
+/* Home button in the dedicated game tab: top-left, in white space outside the game */
 .home-btn { display: none; }
-.focus .home-btn { display: flex; position: fixed; z-index: 6; align-items: center; justify-content: center; padding: 0 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: background .2s; }
+.focus .home-btn { display: flex; align-items: center; width: fit-content; height: 44px; margin: 6px 8px; padding: 0 12px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: background .2s; }
 .focus .home-btn:hover { background: var(--soft); }
 .focus .home-btn:focus-visible { outline: 3px solid var(--oak); outline-offset: 2px; }
-.home-btn img { height: 32px; width: auto; }
+.home-btn img { height: 30px; width: auto; }
 .home-btn .mark { display: none; }
-@media (min-width: 1400px) { .focus .home-btn { top: 12px; left: 12px; width: 160px; height: 56px; } }
-@media (max-width: 1399px) {
-  .focus .home-btn { left: 5px; bottom: 5px; height: 50px; }
-  .focus .ad-banner { padding-left: 196px; }
-}
-@media (max-width: 767px) {
-  .focus .home-btn { width: 50px; padding: 0; }
-  .home-btn .full { display: none; }
-  .home-btn .mark { display: block; }
-  .focus .ad-banner { padding-left: 60px; }
+@media (min-width: 1400px) { .focus .home-btn { position: fixed; z-index: 6; top: 12px; left: 12px; width: 160px; height: 56px; margin: 0; justify-content: center; } }
+
+/* Phones (iPhone and similar): give the game every pixel of width and as much height as possible */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 600px) {
+  .play:not(.focus) .top { padding-block: 4px; }
+  .play:not(.focus) .game-head { padding: 2px 0 6px; }
+  .play:not(.focus) .stage { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; box-shadow: none; }
+  .play:not(.focus) .ad-banner { margin-top: 0; }
 }

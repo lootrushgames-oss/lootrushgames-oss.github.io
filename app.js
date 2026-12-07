@@ -94,7 +94,12 @@ const CFG = {
     $('stage').innerHTML = g.url
       ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
       : `<div class="workshop" style="height:100%;aspect-ratio:auto"><b>${esc(g.title)} isn't playable yet</b><span>Check back soon.</span></div>`;
-    $('fs')?.addEventListener('click', () => { const f = $('stage').querySelector('iframe'); (f.requestFullscreen || f.webkitRequestFullscreen)?.call(f); });
+    // iPhone Safari can't put a page element into full screen, so there the button opens the game's full-page view instead.
+    const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+    $('fs')?.addEventListener('click', () => {
+      if (!canFs) { location.href = `play.html?focus=${encodeURIComponent(g.slug)}`; return; }
+      const f = $('stage').querySelector('iframe'); (f.requestFullscreen || f.webkitRequestFullscreen).call(f);
+    });
 
     // Size the game to exactly the space left on screen, so playing never needs a page scroll.
     // The game inside the frame then lays itself out for that size (phone, tablet or desktop).
@@ -102,8 +107,8 @@ const CFG = {
       const stage = $('stage');
       const topEdge = stage.getBoundingClientRect().top + scrollY;
       const banner = $('banner');
-      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + (focus ? 0 : 10) : 0;
-      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - (focus ? 0 : 12);
+      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + (focus || innerWidth <= 600 ? 0 : 10) : 0;
+      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - (focus || innerWidth <= 600 ? 0 : 12);
       document.documentElement.style.setProperty('--stage-h', `${Math.max(focus ? 200 : 320, Math.round(h))}px`);
     };
     fit();
