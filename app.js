@@ -104,18 +104,27 @@ const CFG = {
 
     // Size the game to exactly the space left on screen, so playing never needs a page scroll.
     // The game inside the frame then lays itself out for that size (phone, tablet or desktop).
+    // Only the space above and below the game is measured here; the screen height itself comes from CSS (100dvh),
+    // because in-app browsers (Instagram, TikTok…) report a wrong window height while the page is loading.
     const fit = () => {
-      const stage = $('stage');
-      const topEdge = stage.getBoundingClientRect().top + scrollY;
+      const tight = focus || innerWidth <= 600;
+      const above = $('stage').getBoundingClientRect().top + scrollY;
       const banner = $('banner');
-      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + (focus || innerWidth <= 600 ? 0 : 10) : 0;
-      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - (focus || innerWidth <= 600 ? 0 : 12);
-      document.documentElement.style.setProperty('--stage-h', `${Math.max(focus ? 200 : 320, Math.round(h))}px`);
+      // AdSense Auto ads can drop a tall unit (e.g. 390px square) into the banner. Only make room for a slim strip;
+      // anything taller sits below the game rather than squeezing the game into a small box.
+      const bannerH = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight : 0;
+      const below = (bannerH && bannerH <= 100 ? bannerH + (tight ? 0 : 10) : 0) + (tight ? 0 : 12);
+      const root = document.documentElement.style;
+      root.setProperty('--above', `${Math.round(above)}px`);
+      root.setProperty('--below', `${Math.round(below)}px`);
     };
     fit();
     addEventListener('resize', fit);
-    window.visualViewport?.addEventListener('resize', fit);
+    addEventListener('orientationchange', fit);
+    addEventListener('pageshow', fit);
+    addEventListener('load', fit);
     document.fonts?.ready.then(fit);
+    [250, 1000].forEach((ms) => setTimeout(fit, ms));
     $('more').innerHTML = games.filter((x) => x !== g).sort(byNewest).map(card).join('') + workshop;
     return;
   }
