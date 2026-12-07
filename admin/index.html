@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LootRush admin: live players</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff; --ink: #17140f; --mute: #6a645b; --line: #e9e5de; --soft: #f5f2ec; --live: #1fa34a; --gold: #ffc93c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  header img { height: 34px; display: block; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); }
+  button { font: inherit; cursor: pointer; }
+  .pill { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--ink); color: #fff; font-weight: 800; font-size: 14px; }
+  .pill.ghost { background: var(--soft); color: var(--ink); }
+  h1 { font-family: "Bowlby One", sans-serif; font-weight: 400; font-size: 40px; margin: 28px 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 22px; }
+  .total { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; background: var(--soft); border-radius: 18px; padding: 20px 22px; margin-bottom: 22px; }
+  .total .big { font-family: "Bowlby One", sans-serif; font-size: 64px; line-height: .9; }
+  .total small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-top: 6px; }
+  .total .stat b { font-size: 26px; font-weight: 800; display: block; line-height: 1; }
+  .total canvas { flex: 1; min-width: 220px; height: 70px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--live); margin-right: 6px; box-shadow: 0 0 0 0 rgba(31,163,74,.6); animation: ping 1.6s infinite; vertical-align: middle; }
+  .dot.off { background: #c9c2b6; animation: none; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(31,163,74,0); } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; }
+  .card img { width: 44px; height: 44px; border-radius: 10px; grid-row: span 2; }
+  .card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .card .meta { font-size: 13px; color: var(--mute); }
+  .card .num { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .card .num b { font-family: "Bowlby One", sans-serif; font-weight: 400; font-size: 40px; line-height: 1; }
+  .card .num span { font-size: 13px; color: var(--mute); font-weight: 600; }
+  .card canvas { grid-column: 1 / -1; width: 100%; height: 38px; margin-top: 6px; }
+  .card.zero .num b { color: #c9c2b6; }
+  .panel { max-width: 420px; margin: 60px auto; border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .panel h2 { margin: 0 0 6px; font-family: "Bowlby One", sans-serif; font-weight: 400; font-size: 26px; }
+  .panel p { color: var(--mute); line-height: 1.5; }
+  .panel label { display: block; font-size: 13px; font-weight: 800; margin: 14px 0 6px; }
+  .panel input { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+  .panel input:focus { outline: 2px solid var(--ink); }
+  .panel .pill { width: 100%; padding: 12px; margin-top: 18px; font-size: 16px; }
+  .err { color: #c2321e; font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
+  ol.setup { line-height: 1.6; padding-left: 20px; }
+  code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+  .note { font-size: 13px; color: var(--mute); margin-top: 26px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../"><img src="../assets/logo.svg" alt="LootRush Games"></a>
+    <div class="who" id="who" hidden><span id="who-email"></span><button class="pill ghost" id="btn-out">Sign out</button></div>
+  </header>
+
+  <section id="view-setup" hidden class="panel">
+    <h2>Not connected yet</h2>
+    <p>Live counts need the LootRush Supabase project. To switch them on:</p>
+    <ol class="setup">
+      <li>Create a free project at supabase.com.</li>
+      <li>Copy the <b>Project URL</b> and the <b>anon public</b> key from Project Settings → API into <code>lootrush-live.js</code> at the top of the site.</li>
+      <li>In Authentication → Sign In / Providers, turn off <b>Allow new users to sign up</b>.</li>
+      <li>In Authentication → Users, choose <b>Add user</b> and create your admin email and password.</li>
+    </ol>
+  </section>
+
+  <section id="view-login" hidden class="panel">
+    <h2>Admin sign in</h2>
+    <p>Live player counts for every LootRush game.</p>
+    <form id="login">
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <button class="pill">Sign in</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="view-dash" hidden>
+    <h1>Live players</h1>
+    <p class="sub"><span class="dot off" id="conn-dot"></span><span id="conn">Connecting…</span></p>
+    <div class="total">
+      <div><div class="big" id="total">0</div><small>Playing right now</small></div>
+      <div class="stat"><b id="browsing">0</b><small>Browsing the site</small></div>
+      <div class="stat"><b id="idle">0</b><small>Tabs in background</small></div>
+      <div class="stat"><b id="peak">0</b><small>Peak today*</small></div>
+      <canvas id="spark-total" aria-label="Players over the last hour"></canvas>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Counts are open tabs, updated live. “Playing” only counts tabs in view; background tabs are listed separately. *The peak and the hour charts are recorded by this page while it is open, so they have gaps when no admin page is open.</p>
+  </section>
+</div>
+
+<script type="module">
+import { LIVE, CHANNEL, SUPABASE_CDN } from '../lootrush-live.js';
+const $ = id => document.getElementById(id);
+const show = v => { for (const k of ['setup', 'login', 'dash']) $('view-' + k).hidden = k !== v; };
+
+if (!LIVE.url || !LIVE.key) { show('setup'); }
+else boot();
+
+async function boot() {
+  const { createClient } = await import(SUPABASE_CDN);
+  const sb = createClient(LIVE.url, LIVE.key);
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) dash(sb, session); else show('login');
+  $('login').onsubmit = async e => {
+    e.preventDefault(); $('err').textContent = '';
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+    if (error) { $('err').textContent = error.message === 'Invalid login credentials' ? 'That email and password don’t match.' : error.message; return; }
+    $('pw').value = ''; dash(sb, data.session);
+  };
+  $('btn-out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+}
+
+async function dash(sb, session) {
+  show('dash'); $('who').hidden = false; $('who-email').textContent = session.user.email;
+  const games = await fetch('../games.json', { cache: 'no-store' }).then(r => r.json()).catch(() => []);
+  const listed = games.filter(g => g.url);
+  $('grid').innerHTML = listed.map(g => `
+    <div class="card zero" id="card-${g.slug}">
+      <img src="../${g.cover}" alt="">
+      <h3>${g.title}</h3><div class="meta">${(g.section || '').replace(/&/g, '&amp;')}</div>
+      <div class="num"><b id="n-${g.slug}">0</b><span id="m-${g.slug}">playing</span></div>
+      <canvas id="sp-${g.slug}"></canvas>
+    </div>`).join('');
+
+  // history: one sample every 10 s, last hour, kept per day in localStorage
+  const day = new Date().toISOString().slice(0, 10), HKEY = 'lootrush-admin:' + day;
+  let hist = JSON.parse(localStorage.getItem(HKEY) || '{"peak":0,"s":[]}');
+
+  const ch = sb.channel(CHANNEL, { config: { presence: { key: 'admin-' + crypto.randomUUID() } } });
+  let counts = {};
+  const tally = () => {
+    const st = ch.presenceState(), c = {}; let idle = 0;
+    for (const metas of Object.values(st)) {
+      const m = metas[metas.length - 1]; if (!m || !m.game || m.admin) continue;
+      if (!m.active) { idle++; continue; }
+      c[m.game] = (c[m.game] || 0) + 1;
+    }
+    counts = c; render(idle);
+  };
+  function render(idle) {
+    let total = 0;
+    for (const g of listed) {
+      const n = counts[g.slug] || 0; total += n;
+      $('n-' + g.slug).textContent = n; $('m-' + g.slug).textContent = n === 1 ? 'player' : 'players';
+      $('card-' + g.slug).classList.toggle('zero', !n);
+    }
+    $('total').textContent = total; $('browsing').textContent = counts.home || 0; $('idle').textContent = idle;
+    if (total > hist.peak) { hist.peak = total; save(); }
+    $('peak').textContent = hist.peak;
+  }
+  function save() { try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch {} }
+  setInterval(() => {
+    const snap = { t: Date.now(), c: { ...counts } };
+    hist.s.push(snap); hist.s = hist.s.filter(x => snap.t - x.t < 36e5); save(); charts();
+  }, 10000);
+  function spark(cv, vals, col) {
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d;
+    const x = cv.getContext('2d'); x.scale(d, d); const w = r.width, h = r.height, max = Math.max(1, ...vals);
+    if (vals.length < 2) return;
+    x.beginPath(); vals.forEach((v, i) => { const px = i / (vals.length - 1) * w, py = h - 2 - v / max * (h - 6); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+    x.strokeStyle = col; x.lineWidth = 2; x.stroke(); x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.globalAlpha = .12; x.fillStyle = col; x.fill();
+  }
+  function charts() {
+    const s = hist.s;
+    spark($('spark-total'), s.map(p => listed.reduce((a, g) => a + (p.c[g.slug] || 0), 0)), '#17140f');
+    for (const g of listed) spark($('sp-' + g.slug), s.map(p => p.c[g.slug] || 0), g.color || '#17140f');
+  }
+  ch.on('presence', { event: 'sync' }, tally)
+    .subscribe(async status => {
+      const ok = status === 'SUBSCRIBED';
+      $('conn-dot').classList.toggle('off', !ok);
+      $('conn').textContent = ok ? 'Live' : status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' ? 'Connection lost, retrying…' : 'Connecting…';
+      if (ok) await ch.track({ admin: true });
+    });
+  charts(); addEventListener('resize', charts);
+}
+</script>
+</body>
+</html>
