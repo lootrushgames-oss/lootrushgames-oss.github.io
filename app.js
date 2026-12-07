@@ -5,7 +5,7 @@
 const CFG = {
   PRICE: '$2.99',      // one-time "remove ads" price
   PAY_URL: '',         // Stripe Payment Link. Set its after-payment redirect to https://lootrushgames-oss.github.io/?adfree=paid
-  ADSENSE_CLIENT: '',  // e.g. 'ca-pub-1234567890123456'. Leave empty to show placeholder boxes.
+  ADSENSE_CLIENT: 'ca-pub-9454209807465336', // loader script is in each page's <head>
   ADSENSE_SLOTS: { left: '', right: '', banner: '' }, // ad unit ids: 160x600 side rails, responsive banner under the game
 };
 
@@ -38,7 +38,7 @@ const CFG = {
         rail.innerHTML = `<div class="ad-slot"><span>Advertisement</span>${banner ? '' : '<small>160 × 600</small>'}</div>`;
       }
     });
-    if (CFG.ADSENSE_CLIENT) {
+    if (CFG.ADSENSE_CLIENT && !document.querySelector('script[src*="adsbygoogle.js"]')) {
       const s = document.createElement('script');
       s.async = true; s.crossOrigin = 'anonymous';
       s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(CFG.ADSENSE_CLIENT)}`;
