@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baby Deer: make it cuter</title>
+<meta name="description" content="Tap to make your baby deer cuter and cuter, forever. Bows, tutus, fairy wings, rainbows and more.">
+<meta name="theme-color" content="#fff3e8">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="icon-btn" id="btn-sound" aria-label="Sound" aria-pressed="true" title="Sound">♪</button>
+    <div class="brand">
+      <span class="logo">Baby Deer</span>
+      <span class="tag" id="lvl">Level 1</span>
+    </div>
+    <button class="icon-btn" id="btn-share" aria-label="Share" title="Share">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3l4.5 4.5-1.4 1.4L13 6.8V15h-2V6.8L8.9 8.9 7.5 7.5 12 3zM5 13h2v6h10v-6h2v8H5v-8z"/></svg>
+    </button>
+  </header>
+
+  <section class="hud">
+    <div class="rank" id="rank">Just a baby deer</div>
+    <div class="awws"><b id="awws">0</b> awws</div>
+    <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar"></div></div>
+    <div class="next" id="next">Next: rosy cheeks</div>
+  </section>
+
+  <main class="stage" id="stage">
+    <svg id="deer" viewBox="0 0 400 400" role="img" aria-label="A baby deer"></svg>
+    <div class="fx" id="fx" aria-hidden="true"></div>
+    <div class="combo" id="combo" aria-live="off"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+
+  <footer class="controls">
+    <button class="cute-btn" id="btn-cute">MAKE CUTER</button>
+    <div class="hint">Tap fast for a combo · Space works too · <button class="link" id="btn-reset">start over</button></div>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

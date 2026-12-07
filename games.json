@@ -173,5 +173,30 @@
     "scene": "assets/scene-slipstrike.svg",
     "section": "Arcade & sports",
     "daily": false
+  },
+  {
+    "slug": "babydeer",
+    "title": "Baby Deer",
+    "tagline": "Tap to make your baby deer cuter and cuter. Bows, tutus, fairy wings, forever.",
+    "tags": [
+      "Cute",
+      "Tapping",
+      "Endless"
+    ],
+    "cover": "assets/babydeer.svg",
+    "box": "assets/box-babydeer.svg",
+    "color": "#ff5c93",
+    "ink": "#ffffff",
+    "facts": [
+      "1 player",
+      "Endless",
+      "Free"
+    ],
+    "url": "babydeer/",
+    "added": "2026-12-07",
+    "featured": false,
+    "scene": "assets/scene-babydeer.svg",
+    "section": "Cute & cozy",
+    "daily": false
   }
 ]
