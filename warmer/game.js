@@ -316,33 +316,19 @@ function render(){
   refreshGlobe();
 }
 
-// autocomplete
+// spelling correction only: nothing is suggested while typing
 let sugIdx = -1, sugItems = [];
-function updateSuggest(){
-  const q = norm($('#guess-input').value);
+function showDidYouMean(alt){
   const ul = $('#suggest');
-  if (!q) return hideSuggest();
-  const hits = [];
-  for (const e of searchIndex) {
-    const pos = e.key.indexOf(q);
-    if (pos < 0) continue;
-    if (hits.some(h => h.f === e.f)) continue;
-    hits.push({ f: e.f, alias: e.alias, score: (pos === 0 ? 0 : 10) + (e.alias ? 1 : 0) + e.key.length / 100 });
-  }
-  hits.sort((a, b) => a.score - b.score);
-  sugItems = hits.slice(0, 7);
-  sugFuzzy = false;
-  if (!sugItems.length && q.length >= 3) { sugItems = fuzzy(q); sugFuzzy = sugItems.length > 0; }
-  if (!sugItems.length) return hideSuggest();
+  sugItems = alt; sugFuzzy = true;
   ul.innerHTML = '';
-  if (sugFuzzy) { const h = document.createElement('li'); h.className = 'dym'; h.textContent = 'Did you mean…'; ul.appendChild(h); }
-  sugItems.forEach((h, i) => {
+  const h = document.createElement('li'); h.className = 'dym'; h.textContent = 'Did you mean…'; ul.appendChild(h);
+  alt.forEach(x => {
     const li = document.createElement('li');
     li.setAttribute('role', 'option');
-    li.textContent = h.f.properties.n;
-    if (h.alias) { const s = document.createElement('small'); s.textContent = h.alias; li.appendChild(s); }
-    if (guessOf(h.f)) li.classList.add('used');
-    li.addEventListener('pointerdown', ev => { ev.preventDefault(); pick(h.f); });
+    li.textContent = x.f.properties.n;
+    if (guessOf(x.f)) li.classList.add('used');
+    li.addEventListener('pointerdown', ev => { ev.preventDefault(); pick(x.f); });
     ul.appendChild(li);
   });
   sugIdx = 0; markSug(); ul.hidden = false;
@@ -362,10 +348,7 @@ function fuzzy(q){                                // closest spellings for a mis
   const best = new Map();
   for (const e of searchIndex) {
     let d = lev(q, e.key);
-    if (d > Math.max(1, Math.floor(e.key.length * 0.3))) {
-      d = lev(q, e.key.slice(0, q.length)) + 0.5;            // a misspelled start of a longer name
-      if (q.length < 4 || d - 0.5 > Math.max(1, Math.floor(q.length * 0.2))) continue;
-    }
+    if (d > Math.max(1, Math.floor(e.key.length * 0.3))) continue;   // whole-name typos only, never partial names
     const cur = best.get(e.f);
     if (!cur || d < cur.d) best.set(e.f, { f: e.f, alias: e.alias, d });
   }
@@ -386,14 +369,11 @@ function submit(){
   if (game.won) return;
   const input = $('#guess-input');
   let f = resolve(input.value);
-  if (!f && sugFuzzy && sugItems.length) {          // misspelled: ask, don't spend a guess
-    toast(`Did you mean ${sugItems[0].f.properties.n}?`, 2600); shake(); $('#suggest').hidden = false; return;
-  }
-  if (!f && sugItems.length && sugIdx >= 0) f = sugItems[sugIdx].f;
+  if (!f && sugFuzzy && sugItems.length && !$('#suggest').hidden) f = sugItems[sugIdx].f;  // Enter confirms the correction shown
   if (!f) {
     const q = norm(input.value), alt = q.length >= 3 ? fuzzy(q) : [];
-    if (alt.length) { updateSuggest(); toast(`Did you mean ${alt[0].f.properties.n}?`, 2600); shake(); return; }
-    toast(input.value.trim() ? "That's not on our map" : 'Type a country first'); shake(); return;
+    if (alt.length) { showDidYouMean(alt); toast(`Did you mean ${alt[0].f.properties.n}?`, 2600); shake(); return; }
+    toast(input.value.trim() ? "That's not on our map. Check the spelling" : 'Type a country first'); shake(); return;
   }
   if (guessOf(f)) { toast(`Already guessed ${f.properties.n}`); input.value = ''; hideSuggest(); return; }
   addGuess(f);
@@ -467,14 +447,13 @@ async function share(){
 // ---------- wire up ----------
 function bind(){
   const input = $('#guess-input');
-  input.addEventListener('input', updateSuggest);
+  input.addEventListener('input', hideSuggest);
   input.addEventListener('keydown', e => {
     if ($('#suggest').hidden) return;
     if (e.key === 'ArrowDown') { sugIdx = (sugIdx + 1) % sugItems.length; markSug(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { sugIdx = (sugIdx - 1 + sugItems.length) % sugItems.length; markSug(); e.preventDefault(); }
     else if (e.key === 'Escape') hideSuggest();
   });
-  input.addEventListener('blur', () => setTimeout(hideSuggest, 120));
   $('#guess-form').addEventListener('submit', e => { e.preventDefault(); submit(); });
   $('#btn-hint').addEventListener('click', () => {
     if (game.won) return;
