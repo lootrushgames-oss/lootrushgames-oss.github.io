@@ -99,7 +99,7 @@
 </div>
 
 <script type="module">
-import { LIVE, CHANNEL, SUPABASE_CDN } from '../lootrush-live.js';
+import { LIVE, CHANNEL, SUPABASE_CDN } from '../lootrush-live.js?v=2';
 const $ = id => document.getElementById(id);
 const show = v => { for (const k of ['setup', 'login', 'dash']) $('view-' + k).hidden = k !== v; };
 
