@@ -512,13 +512,18 @@ function loop(now) {
 }
 
 // ---------- header buttons ----------
-const sndBtn = $("btn-sound"), musBtn = $("btn-music");
+const musBtn = $("btn-music");
 function syncAudioBtns() {
-  sndBtn.setAttribute("aria-pressed", String(!!st.sfx)); musBtn.setAttribute("aria-pressed", String(!!st.music));
+  musBtn.setAttribute("aria-pressed", String(!!st.music));
+  $("set-music").setAttribute("aria-checked", String(!!st.music));
+  $("set-sound").setAttribute("aria-checked", String(!!st.sfx));
   if (SND.ctx) { SND.sfx.gain.value = st.sfx ? 1 : 0; SND.mus.gain.setTargetAtTime(st.music ? 0.55 : 0, SND.ctx.currentTime, 0.2); }
 }
-sndBtn.addEventListener("click", () => { st.sfx = !st.sfx; syncAudioBtns(); save(); sfx.pop(); });
-musBtn.addEventListener("click", () => { st.music = !st.music; syncAudioBtns(); save(); });
+const toggleMusic = () => { st.music = !st.music; syncAudioBtns(); save(); };
+musBtn.addEventListener("click", toggleMusic);
+$("set-music").addEventListener("click", toggleMusic);
+$("set-sound").addEventListener("click", () => { st.sfx = !st.sfx; syncAudioBtns(); save(); sfx.pop(); });
+$("btn-settings").addEventListener("click", () => { syncAudioBtns(); $("dlg-settings").showModal(); });
 syncAudioBtns();
 
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
@@ -623,11 +628,14 @@ window.addEventListener("hashchange", checkInvite);
 
 // ---------- start over ----------
 const resetBtn = $("btn-reset"); let armed = 0;
+const disarm = () => { clearTimeout(armed); armed = 0; resetBtn.textContent = "Start over"; resetBtn.classList.remove("armed"); };
 resetBtn.addEventListener("click", () => {
-  if (!armed) { resetBtn.textContent = "tap again to reset"; resetBtn.classList.add("armed"); armed = setTimeout(() => { armed = 0; resetBtn.textContent = "start over"; resetBtn.classList.remove("armed"); }, 2500); return; }
-  clearTimeout(armed); armed = 0; resetBtn.textContent = "start over"; resetBtn.classList.remove("armed");
+  if (!armed) { resetBtn.textContent = "Tap again to start over"; resetBtn.classList.add("armed"); armed = setTimeout(disarm, 3000); return; }
+  disarm();
   st.level = 0; st.prog = 0; st.awws = 0; st.eq = ITEMS.map(() => 0); st.newWardrobe = false; save(); dirty = true;
+  $("dlg-settings").close(); toast("♡ A brand new baby deer!");
 });
+$("dlg-settings").addEventListener("close", disarm);
 
 // ?level=N previews a level without touching the save
 const qL = new URLSearchParams(location.search).get("level");

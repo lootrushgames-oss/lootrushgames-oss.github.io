@@ -174,3 +174,13 @@ dialog.sheet::backdrop { background: rgba(80,20,50,.18); }
 .invite { text-align: center; padding: 10px; margin-bottom: 12px; border-radius: 22px; background: #fff0f6; }
 .invite p { font-size: 17px; margin: 10px 0; }
 .invite-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* --- settings --- */
+.set-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 2px solid #f6e0e8; font-size: 17px; font-weight: 500; }
+.switch { width: 56px; height: 32px; border-radius: 99px; border: 0; background: #ecdbe2; position: relative; padding: 0; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+.switch[aria-checked="true"] { background: var(--pink); }
+.switch[aria-checked="true"]::after { transform: translateX(24px); }
+.danger { margin-top: 18px; }
+.danger h3 { margin: 0; font-size: 16px; }
+#btn-reset.armed { background: #ff3d6e; color: #fff; box-shadow: none; }
