@@ -184,7 +184,7 @@ body.adfree .ad-rail { display: none; }
 .top nav > * { flex: none; white-space: nowrap; }
 .sign { flex: none; }
 @media (max-width: 600px) { .top .wrap { gap: 10px; } .top nav { margin-left: auto; } }
-@media (max-width: 420px) { .sign img, .play .sign img { width: 34px; height: 32px; object-fit: cover; object-position: left center; } }
+@media (max-width: 420px) { .sign img, .play .sign img { width: 31px; height: 32px; object-fit: cover; object-position: left center; } }
 
 /* ---------- Banner ad under the game, for screens too narrow for side rails ---------- */
 .ad-banner { display: none; height: 90px; margin-top: 10px; }

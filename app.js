@@ -51,7 +51,7 @@ const CFG = {
   const dlg = $('adfree-dialog');
   dlg.innerHTML = `
     <form method="dialog" class="dlg-close"><button aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
-    <img src="assets/logo-mark.svg" alt="" width="64" height="62">
+    <img src="assets/logo-mark.png" alt="" width="62" height="64">
     <h2>Go ad-free</h2>
     <p class="price"><b>${CFG.PRICE}</b> <span>one time</span></p>
     <p>Removes the ads beside every game on LootRush, in this browser. No account needed.</p>
@@ -84,7 +84,7 @@ const CFG = {
     </a>`;
   const workshop = `
     <div class="workshop">
-      <img src="assets/logo-mark.svg" alt="" width="44" height="43">
+      <img src="assets/logo-mark.png" alt="" width="42" height="44">
       <b>More on the way</b>
       <span>We're building the next one now.</span>
     </div>`;
