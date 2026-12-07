@@ -214,3 +214,22 @@ body.adfree .ad-banner { display: none !important; }
   .focus .ad-banner { display: none; }
 }
 @media (max-width: 1399px) { .focus .ad-banner { display: block; } }
+
+/* Home button in the dedicated game tab: sits outside the game, beside the ads */
+.home-btn { display: none; }
+.focus .home-btn { display: flex; position: fixed; z-index: 6; align-items: center; justify-content: center; padding: 0 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; transition: background .2s; }
+.focus .home-btn:hover { background: var(--soft); }
+.focus .home-btn:focus-visible { outline: 3px solid var(--oak); outline-offset: 2px; }
+.home-btn img { height: 32px; width: auto; }
+.home-btn .mark { display: none; }
+@media (min-width: 1400px) { .focus .home-btn { top: 12px; left: 12px; width: 160px; height: 56px; } }
+@media (max-width: 1399px) {
+  .focus .home-btn { left: 5px; bottom: 5px; height: 50px; }
+  .focus .ad-banner { padding-left: 196px; }
+}
+@media (max-width: 767px) {
+  .focus .home-btn { width: 50px; padding: 0; }
+  .home-btn .full { display: none; }
+  .home-btn .mark { display: block; }
+  .focus .ad-banner { padding-left: 60px; }
+}
