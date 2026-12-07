@@ -22,7 +22,7 @@ export const BOMBS = {
 };
 export const BOMB_ORDER = ['d', 'g', 'b', 's', 'm', 'n'];
 export const START_HAND = { d: 10, g: 4, b: 2, s: 1, m: 0, n: 0 };
-const CRATE_TABLE = [['d', 2, 44], ['g', 1, 26], ['b', 1, 14], ['s', 1, 9], ['m', 1, 6], ['n', 1, 2]]; // bomb, count, weight
+const CRATE_TABLE = [['d', 2, 44], ['g', 1, 26], ['b', 1, 14], ['s', 1, 9], ['m', 1, 6], ['n', 1, 9]]; // bomb, count, weight
 
 export const TUNE = { stone0: 0.08, stoneSlope: 0.0011, stoneMax: 0.42, bed0: 0.02, bedSlope: 0.0004, bedMax: 0.14, gas: 0.035, crate: 0.075, crateSlope: 0.00002, crateMin: 0.04, cave: 0.025 };
 
