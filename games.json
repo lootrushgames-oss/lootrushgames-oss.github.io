@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "telepath",
+    "title": "Telepath",
+    "tagline": "Get the robot to say the secret word in as few words as you can.",
+    "tags": ["Word", "Puzzle", "Daily"],
+    "cover": "assets/telepath.svg",
+    "color": "#ffcb2e",
+    "ink": "#1b1464",
+    "url": "",
+    "added": "2026-12-06",
+    "featured": true
+  },
+  {
+    "slug": "ballpark",
+    "title": "Ballpark",
+    "tagline": "Six numbers, one target, 30 seconds. Get as close as you can.",
+    "tags": ["Numbers", "Puzzle", "Daily"],
+    "cover": "assets/ballpark.svg",
+    "color": "#2340ff",
+    "ink": "#ffffff",
+    "url": "",
+    "added": "2026-12-06",
+    "featured": false
+  }
+]
