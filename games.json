@@ -98,5 +98,30 @@
     "scene": "assets/scene-putt-peaks.svg",
     "section": "Arcade & sports",
     "daily": false
+  },
+  {
+    "slug": "slipstrike",
+    "title": "Slipstrike",
+    "tagline": "Fast online arena shooter. Slide, wall run and bunny hop through 10-player matches.",
+    "tags": [
+      "Shooter",
+      "3D",
+      "Multiplayer"
+    ],
+    "cover": "assets/slipstrike.svg",
+    "box": "assets/box-slipstrike.svg",
+    "color": "#ffd23f",
+    "ink": "#24163f",
+    "facts": [
+      "Up to 10 players",
+      "Play with friends by code",
+      "Keyboard + mouse"
+    ],
+    "url": "slipstrike/",
+    "added": "2026-12-06",
+    "featured": false,
+    "scene": "assets/scene-slipstrike.svg",
+    "section": "Arcade & sports",
+    "daily": false
   }
 ]
