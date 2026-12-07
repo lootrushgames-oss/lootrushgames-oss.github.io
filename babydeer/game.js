@@ -595,36 +595,83 @@ $("friend-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-remove]"); if (!b) return;
   st.friends = st.friends.filter((f) => f.id !== b.dataset.remove); save(); renderFriends();
 });
-$("btn-friends").addEventListener("click", () => { $("invite").hidden = true; renderFriends(); $("dlg-friends").showModal(); });
+$("btn-friends").addEventListener("click", () => { $("invite").hidden = true; openFriends(); });
+// messages show inside whichever panel is open (a modal panel covers the toast)
+function say(text, bad = false) {
+  const d = document.querySelector("dialog[open]"), m = d && d.querySelector(".msg");
+  if (!m) { toast(text); return; }
+  m.textContent = text; m.classList.toggle("bad", bad); m.classList.remove("show"); void m.offsetWidth; m.classList.add("show");
+}
+async function copyText(text, input) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try { input.hidden = false; input.focus(); input.select(); input.setSelectionRange(0, 99999); if (document.execCommand("copy")) return true; } catch {}
+  return false;
+}
 $("btn-invite").addEventListener("click", async () => {
-  if (!st.name) { $("friends-name").focus(); toast("Give your deer a name first!"); return; }
+  if (!st.name) { const n = $("friends-name"); n.focus(); n.classList.add("want"); say("Give your deer a name first!", true); return; }
   const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${st.level + 1}.`;
-  try {
-    if (navigator.share) { await navigator.share({ text, url }); return; }
-    await navigator.clipboard.writeText(`${text} ${url}`); toast("Friend link copied! Send it to a friend");
-  } catch {}
+  $("share-link").value = url; $("share-box").hidden = false;
+  // the site plays the game inside a frame, where the share sheet is often blocked
+  const fp = document.permissionsPolicy || document.featurePolicy;
+  const canShare = !!navigator.share && (window.top === window || !fp || fp.allowsFeature("web-share"));
+  if (canShare) {
+    try { await navigator.share({ text, url }); say("♡ Sent! When your friend opens it, you'll be in their list."); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  if (await copyText(`${text} ${url}`, $("share-link"))) say("♡ Link copied! Paste it in a message to your friend.");
+  else { $("share-link").select(); say("Copy the link below and send it to your friend."); }
 });
+$("copy-link").addEventListener("click", async () => {
+  if (await copyText($("share-link").value, $("share-link"))) say("♡ Copied!"); else say("Press and hold the link to copy it.");
+});
+$("friends-name").addEventListener("input", (e) => e.target.classList.remove("want"));
+
 let pending = null;
-function checkInvite() {
-  const m = location.hash.match(/[#&]f=([A-Za-z0-9_-]+)/);
-  if (!m) return;
-  history.replaceState(null, "", location.pathname + location.search);
-  const f = parseCard(m[1]);
-  if (!f) { toast("That friend link didn't work"); return; }
-  if (f.id === st.id) { toast("That's your own friend link!"); return; }
+function codeFrom(text) {
+  const t = String(text).trim(), m = t.match(/[#&?]f=([A-Za-z0-9_-]+)/);
+  return m ? m[1] : /^[A-Za-z0-9_-]{20,}$/.test(t) ? t : null;
+}
+function handleCode(code) {
+  const f = code && parseCard(code);
+  if (!f) { say("Hmm, that friend link didn't work. Ask your friend to send it again.", true); return false; }
+  if (f.id === st.id) { say("That's your own friend link! Send it to a friend instead.", true); return false; }
   const old = st.friends.find((x) => x.id === f.id);
-  if (old) { if (f.t >= old.t) Object.assign(old, f); save(); toast(`♡ Updated ${f.n}'s deer!`); renderFriends(); $("invite").hidden = true; $("dlg-friends").showModal(); return; }
+  if (old) {
+    if (f.t >= old.t) Object.assign(old, f);
+    save(); renderFriends(); $("invite").hidden = true; say(`♡ Updated ${f.n}'s deer! Now level ${old.l + 1}.`); return true;
+  }
   pending = f;
   const sky = look(f.e, f.l).sky;
   $("invite").innerHTML = `<div class="pic big" style="background:linear-gradient(160deg, ${sky[0]}, ${sky[1]})">${miniDeer(f.l, f.e)}</div>` +
     `<p><b>${esc(f.n)}</b> (level ${f.l + 1}) wants to be friends!</p>` +
     `<div class="invite-btns"><button class="pill" id="inv-yes">Add friend ♡</button><button class="pill ghost" id="inv-no">No thanks</button></div>`;
   $("invite").hidden = false;
-  $("inv-yes").onclick = () => { st.friends.push(pending); pending = null; save(); sfx.fanfare(); $("invite").hidden = true; renderFriends(); toast("♡ New friend!"); };
+  say(`Tap "Add friend" to add ${f.n}!`);
+  $("invite").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("inv-yes").onclick = () => {
+    if (!st.friends.some((x) => x.id === pending.id)) st.friends.push(pending);
+    const n = pending.n; pending = null; save(); sfx.fanfare(); $("invite").hidden = true; renderFriends(); say(`♡ ${n} is your friend now!`);
+  };
   $("inv-no").onclick = () => { pending = null; $("invite").hidden = true; };
-  renderFriends(); $("dlg-friends").showModal();
+  renderFriends();
+  return true;
+}
+function openFriends() { if (!$("dlg-friends").open) { renderFriends(); $("dlg-friends").showModal(); } }
+function checkInvite() {
+  const m = location.hash.match(/[#&]f=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  $("invite").hidden = true; openFriends(); handleCode(m[1]);
 }
 window.addEventListener("hashchange", checkInvite);
+$("btn-add").addEventListener("click", () => {
+  const inp = $("paste-link"), code = codeFrom(inp.value);
+  if (!inp.value.trim()) { inp.focus(); say("Paste your friend's link in the box first.", true); return; }
+  if (handleCode(code)) inp.value = "";
+});
+$("paste-link").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("btn-add").click(); } });
+$("dlg-friends").addEventListener("close", () => { const m = $("dlg-friends").querySelector(".msg"); m.textContent = ""; m.classList.remove("show"); $("share-box").hidden = true; });
 
 // ---------- start over ----------
 const resetBtn = $("btn-reset"); let armed = 0;

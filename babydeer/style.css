@@ -184,3 +184,17 @@ dialog.sheet::backdrop { background: rgba(80,20,50,.18); }
 .danger { margin-top: 18px; }
 .danger h3 { margin: 0; font-size: 16px; }
 #btn-reset.armed { background: #ff3d6e; color: #fff; box-shadow: none; }
+
+/* --- friend sharing --- */
+.msg { min-height: 0; margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--pink-dark); text-align: center; }
+.msg:empty { margin: 0; }
+.msg.bad { color: #d8443c; }
+.msg.show { animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+.name-input.want { border-color: #ff6b8f; box-shadow: 0 0 0 4px rgba(255,92,147,.2); }
+.link-box { display: flex; gap: 6px; margin-top: 8px; }
+.link-box input { flex: 1; min-width: 0; height: 42px; border-radius: 14px; border: 2px solid #f3c3d6; padding: 0 12px; font: inherit; font-size: 14px; color: #4a2c20; background: #fff; }
+.link-box input:focus { outline: none; border-color: var(--pink); }
+.mini-btn { height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--pink); color: #fff; font-weight: 600; font-size: 15px; }
+.add-friend { margin: 14px 0 4px; padding: 12px; border-radius: 18px; background: #fff3f8; }
+.add-friend h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.link-box[hidden] { display: none; }

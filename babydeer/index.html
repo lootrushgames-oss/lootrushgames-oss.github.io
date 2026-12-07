@@ -74,7 +74,13 @@
   <div id="invite" class="invite" hidden></div>
   <label class="name-row">Your deer's name <input class="name-input" id="friends-name" maxlength="14" placeholder="Name your deer" autocomplete="off" spellcheck="false"></label>
   <button class="pill" id="btn-invite">Send my friend link ♡</button>
+  <div class="link-box" id="share-box" hidden><input id="share-link" readonly aria-label="Your friend link"><button class="mini-btn" id="copy-link">Copy</button></div>
+  <p class="msg" role="status" aria-live="polite"></p>
   <p class="sub">When a friend opens your link, your deer shows up in their list. Send it again any time to show them your new level.</p>
+  <div class="add-friend">
+    <h3>Got a friend's link?</h3>
+    <div class="link-box"><input id="paste-link" placeholder="Paste it here" autocomplete="off" spellcheck="false" aria-label="Friend's link"><button class="mini-btn" id="btn-add">Add</button></div>
+  </div>
   <ol id="friend-list" class="friends"></ol>
   <p class="sub" id="friends-empty">No friends yet. Send your link to someone!</p>
 </dialog>

@@ -93,7 +93,7 @@ const CFG = {
         ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener"><span><span class="hide-sm">Open in a </span>new tab</span></a>`}
       </div>` : ''}`;
     $('stage').innerHTML = g.url
-      ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
+      ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write; web-share" allowfullscreen></iframe>`
       : `<div class="workshop" style="height:100%;aspect-ratio:auto"><b>${esc(g.title)} isn't playable yet</b><span>Check back soon.</span></div>`;
     // Games built for portrait: on a phone held sideways, suggest turning it upright (CSS shows this only on short landscape screens).
     if (g.url && !g.landscape) {
