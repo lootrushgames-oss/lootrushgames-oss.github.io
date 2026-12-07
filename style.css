@@ -199,3 +199,18 @@ body.adfree .ad-banner { display: none !important; }
 .focus .stage { margin-top: 4px; }
 .play .game-head .btn { white-space: nowrap; }
 @media (max-width: 600px) { .game-head .hide-sm { display: none; } }
+
+/* ---------- Focus view = the game in its own full tab, ads only around it ---------- */
+.focus .top { display: none; }
+.focus main.wrap { width: 100%; max-width: none; margin: 0; }
+.focus .stage { margin: 0; border-radius: 0; box-shadow: none; min-height: 0; }
+.focus .ad-banner { margin: 0; height: 60px; padding: 5px; }
+.focus .ad-banner .ad-slot { border-radius: 6px; }
+@media (min-width: 1400px) {
+  .focus main.wrap { width: calc(100% - 2 * (160px + 24px)); margin-inline: auto; }
+  .focus .ad-rail { top: 50%; translate: 0 -50%; }
+  .focus .ad-rail[data-side="left"] { left: 12px; }
+  .focus .ad-rail[data-side="right"] { right: 12px; }
+  .focus .ad-banner { display: none; }
+}
+@media (max-width: 1399px) { .focus .ad-banner { display: block; } }

@@ -116,9 +116,9 @@ const CFG = {
       const stage = $('stage');
       const topEdge = stage.getBoundingClientRect().top + scrollY;
       const banner = $('banner');
-      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + 10 : 0;
-      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - 12;
-      document.documentElement.style.setProperty('--stage-h', `${Math.max(320, Math.round(h))}px`);
+      const bh = banner && getComputedStyle(banner).display !== 'none' ? banner.offsetHeight + (focus ? 0 : 10) : 0;
+      const h = (window.visualViewport?.height || innerHeight) - topEdge - bh - (focus ? 0 : 12);
+      document.documentElement.style.setProperty('--stage-h', `${Math.max(focus ? 200 : 320, Math.round(h))}px`);
     };
     fit();
     addEventListener('resize', fit);
