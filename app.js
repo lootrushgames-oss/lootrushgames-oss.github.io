@@ -46,20 +46,6 @@ const CFG = {
     }
   }
 
-  const noAds = $('noads');
-  if (adFree) { noAds.textContent = 'Ad-free'; noAds.disabled = true; }
-  const dlg = $('adfree-dialog');
-  dlg.innerHTML = `
-    <form method="dialog" class="dlg-close"><button aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
-    <img src="assets/logo-mark.png" alt="" width="62" height="64">
-    <h2>Go ad-free</h2>
-    <p class="price"><b>${CFG.PRICE}</b> <span>one time</span></p>
-    <p>Removes the ads beside every game on LootRush, in this browser. No account needed.</p>
-    ${CFG.PAY_URL
-      ? `<a class="btn dark wide" href="${CFG.PAY_URL}">Pay ${CFG.PRICE}</a><p class="fine">Secure checkout by Stripe.</p>`
-      : '<p class="fine">Payments aren’t switched on yet. Check back soon.</p>'}`;
-  noAds.addEventListener('click', () => dlg.showModal());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
   let games = [];
   try { games = await (await fetch('games.json', { cache: 'no-cache' })).json(); }
