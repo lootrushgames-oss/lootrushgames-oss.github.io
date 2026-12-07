@@ -4,6 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SAVE = "babydeer.v1";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- progression (polynomial, so it never stalls) ----------
 const need = (L) => Math.round(8 + 3 * L + 0.35 * L * L);
@@ -15,9 +16,10 @@ const UNLOCKS = {
   9: "Extra fluffy head", 10: "Floating hearts", 12: "A cozy knitted scarf", 14: "Sparkles everywhere",
   16: "A pastel sky", 18: "A butterfly friend", 20: "A rainbow", 22: "Painted hooves", 23: "Starry eyes",
   26: "A flower crown", 28: "A pearl necklace", 30: "Fairy wings", 32: "A fluffy tutu", 34: "A halo",
-  38: "A baby sister", 42: "Heart eyes", 46: "Glitter", 50: "Maximum cute… or is it?",
+  38: "A baby sister", 42: "Heart eyes", 46: "Glitter", 50: "A cloud to stand on",
   55: "Another baby sister", 60: "Triplets!", 70: "The whole family",
 };
+const SWEET = ["Extra fluffy", "Even softer", "Sparklier", "Cuter than ever", "Rounder cheeks", "Shinier nose", "Bouncier", "Floppier ears"];
 const RANKS = [
   [0, "Just a baby deer"], [2, "Cute"], [4, "Very cute"], [6, "Adorable"], [9, "Precious"],
   [12, "Extremely precious"], [16, "Heart-melting"], [20, "Dangerously cute"], [25, "Sweetheart"],
@@ -29,43 +31,53 @@ const RANKS = [
 const BUTTON = [[0, "MAKE CUTER"], [10, "EVEN CUTER"], [20, "CUTER!!"], [30, "MORE CUTE"], [42, "CUTER!!!"], [50, "CUTER!!!!!"], [75, "♡ CUTER ♡"], [150, "∞ CUTER ∞"]];
 const pick = (table, L) => { let r = table[0][1]; for (const [l, v] of table) if (L >= l) r = v; return r; };
 
-// ---------- endless looks (level 50+ changes one thing every level) ----------
-const FURS = [["#c98652", "#a5673a", "caramel"], ["#d9a06b", "#b9804c", "honey"], ["#e0a890", "#c08670", "rose gold"], ["#c9a0c8", "#a77fa6", "lilac"],
-  ["#e8c9a0", "#c9a77c", "vanilla"], ["#f0b8c8", "#d496a8", "strawberry"], ["#b98a6a", "#946850", "cocoa"], ["#a8c0e8", "#8aa2cc", "blueberry"]];
-const BOWS = [["#ff5c93", "pink"], ["#b67cff", "lilac"], ["#3fcf9e", "mint"], ["#5aaeff", "sky blue"], ["#ff9a5c", "peach"], ["#f2b632", "gold"], ["#ff4d6d", "cherry"], ["#ff8fd8", "bubblegum"]];
-const SCARVES = [["#6cc7bd", "mint"], ["#ff8fb5", "pink"], ["#b79cff", "lavender"], ["#ffd86b", "butter yellow"], ["#7cc4ff", "sky blue"], ["#ff8a7a", "coral"]];
-const TUTUS = [["#ffb3cb", "pink"], ["#d7b8ff", "lilac"], ["#b5f0d8", "mint"], ["#ffd0b0", "peach"], ["#bfe0ff", "baby blue"], ["#fff0a8", "lemon"]];
-const THEMES = [
-  ["Starry night", "#1b1240", "#5b2a86", true], ["Cotton candy", "#dff1ff", "#ffd1ec"], ["Lavender dream", "#efe4ff", "#d9c4ff"],
-  ["Strawberry milk", "#ffe9ef", "#ffc4d6"], ["Mint sorbet", "#e3fff4", "#ffe0ef"], ["Sunset", "#ffe2c4", "#ff9fbf"], ["Moonlight", "#20214a", "#8b5fbf", true],
+// ---------- wardrobe items (unlock with levels, she picks what to wear) ----------
+const FURS = [["#c98652", "#a5673a", "Caramel"], ["#d9a06b", "#b9804c", "Honey"], ["#e0a890", "#c08670", "Rose gold"], ["#c9a0c8", "#a77fa6", "Lilac"],
+  ["#e8c9a0", "#c9a77c", "Vanilla"], ["#f0b8c8", "#d496a8", "Strawberry"], ["#b98a6a", "#946850", "Cocoa"], ["#a8c0e8", "#8aa2cc", "Blueberry"],
+  ["#a8dcc8", "#86bba8", "Mint"], ["#e8b45a", "#c8943c", "Golden"]];
+const BOWS = [["#ff5c93", "Pink"], ["#b67cff", "Lilac"], ["#3fcf9e", "Mint"], ["#5aaeff", "Sky blue"], ["#ff9a5c", "Peach"], ["#f2b632", "Gold"],
+  ["#ff4d6d", "Cherry"], ["#ff8fd8", "Bubblegum"], ["#ffffff", "Snow white"], ["#c9a8ff", "Lavender"], ["#ff7a6b", "Coral"], ["#2ec4c4", "Teal"]];
+const SCARVES = [["#6cc7bd", "Mint"], ["#ff8fb5", "Pink"], ["#b79cff", "Lavender"], ["#ffd86b", "Butter yellow"], ["#7cc4ff", "Sky blue"],
+  ["#ff8a7a", "Coral"], ["#fff5f8", "Cloud white"], ["#d9457a", "Berry"], ["#ffb38a", "Peach"], ["#c69cf0", "Lilac"]];
+const TUTUS = [["#ffb3cb", "Pink"], ["#d7b8ff", "Lilac"], ["#b5f0d8", "Mint"], ["#ffd0b0", "Peach"], ["#bfe0ff", "Baby blue"],
+  ["#fff0a8", "Lemon"], ["#ffffff", "Snow white"], ["#ffb0a0", "Coral"], ["#e0c8ff", "Lavender"], ["#ff9fc0", "Rose"]];
+const SKIES = [["#fff3e8", "#ffe3ea", "Meadow"], ["#f6e6ff", "#ffd9ea", "Pastel"], ["#1b1240", "#5b2a86", "Starry night", 1], ["#dff1ff", "#ffd1ec", "Cotton candy"],
+  ["#efe4ff", "#d9c4ff", "Lavender dream"], ["#ffe9ef", "#ffc4d6", "Strawberry milk"], ["#e3fff4", "#ffe0ef", "Mint sorbet"],
+  ["#ffe2c4", "#ff9fbf", "Sunset"], ["#20214a", "#8b5fbf", "Moonlight", 1], ["#fff8d6", "#ffd6f0", "Lemonade"]];
+const ITEMS = [
+  { key: "fur", label: "Fur", list: FURS, at: (i) => (i ? 10 + 9 * i : 0) },
+  { key: "bow", label: "Bow", list: BOWS, at: (i) => 5 + 6 * i },
+  { key: "scarf", label: "Scarf", list: SCARVES, at: (i) => 12 + 7 * i },
+  { key: "tutu", label: "Tutu", list: TUTUS, at: (i) => 32 + 6 * i },
+  { key: "sky", label: "Sky", list: SKIES, at: (i) => (i === 0 ? 0 : i === 1 ? 16 : 50 + 10 * (i - 2)) },
 ];
-const ATTR = ["fur", "bow", "scarf", "tutu"]; // level 50+k changes ATTR[k % 4]
-const count = (k, a) => (k < a ? 0 : a === 0 ? Math.floor(k / 4) : Math.floor((k - a) / 4) + 1);
-function look(L) {
-  const k = Math.max(0, L - 50);
-  const fur = FURS[count(k, 0) % FURS.length], bow = BOWS[count(k, 1) % BOWS.length];
-  const scarf = SCARVES[count(k, 2) % SCARVES.length], tutu = TUTUS[count(k, 3) % TUTUS.length];
-  const theme = L >= 50 ? THEMES[Math.floor(k / 10) % THEMES.length] : L >= 16 ? ["", "#f6e6ff", "#ffd9ea"] : ["", "#fff3e8", "#ffe3ea"];
-  return { fur: fur[0], furD: fur[1], furN: fur[2], bow: bow[0], bowN: bow[1], scarf: scarf[0], scarfN: scarf[1], tutu: tutu[0], tutuN: tutu[1], theme };
+const colorOf = (it, i) => (it.key === "fur" ? it.list[i][0] : it.list[i][0]);
+const nameOf = (it, i) => it.list[i][it.key === "fur" || it.key === "sky" ? 2 : 1];
+function look(eq, L) {
+  const g = (k, n) => { const it = ITEMS[n]; let i = eq && Number.isInteger(eq[n]) ? eq[n] : 0; if (i < 0 || i >= it.list.length || L < it.at(i)) i = 0; return i; };
+  const f = FURS[g("fur", 0)], s = SKIES[g("sky", 4)];
+  return { fur: f[0], furD: f[1], bow: BOWS[g("bow", 1)][0], scarf: SCARVES[g("scarf", 2)][0], tutu: TUTUS[g("tutu", 3)][0], sky: s };
 }
-function unlockText(L) {
-  if (UNLOCKS[L]) return UNLOCKS[L];
-  if (L > 50) {
-    const k = L - 50, p = look(L);
-    if (k % 10 === 0) return `New sky: ${p.theme[0]}`;
-    const a = ATTR[k % 4];
-    return a === "fur" ? `New fur: ${p.furN}` : a === "bow" ? `New bow: ${p.bowN}` : a === "scarf" ? `New scarf: ${p.scarfN}` : `New tutu: ${p.tutuN}`;
-  }
-  return ["Extra fluff", "Softer ears", "Rounder cheeks", "Shinier nose", "Tinier hooves", "Bigger sparkles"][L % 6];
+function levelNews(L) {
+  const out = [];
+  if (UNLOCKS[L]) out.push(UNLOCKS[L]);
+  ITEMS.forEach((it, n) => it.list.forEach((_, i) => {
+    if (i === 0 || it.at(i) !== L || (it.key === "sky" && i === 1)) return;
+    out.push(`New ${it.label.toLowerCase()}: ${nameOf(it, i).toLowerCase()}`);
+  }));
+  return out;
 }
 function nextUnlock(L) {
-  for (let l = L + 1; l <= 50; l++) if (UNLOCKS[l]) return UNLOCKS[l].toLowerCase();
-  return unlockText(L + 1).toLowerCase();
+  for (let l = L + 1; l < L + 400; l++) { const n = levelNews(l); if (n.length) return `${n[0].toLowerCase()} (level ${l + 1})`; }
+  return "even more cuteness";
 }
 
 // ---------- state ----------
-let st = { level: 0, prog: 0, awws: 0, muted: false };
-try { Object.assign(st, JSON.parse(localStorage.getItem(SAVE) || "{}")); } catch {}
+let st = { level: 0, prog: 0, awws: 0, sfx: true, music: true, name: "", eq: null, friends: [], id: "", newWardrobe: false };
+try { const s = JSON.parse(localStorage.getItem(SAVE) || "{}"); if ("muted" in s) { s.sfx = !s.muted; delete s.muted; } Object.assign(st, s); } catch {}
+if (!st.id) st.id = Math.random().toString(36).slice(2, 10);
+if (!Array.isArray(st.friends)) st.friends = [];
+if (!Array.isArray(st.eq) || st.eq.length !== ITEMS.length) st.eq = ITEMS.map((it) => { let b = 0; it.list.forEach((_, i) => { if (st.level >= it.at(i)) b = i; }); return b; });
 let saveTimer = 0, preview = false;
 const save = () => { if (preview) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => localStorage.setItem(SAVE, JSON.stringify(st)), 300); };
 
@@ -87,8 +99,9 @@ function flower(x, y, r, petal, mid = "#ffd84d") {
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 const CREAM = "#fbe8d3", INK = "#3a2219", PINK = "#ff9bb8";
+let nose = null; // main deer's nose in SVG units, for boops
 
-function deerSVG(c, p, mini = false) {
+function deerSVG(c, p, mini = false, happy = false) {
   const L = Math.floor(c);
   const t = clamp(c / 45, 0, 1), te = 1 - (1 - t) * (1 - t);
   const legLen = 55 * (1 - 0.45 * te), legW = 16 + 7 * te;
@@ -98,7 +111,6 @@ function deerSVG(c, p, mini = false) {
   const hoof = L >= 22 ? "#ff6f9f" : INK;
   let s = "";
 
-  // fairy wings (behind)
   if (L >= 30) {
     const wy = by - bRy * 0.4;
     const wing = (dir) => {
@@ -125,18 +137,15 @@ function deerSVG(c, p, mini = false) {
   const fl = by + bRy * 0.3;
   s += leg(bx - bRx * 0.28, fl, 368 - fl, p.fur) + leg(bx + bRx * 0.28, fl, 368 - fl, p.fur);
 
-  // tutu
   if (L >= 32) {
     const ty = by + bRy * 0.32;
-    let tu = "";
     for (let row = 0; row < 2; row++) for (let i = 0; i <= 8; i++) {
       const a = Math.PI * (i / 8), x = bx - Math.cos(a) * bRx * (1.05 - row * 0.1), y = ty + Math.sin(a) * 10 + row * 9;
-      tu += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${15 - row * 3}" fill="${p.tutu}" opacity="${row ? 1 : 0.8}"/>`;
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${15 - row * 3}" fill="${p.tutu}" opacity="${row ? 1 : 0.8}"/>`;
     }
-    s += tu + `<rect x="${bx - bRx * 0.95}" y="${ty - 8}" width="${bRx * 1.9}" height="10" rx="5" fill="#fff" opacity=".7"/>`;
+    s += `<rect x="${bx - bRx * 0.95}" y="${ty - 8}" width="${bRx * 1.9}" height="10" rx="5" fill="#fff" opacity=".7"/>`;
   }
 
-  // scarf
   const sy = hy + R * 0.78;
   if (L >= 12) {
     const w = R * 0.62;
@@ -144,7 +153,6 @@ function deerSVG(c, p, mini = false) {
     s += `<rect x="${hx - w}" y="${sy - 4}" width="${w * 2}" height="28" rx="14" fill="${p.scarf}"/>`;
     for (let i = -2; i <= 2; i++) s += `<rect x="${hx + i * w * 0.38 - 4}" y="${sy - 4}" width="8" height="28" fill="#fff" opacity=".55"/>`;
   }
-  // pearl necklace
   if (L >= 28) {
     for (let i = 0; i <= 10; i++) {
       const a = Math.PI * (i / 10), x = hx - Math.cos(a) * R * 0.5, y = sy + 26 + Math.sin(a) * 16;
@@ -153,7 +161,6 @@ function deerSVG(c, p, mini = false) {
     s += heart(hx, sy + 48, 16, p.bow);
   }
 
-  // ears
   const earA = 26 - 16 * te, eRx = R * 0.5 * (1 + 0.22 * te), eRy = R * 0.25;
   for (const d of [-1, 1]) {
     const ex = hx + d * R * 0.9, ey = hy - R * 0.32;
@@ -167,21 +174,20 @@ function deerSVG(c, p, mini = false) {
     if (L >= 8) s += flower(ax, ay - 8, 7 + 3 * te, d < 0 ? "#ffd0e0" : "#fff");
   }
 
-  // head
   s += `<ellipse cx="${hx}" cy="${hy}" rx="${R * 1.04}" ry="${R * 0.96}" fill="${p.fur}"/>`;
   s += `<path d="M${hx - 14} ${hy - R * 0.9} q14 -22 28 0 q-14 -8 -28 0Z" fill="${p.fur}"/>`;
   s += `<ellipse cx="${hx}" cy="${hy + R * 0.52}" rx="${R * 0.36}" ry="${R * 0.27}" fill="${CREAM}"/>`;
   s += `<ellipse cx="${hx}" cy="${hy - R * 0.62}" rx="${R * 0.1}" ry="${R * 0.07}" fill="#fff6ee" opacity=".8"/>`;
 
-  // eyes
   const er = R * (0.17 + 0.13 * te), eyY = hy + R * 0.06;
-  const blush = clamp((c - 1) / 4, 0, 0.85);
+  const blush = happy ? 0.95 : clamp((c - 1) / 4, 0, 0.85);
   for (const d of [-1, 1]) {
     const ex = hx + d * R * (0.42 + 0.02 * te);
     if (blush > 0) {
       s += `<ellipse cx="${ex + d * er * 0.35}" cy="${eyY + er * 1.35}" rx="${R * 0.15}" ry="${R * 0.085}" fill="#ff7aa5" opacity="${blush.toFixed(2)}"/>`;
       if (L >= 15) for (let i = 0; i < 3; i++) s += `<path d="M${ex + d * er * 0.35 - 10 + i * 8} ${eyY + er * 1.45} l5 -7" stroke="#ff5c93" stroke-width="2.5" stroke-linecap="round"/>`;
     }
+    if (happy) { s += `<path d="M${ex - er * 0.75} ${eyY + er * 0.2} q${er * 0.75} ${-er * 1.3} ${er * 1.5} 0" fill="none" stroke="${INK}" stroke-width="${4 + te * 2}" stroke-linecap="round"/>`; continue; }
     let e = `<ellipse cx="${ex}" cy="${eyY}" rx="${er * 0.9}" ry="${er * 1.05}" fill="${INK}"/>`;
     e += `<ellipse cx="${ex}" cy="${eyY + er * 0.45}" rx="${er * 0.66}" ry="${er * 0.45}" fill="${L >= 42 ? "#ff5c93" : "#7a4630"}" opacity=".75"/>`;
     const hx1 = ex - d * er * 0.05 - er * 0.28, hy1 = eyY - er * 0.38;
@@ -197,12 +203,13 @@ function deerSVG(c, p, mini = false) {
     s += `<g class="blink" style="${ph(4.2, d * 0.02)}">${e}</g>`;
   }
   const nr = R * 0.1 * (1 - 0.35 * te), ny = hy + R * 0.38;
+  if (!mini) nose = { x: hx, y: ny, r: Math.max(R * 0.2, 22) };
   s += `<ellipse cx="${hx}" cy="${ny}" rx="${nr * 1.25}" ry="${nr}" fill="${INK}"/><ellipse cx="${hx - nr * 0.4}" cy="${ny - nr * 0.35}" rx="${nr * 0.4}" ry="${nr * 0.25}" fill="#fff" opacity=".7"/>`;
   const my = ny + nr + 6;
-  if (L >= 4) s += `<path d="M${hx - 13} ${my} q6.5 9 13 0 q6.5 9 13 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
+  if (happy) s += `<path d="M${hx - 11} ${my - 2} q11 18 22 0Z" fill="#ff6f9f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  else if (L >= 4) s += `<path d="M${hx - 13} ${my} q6.5 9 13 0 q6.5 9 13 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
   else s += `<path d="M${hx - 9} ${my} q9 ${4 + c * 1.5} 18 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`;
 
-  // bow
   if (L >= 5) {
     const x = hx + R * 0.62, y = hy - R * 0.68;
     s += `<g transform="rotate(18 ${x} ${y})"><path d="M${x} ${y} l-22 -13 v26Z" fill="${p.bow}" stroke="${p.bow}" stroke-width="6" stroke-linejoin="round"/>` +
@@ -230,11 +237,7 @@ function sceneSVG(c) {
     const cols = ["#ff8a8a", "#ffc36b", "#fff07a", "#8ee6a0", "#8ec9ff", "#c49cff"];
     cols.forEach((col, i) => { const r = 190 - i * 12; back += `<path d="M${200 - r} 330 A${r} ${r} 0 0 1 ${200 + r} 330" fill="none" stroke="${col}" stroke-width="12" opacity=".75"/>`; });
   }
-  if (L >= 50) back += `<g opacity=".95">${[[120, 372, 50], [200, 380, 70], [285, 372, 52]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="#fff"/>`).join("")}<ellipse cx="200" cy="380" rx="160" ry="22" fill="#fff"/></g>`;
-  else {
-    back += `<ellipse cx="200" cy="372" rx="170" ry="20" fill="#bfe3a4"/>`;
-    for (const [x, col] of [[60, "#fff"], [100, "#ffb3cb"], [305, "#fff"], [345, "#ffb3cb"]]) back += flower(x, 368, 4, col);
-  }
+  back += groundSVG(L);
   if (L >= 14) {
     const r = rng(7), n = Math.min(6 + (L - 14) * 2, 44);
     for (let i = 0; i < n; i++) {
@@ -259,37 +262,50 @@ function sceneSVG(c) {
   }
   return { back, front };
 }
+function groundSVG(L) {
+  if (L >= 50) return `<g opacity=".95">${[[120, 50], [200, 70], [285, 52]].map(([x, r]) => `<circle cx="${x}" cy="${x === 200 ? 380 : 372}" r="${r * 0.6}" fill="#fff"/>`).join("")}<ellipse cx="200" cy="380" rx="160" ry="22" fill="#fff"/></g>`;
+  let g = `<ellipse cx="200" cy="372" rx="170" ry="20" fill="#bfe3a4"/>`;
+  for (const [x, col] of [[60, "#fff"], [100, "#ffb3cb"], [305, "#fff"], [345, "#ffb3cb"]]) g += flower(x, 368, 4, col);
+  return g;
+}
 
 const TWINS = [[62, 365, -1], [338, 365, 1], [30, 270, -1], [370, 270, 1], [110, 230, -1], [290, 230, 1]];
 const twinCount = (L) => (L < 38 ? 0 : L < 55 ? 1 : L < 60 ? 2 : L < 70 ? 4 : 6);
+// a standalone deer card (used for friends)
+function miniDeer(level, eq) {
+  const p = look(eq, level), c = Math.min(level, 60) + 0.5;
+  return `<svg viewBox="20 40 360 345" aria-hidden="true">${groundSVG(level)}${deerSVG(c, p, true)}</svg>`;
+}
 
 // ---------- render ----------
 const svg = $("deer");
-let dirty = true, lastTheme = "";
+let dirty = true, lastSky = "", happyUntil = 0;
 function render() {
   dirty = false;
-  const L = st.level, c = L + st.prog / need(L), p = look(L);
+  const L = st.level, c = L + st.prog / need(L), p = look(st.eq, L);
+  const happy = performance.now() < happyUntil;
   const sc = sceneSVG(c);
   let tw = "";
   for (let i = 0, n = twinCount(L); i < n; i++) {
     const [x, y, f] = TWINS[i], k = 0.36 - (i >= 2 ? 0.06 : 0);
     tw += `<g transform="translate(${x} ${y}) scale(${f * k} ${k}) translate(-200 -368)">${deerSVG(Math.max(4, Math.min(c * 0.7, 45)), p, true)}</g>`;
   }
-  svg.innerHTML = sc.back + tw + deerSVG(c, p) + sc.front;
+  svg.innerHTML = sc.back + tw + deerSVG(c, p, false, happy) + sc.front;
 
   $("bar").style.width = (st.prog / need(L) * 100).toFixed(1) + "%";
   $("awws").textContent = fmt(st.awws);
   $("next").textContent = `Next: ${nextUnlock(L)}`;
-  $("lvl").textContent = `Level ${L + 1}`;
+  $("lvl").textContent = st.name ? `${st.name} · Level ${L + 1}` : `Level ${L + 1}`;
   $("btn-cute").textContent = pick(BUTTON, L);
   const rank = pick(RANKS, L), rk = $("rank");
   if (rk.textContent !== rank) { rk.textContent = rank; rk.classList.remove("pop"); void rk.offsetWidth; rk.classList.add("pop"); }
-  const th = p.theme.join("|");
-  if (th !== lastTheme) {
-    lastTheme = th;
-    document.body.style.setProperty("--bg", p.theme[1]);
-    document.body.style.setProperty("--bg2", p.theme[2]);
-    document.body.classList.toggle("dark", !!p.theme[3]);
+  $("btn-wardrobe").classList.toggle("badge", !!st.newWardrobe);
+  const sk = p.sky.join("|");
+  if (sk !== lastSky) {
+    lastSky = sk;
+    document.body.style.setProperty("--bg", p.sky[0]);
+    document.body.style.setProperty("--bg2", p.sky[1]);
+    document.body.classList.toggle("dark", !!p.sky[3]);
   }
 }
 function fmt(n) {
@@ -300,42 +316,111 @@ function fmt(n) {
   return n.toFixed(n < 100 ? 1 : 0) + u[i];
 }
 
-let toastT = 0;
-function toast(text) {
-  const el = $("toast"); el.textContent = text; el.classList.add("show");
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2000);
+const toastQ = []; let toastBusy = false;
+function toast(text) { toastQ.push(text); if (!toastBusy) nextToast(); }
+function nextToast() {
+  const el = $("toast"), t = toastQ.shift();
+  if (!t) { toastBusy = false; el.classList.remove("show"); return; }
+  toastBusy = true; el.textContent = t; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  setTimeout(nextToast, toastQ.length ? 1500 : 2000);
 }
 
-// ---------- audio ----------
-let ac = null;
-function audio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {} return ac; }
-function tone(freq, when = 0, dur = 0.09, type = "sine", vol = 0.12, glide = 1.5) {
-  if (st.muted) return; const a = audio(); if (!a) return;
-  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+// ---------- audio: music box lullaby + sparkly sound effects ----------
+const SND = { ctx: null, sfx: null, mus: null, wet: null };
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function initAudio() {
+  if (SND.ctx) { if (SND.ctx.state === "suspended" && !document.hidden) SND.ctx.resume(); return SND.ctx; }
+  try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+  const a = SND.ctx, out = a.createDynamicsCompressor(); out.connect(a.destination);
+  SND.sfx = a.createGain(); SND.sfx.gain.value = st.sfx ? 1 : 0; SND.sfx.connect(out);
+  SND.mus = a.createGain(); SND.mus.gain.value = st.music ? 0.55 : 0; SND.mus.connect(out);
+  // soft echo for a dreamy music-box room
+  const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter();
+  d.delayTime.value = 0.27; fb.gain.value = 0.32; wet.gain.value = 0.3; lp.type = "lowpass"; lp.frequency.value = 3200;
+  d.connect(lp).connect(fb).connect(d); lp.connect(wet).connect(out);
+  SND.wet = d;
+  startMusic();
+  return a;
 }
-const boop = () => tone(520 + (st.level % 40) * 8 + Math.random() * 60 + combo * 25, 0, 0.08, "sine", 0.1, 1.6);
-const chime = () => [0, 4, 7, 12, 16].forEach((s, i) => tone(660 * Math.pow(2, s / 12), i * 0.06, 0.22, "triangle", 0.09, 1.01));
+// music-box bell: sine + bright partial, quick attack, long ring
+function bell(m, t, vol, dur, bus, echo = true) {
+  const a = SND.ctx; if (!a) return;
+  const f = mtof(m), g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  for (const [mul, v] of [[1, 1], [3, 0.12], [4.2, 0.05]]) {
+    const o = a.createOscillator(), og = a.createGain(); o.type = "sine"; o.frequency.value = f * mul; og.gain.value = v;
+    o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.05);
+  }
+  g.connect(bus); if (echo) g.connect(SND.wet);
+}
+function voice(type, f0, f1, t, dur, vol, bus) {
+  const a = SND.ctx; if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.03);
+}
+const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
+const sfx = {
+  tap() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; bell(PENTA[streak % PENTA.length], t, 0.13, 0.5, SND.sfx); voice("sine", 700, 260, t, 0.06, 0.06, SND.sfx); },
+  boop() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; voice("triangle", 900, 1700, t, 0.12, 0.13, SND.sfx); voice("triangle", 1500, 1000, t + 0.1, 0.12, 0.1, SND.sfx); },
+  level() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; [0, 2, 4, 5, 7].forEach((n, i) => bell(PENTA[n] + 0, t + i * 0.07, 0.12, 0.9, SND.sfx)); for (let i = 0; i < 6; i++) bell(96 + PENTA[i % 5] - 72, t + 0.4 + i * 0.05, 0.04, 0.5, SND.sfx); },
+  fanfare() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => bell(m, t + i * 0.09 + (i > 3 ? 0.1 : 0), 0.13, 1.1, SND.sfx)); [48, 55, 60].forEach((m) => bell(m, t + 0.46, 0.08, 1.6, SND.sfx)); },
+  gold() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; for (let i = 0; i < 12; i++) bell(PENTA[i % PENTA.length] + (i >= 11 ? 12 : 0), t + i * 0.035, 0.08, 0.6, SND.sfx); },
+  ding() { const a = SND.ctx; if (!a || !st.sfx) return; const t = a.currentTime; bell(93, t, 0.06, 0.6, SND.sfx); bell(96, t + 0.12, 0.06, 0.8, SND.sfx); },
+  pop() { const a = SND.ctx; if (!a || !st.sfx) return; voice("sine", 500, 900, a.currentTime, 0.07, 0.08, SND.sfx); },
+};
+// original lullaby: I–vi–IV–V in C, 8th notes at 92 bpm, sections A A B A
+const _ = null;
+const MEL = {
+  A: [[72, _, 76, 79, 84, _, 79, _], [81, _, 79, 76, 74, _, 76, _], [77, 81, 84, 81, 79, _, 77, 76], [74, _, 79, _, 76, 74, 72, _]],
+  B: [[84, 81, 79, _, 76, 79, 81, _], [84, _, 81, _, 76, _, 79, 81], [77, _, 81, _, 84, 86, 84, 81], [79, _, 74, 76, 79, _, _, _]],
+};
+const CHORDS = [[48, 55, [60, 64, 67]], [45, 52, [57, 60, 64]], [41, 48, [57, 60, 65]], [43, 50, [55, 59, 62]]];
+const FORM = ["A", "A", "B", "A"];
+let musStep = 0, musNext = 0, musTimer = 0;
+function startMusic() {
+  if (musTimer || !SND.ctx) return;
+  musNext = SND.ctx.currentTime + 0.1;
+  musTimer = setInterval(() => {
+    const a = SND.ctx; if (!a || a.state !== "running") return;
+    const e = 60 / 92 / 2;
+    while (musNext < a.currentTime + 0.15) {
+      const total = musStep % (8 * 4 * FORM.length), sec = FORM[Math.floor(total / 32)], bar = Math.floor(total / 8) % 4, s8 = total % 8;
+      const m = MEL[sec][bar][s8], [b1, b5, pad] = CHORDS[bar], t = musNext;
+      if (m) { bell(m, t, 0.07, 1.1, SND.mus); if (st.level >= 20 && s8 % 2 === 0) bell(m + 12, t, 0.018, 0.7, SND.mus); }
+      if (s8 === 0) { bell(b1, t, 0.07, 1.4, SND.mus, false); pad.forEach((n) => bell(n, t + 0.01, 0.022, 2.4, SND.mus, false)); }
+      if (s8 === 4) bell(b5, t, 0.05, 1.2, SND.mus, false);
+      if (s8 === 2 || s8 === 6) bell(pad[(s8 / 2 + bar) % 3] + 12, t, 0.025, 0.6, SND.mus, false);
+      musNext += e; musStep++;
+    }
+  }, 30);
+}
+document.addEventListener("visibilitychange", () => { if (!SND.ctx) return; if (document.hidden) SND.ctx.suspend(); else SND.ctx.resume(); });
+for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, initAudio, { capture: true });
 
 // ---------- particles ----------
 const fx = $("fx");
-function particle(x, y, html) {
+function particle(x, y, html, spread = 1) {
   const el = document.createElement("div");
   el.className = "pt"; el.innerHTML = html; fx.appendChild(el);
-  const dx = (Math.random() - 0.5) * 140, dy = -80 - Math.random() * 90, rot = (Math.random() - 0.5) * 60;
+  const dx = (Math.random() - 0.5) * 140 * spread, dy = (-80 - Math.random() * 90) * spread, rot = (Math.random() - 0.5) * 60;
   el.animate([
     { transform: `translate(${x}px, ${y}px) translate(-50%,-50%) scale(.4) rotate(0)`, opacity: 1 },
     { transform: `translate(${x + dx}px, ${y + dy}px) translate(-50%,-50%) scale(1) rotate(${rot}deg)`, opacity: 0 },
-  ], { duration: 800 + Math.random() * 400, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => el.remove();
+  ], { duration: 800 + Math.random() * 400 * spread, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => el.remove();
 }
 const heartHTML = (col, s) => `<svg width="${s}" height="${s}" viewBox="-.55 -.6 1.1 1"><path d="${HEART}" fill="${col}"/></svg>`;
-function burst(x, y, n, gain) {
-  const cols = ["#ff5c93", "#ff9bbf", "#ffb3cb", "#c49cff", "#ffd84d"];
-  for (let i = 0; i < n; i++) particle(x, y, heartHTML(cols[(Math.random() * cols.length) | 0], 14 + Math.random() * 16));
+const starHTML = (col, s) => `<svg width="${s}" height="${s}" viewBox="-1 -1 2 2"><path d="${STAR}" fill="${col}"/></svg>`;
+const COLS = ["#ff5c93", "#ff9bbf", "#ffb3cb", "#c49cff", "#ffd84d"];
+function burst(x, y, n, gain, spread = 1) {
+  for (let i = 0; i < n; i++) {
+    const col = COLS[(Math.random() * COLS.length) | 0];
+    particle(x, y, i % 4 === 3 ? starHTML(col, 14 + Math.random() * 12) : heartHTML(col, 14 + Math.random() * 16), spread);
+  }
   if (gain) particle(x, y - 20, `<span class="num">+${fmt(gain)}</span>`);
 }
+const stageCenter = () => { const r = $("stage").getBoundingClientRect(); return [r.width / 2, r.height * 0.45]; };
 
 // ---------- tapping ----------
 let combo = 0, streak = 0, lastTap = 0;
@@ -346,74 +431,208 @@ function gainAwws(g) {
   dirty = true; save();
 }
 function levelUp(L) {
-  toast(`♡ ${unlockText(L)}!`);
-  chime();
-  const r = $("stage").getBoundingClientRect();
-  burst(r.width / 2, r.height * 0.45, 14);
+  const news = levelNews(L);
+  ITEMS.forEach((it, n) => it.list.forEach((_, i) => { if (i > 0 && it.at(i) === L) { st.eq[n] = i; st.newWardrobe = true; } }));
+  if (!news.length) news.push(SWEET[L % SWEET.length]);
+  news.forEach((t) => toast(`♡ ${t}!`));
+  const [x, y] = stageCenter();
+  if (L % 10 === 0) { sfx.fanfare(); burst(x, y, 34, 0, 1.8); toast(`★ Level ${L + 1}! ${pick(RANKS, L)} ★`); }
+  else { sfx.level(); burst(x, y, 14); }
 }
-function tap(px, py) {
+function tap(px, py, boop = false) {
   const now = performance.now();
   streak = now - lastTap < 450 ? streak + 1 : 0; lastTap = now;
   const prev = combo; combo = Math.min(4, Math.floor(streak / 12));
-  const mult = 1 + combo, g = Math.ceil(perTap(st.level) * mult);
-  boop();
-  if (navigator.vibrate) navigator.vibrate(6);
+  const mult = (1 + combo) * (boop ? 2 : 1), g = Math.ceil(perTap(st.level) * mult);
+  if (boop) { sfx.boop(); happyUntil = now + 650; setTimeout(() => { dirty = true; }, 700); } else sfx.tap();
+  if (navigator.vibrate) navigator.vibrate(boop ? 15 : 6);
   gainAwws(g);
   const r = $("stage").getBoundingClientRect();
   const x = px != null ? px - r.left : r.width / 2 + (Math.random() - 0.5) * 120;
   const y = py != null ? py - r.top : r.height * 0.5 + (Math.random() - 0.5) * 80;
-  burst(x, y, 2 + combo, g);
+  burst(x, y, 2 + combo + (boop ? 4 : 0), g);
+  if (boop) particle(x, y - 40, `<span class="num boop">Boop!</span>`);
   svg.animate([{ transform: "scale(1)" }, { transform: "scale(1.06, .94)" }, { transform: "scale(.98, 1.03)" }, { transform: "scale(1)" }], { duration: 220, easing: "ease-out" });
   if (combo > 0) {
-    comboEl.textContent = `x${mult} COMBO`; comboEl.classList.add("on");
+    comboEl.textContent = `x${1 + combo} COMBO`; comboEl.classList.add("on");
     if (combo !== prev) { comboEl.classList.remove("bump"); void comboEl.offsetWidth; comboEl.classList.add("bump"); }
   }
+}
+function isNose(cx, cy) {
+  if (!nose || !svg.getScreenCTM()) return false;
+  const pt = new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
+  return Math.hypot(pt.x - nose.x, pt.y - nose.y) < nose.r;
 }
 
 const btn = $("btn-cute");
 btn.addEventListener("pointerdown", (e) => { e.preventDefault(); btn.classList.add("down"); tap(); });
 for (const ev of ["pointerup", "pointerleave", "pointercancel"]) btn.addEventListener(ev, () => btn.classList.remove("down"));
-svg.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(e.clientX, e.clientY); });
+svg.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(e.clientX, e.clientY, isNose(e.clientX, e.clientY)); });
 let keyHeld = false;
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if ((e.code === "Space" || e.code === "Enter") && !e.repeat && !keyHeld) {
-    if (e.target.closest && e.target.closest("button") && e.target !== btn) return;
+    if (e.target.closest && e.target.closest("button, input") && e.target !== btn) return;
     e.preventDefault(); keyHeld = true; btn.classList.add("down"); tap();
   }
 });
 document.addEventListener("keyup", (e) => { if (e.code === "Space" || e.code === "Enter") { keyHeld = false; btn.classList.remove("down"); } });
 
+// ---------- golden hearts: tap one for a big bonus ----------
+const goldEl = $("gold");
+let goldNext = performance.now() + 15000, goldAnim = null;
+function spawnGold() {
+  const r = $("stage").getBoundingClientRect(), fromLeft = Math.random() < 0.5;
+  const y0 = r.height * (0.2 + Math.random() * 0.4), y1 = r.height * (0.15 + Math.random() * 0.45);
+  const x0 = fromLeft ? -50 : r.width + 50, x1 = fromLeft ? r.width + 50 : -50;
+  goldEl.hidden = false;
+  goldAnim = goldEl.animate([
+    { transform: `translate(${x0}px, ${y0}px)` },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 40}px)` },
+    { transform: `translate(${x1}px, ${y1}px)` },
+  ], { duration: 7000, easing: "linear" });
+  goldAnim.onfinish = () => { goldEl.hidden = true; goldAnim = null; };
+  sfx.ding();
+}
+goldEl.addEventListener("pointerdown", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  if (!goldAnim) return;
+  const r = $("stage").getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  goldAnim.cancel(); goldAnim = null; goldEl.hidden = true;
+  const g = Math.ceil(need(st.level) * 0.35 + 5);
+  sfx.gold(); burst(x, y, 20, g, 1.4); toast(`♡ Golden heart! +${fmt(g)} awws`);
+  gainAwws(g);
+});
+
 function loop(now) {
   if (now - lastTap > 700 && combo > 0) { combo = 0; streak = 0; comboEl.classList.remove("on"); }
+  if (now > goldNext && !document.hidden) { goldNext = now + 22000 + Math.random() * 20000; if (!goldAnim && !document.querySelector("dialog[open]")) spawnGold(); }
   if (dirty) render();
   requestAnimationFrame(loop);
 }
 
-// ---------- buttons ----------
-const sndBtn = $("btn-sound");
-const syncSnd = () => sndBtn.setAttribute("aria-pressed", String(!st.muted));
-sndBtn.addEventListener("click", () => { st.muted = !st.muted; syncSnd(); save(); if (!st.muted) tone(660); });
-syncSnd();
+// ---------- header buttons ----------
+const sndBtn = $("btn-sound"), musBtn = $("btn-music");
+function syncAudioBtns() {
+  sndBtn.setAttribute("aria-pressed", String(!!st.sfx)); musBtn.setAttribute("aria-pressed", String(!!st.music));
+  if (SND.ctx) { SND.sfx.gain.value = st.sfx ? 1 : 0; SND.mus.gain.setTargetAtTime(st.music ? 0.55 : 0, SND.ctx.currentTime, 0.2); }
+}
+sndBtn.addEventListener("click", () => { st.sfx = !st.sfx; syncAudioBtns(); save(); sfx.pop(); });
+musBtn.addEventListener("click", () => { st.music = !st.music; syncAudioBtns(); save(); });
+syncAudioBtns();
 
-$("btn-share").addEventListener("click", async () => {
-  const text = `🦌💖 My Baby Deer reached level ${st.level + 1} ("${pick(RANKS, st.level)}")! How cute can yours get?`;
-  const url = location.href.split("#")[0].split("?")[0];
+for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+
+// name (shared by both panels)
+function bindName(input) {
+  input.value = st.name;
+  input.addEventListener("input", () => {
+    st.name = input.value.replace(/[\u0000-\u001f<>]/g, "").slice(0, 14);
+    for (const o of document.querySelectorAll(".name-input")) if (o !== input) o.value = st.name;
+    dirty = true; save(); renderFriends();
+  });
+}
+document.querySelectorAll(".name-input").forEach(bindName);
+
+// ---------- wardrobe ----------
+function renderWardrobe() {
+  const L = st.level;
+  $("wardrobe-rows").innerHTML = ITEMS.map((it, n) => {
+    if (L < it.at(0)) return `<div class="row"><h3>${it.label}</h3><p class="locked-row">Unlocks at level ${it.at(0) + 1}</p></div>`;
+    const sw = it.list.map((v, i) => {
+      const open = L >= it.at(i), sel = st.eq[n] === i;
+      const bg = it.key === "sky" ? `linear-gradient(135deg, ${v[0]}, ${v[1]})` : v[0];
+      return `<button class="sw${sel ? " sel" : ""}${open ? "" : " locked"}" data-n="${n}" data-i="${i}" style="--c:${bg}" ` +
+        `title="${open ? esc(nameOf(it, i)) : `Level ${it.at(i) + 1}`}" aria-label="${it.label} ${open ? esc(nameOf(it, i)) : `locked until level ${it.at(i) + 1}`}"${open ? "" : " disabled"}>${open ? "" : "🔒"}</button>`;
+    }).join("");
+    return `<div class="row"><h3>${it.label} <span>${esc(nameOf(it, st.eq[n]))}</span></h3><div class="swatches">${sw}</div></div>`;
+  }).join("");
+}
+$("wardrobe-rows").addEventListener("click", (e) => {
+  const b = e.target.closest(".sw"); if (!b || b.disabled) return;
+  st.eq[+b.dataset.n] = +b.dataset.i; save(); dirty = true; sfx.pop(); renderWardrobe();
+});
+$("btn-wardrobe").addEventListener("click", () => { st.newWardrobe = false; save(); dirty = true; renderWardrobe(); $("dlg-wardrobe").showModal(); });
+$("lvl").addEventListener("click", () => $("btn-wardrobe").click());
+
+// ---------- friends (link-based: no accounts, nothing stored on a server) ----------
+const b64e = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+function myCard() { return { id: st.id, n: st.name, l: st.level, e: st.eq.slice(), t: Date.now() }; }
+function friendLink() { return `${location.origin}${location.pathname}#f=${b64e(JSON.stringify(myCard()))}`; }
+function parseCard(code) {
+  try {
+    const o = JSON.parse(b64d(code));
+    if (!o || typeof o.id !== "string" || !/^[a-z0-9]{4,16}$/.test(o.id)) return null;
+    const l = Math.floor(Number(o.l)); if (!(l >= 0 && l < 1e6)) return null;
+    const e = Array.isArray(o.e) && o.e.length === ITEMS.length ? o.e.map((x) => clamp(Math.floor(Number(x)) || 0, 0, 99)) : ITEMS.map(() => 0);
+    return { id: o.id, n: String(o.n || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 14) || "A baby deer", l, e, t: Number(o.t) || Date.now() };
+  } catch { return null; }
+}
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 2 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+}
+function renderFriends() {
+  const me = { ...myCard(), n: st.name || "My deer", me: true };
+  const all = [me, ...st.friends].sort((a, b) => b.l - a.l);
+  $("friend-list").innerHTML = all.map((f, i) => {
+    const sky = look(f.e, f.l).sky;
+    return `<li class="${f.me ? "me" : ""}"><span class="place">${i + 1}</span>` +
+      `<div class="pic" style="background:linear-gradient(160deg, ${sky[0]}, ${sky[1]})">${miniDeer(f.l, f.e)}</div>` +
+      `<div class="who"><b>${esc(f.n)}${f.me ? " (you)" : ""}</b><span>Level ${f.l + 1} · ${esc(pick(RANKS, f.l))}</span>${f.me ? "" : `<small>updated ${ago(f.t)}</small>`}</div>` +
+      (f.me ? "" : `<button class="x small" data-remove="${esc(f.id)}" aria-label="Remove ${esc(f.n)}">✕</button>`) + `</li>`;
+  }).join("");
+  $("friends-empty").hidden = st.friends.length > 0;
+}
+$("friend-list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-remove]"); if (!b) return;
+  st.friends = st.friends.filter((f) => f.id !== b.dataset.remove); save(); renderFriends();
+});
+$("btn-friends").addEventListener("click", () => { $("invite").hidden = true; renderFriends(); $("dlg-friends").showModal(); });
+$("btn-invite").addEventListener("click", async () => {
+  if (!st.name) { $("friends-name").focus(); toast("Give your deer a name first!"); return; }
+  const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${st.level + 1}.`;
   try {
     if (navigator.share) { await navigator.share({ text, url }); return; }
-    await navigator.clipboard.writeText(`${text} ${url}`); toast("Copied! Send it to a friend");
+    await navigator.clipboard.writeText(`${text} ${url}`); toast("Friend link copied! Send it to a friend");
   } catch {}
 });
+let pending = null;
+function checkInvite() {
+  const m = location.hash.match(/[#&]f=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  const f = parseCard(m[1]);
+  if (!f) { toast("That friend link didn't work"); return; }
+  if (f.id === st.id) { toast("That's your own friend link!"); return; }
+  const old = st.friends.find((x) => x.id === f.id);
+  if (old) { if (f.t >= old.t) Object.assign(old, f); save(); toast(`♡ Updated ${f.n}'s deer!`); renderFriends(); $("invite").hidden = true; $("dlg-friends").showModal(); return; }
+  pending = f;
+  const sky = look(f.e, f.l).sky;
+  $("invite").innerHTML = `<div class="pic big" style="background:linear-gradient(160deg, ${sky[0]}, ${sky[1]})">${miniDeer(f.l, f.e)}</div>` +
+    `<p><b>${esc(f.n)}</b> (level ${f.l + 1}) wants to be friends!</p>` +
+    `<div class="invite-btns"><button class="pill" id="inv-yes">Add friend ♡</button><button class="pill ghost" id="inv-no">No thanks</button></div>`;
+  $("invite").hidden = false;
+  $("inv-yes").onclick = () => { st.friends.push(pending); pending = null; save(); sfx.fanfare(); $("invite").hidden = true; renderFriends(); toast("♡ New friend!"); };
+  $("inv-no").onclick = () => { pending = null; $("invite").hidden = true; };
+  renderFriends(); $("dlg-friends").showModal();
+}
+window.addEventListener("hashchange", checkInvite);
 
+// ---------- start over ----------
 const resetBtn = $("btn-reset"); let armed = 0;
 resetBtn.addEventListener("click", () => {
   if (!armed) { resetBtn.textContent = "tap again to reset"; resetBtn.classList.add("armed"); armed = setTimeout(() => { armed = 0; resetBtn.textContent = "start over"; resetBtn.classList.remove("armed"); }, 2500); return; }
   clearTimeout(armed); armed = 0; resetBtn.textContent = "start over"; resetBtn.classList.remove("armed");
-  st.level = 0; st.prog = 0; st.awws = 0; save(); dirty = true;
+  st.level = 0; st.prog = 0; st.awws = 0; st.eq = ITEMS.map(() => 0); st.newWardrobe = false; save(); dirty = true;
 });
 
 // ?level=N previews a level without touching the save
 const qL = new URLSearchParams(location.search).get("level");
-if (qL !== null) { preview = true; st.level = Math.max(0, parseInt(qL, 10) || 0); st.prog = 0; }
+if (qL !== null) { preview = true; st.level = Math.max(0, parseInt(qL, 10) || 0); st.prog = 0; st.eq = ITEMS.map((it) => { let b = 0; it.list.forEach((_, i) => { if (st.level >= it.at(i)) b = i; }); return b; }); }
 
 render();
+checkInvite();
 requestAnimationFrame(loop);

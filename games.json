@@ -177,10 +177,10 @@
   {
     "slug": "babydeer",
     "title": "Baby Deer",
-    "tagline": "Tap to make your baby deer cuter and cuter. Bows, tutus, fairy wings, forever.",
+    "tagline": "Tap to make your baby deer cuter and cuter. Name her, dress her up, and show your friends.",
     "tags": [
       "Cute",
-      "Tapping",
+      "Dress-up",
       "Endless"
     ],
     "cover": "assets/babydeer.svg",
@@ -189,7 +189,7 @@
     "ink": "#ffffff",
     "facts": [
       "1 player",
-      "Endless",
+      "Play with friends",
       "Free"
     ],
     "url": "babydeer/",
