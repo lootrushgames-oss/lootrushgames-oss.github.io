@@ -784,7 +784,7 @@ function pressAction(a) {
       const why = 'Off in public Quick Play. Use Practice offline or a private game with friends.';
       banner('Aimbot is off in this match', why); return;
     }
-    aimbotOn = !aimbotOn; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui();
+    aimbotOn = !aimbotOn; if (aimbotOn && net.online) abSession = true; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui();
     // online: everyone in the match is told
     abFeed(player, aimbotOn);
     if (net.mode === 'host') net.broadcast({ t: 'ab', id: player.id, on: aimbotOn });
@@ -807,7 +807,7 @@ addEventListener('keydown', e => {
   if (running && (e.code === 'Tab' || e.code === 'Space' || actionsFor(e.code).length)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (e.code === 'KeyX' && isOwner && !actionsFor('KeyX').length) pressAction('aimbot');
+  if (e.code === 'KeyX' && isOwner && !actionsFor('KeyX').length) { if (e.shiftKey) revealAimbot(); else pressAction('aimbot'); }
   actionsFor(e.code).forEach(pressAction);
 });
 addEventListener('keyup', e => release(e.code));
@@ -916,7 +916,7 @@ function currentSpread(p) {
 }
 function boardRows(final = false) {
   return [...fighters].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths)
-    .map((f, i) => `<tr class="${f.isPlayer ? 'me' : ''}"><td>${i + 1}</td><td>${esc(f.name)}${f.isBot ? ' <span class="tagbot">BOT</span>' : ''}${final && f.abUsed ? ' <span class="tagbot aim">AIMBOT</span>' : ''}</td><td>${esc(f.defs[0].name)}</td><td>${f.kills}</td><td>${f.deaths}</td></tr>`).join('');
+    .map((f, i) => `<tr class="${f.isPlayer ? 'me' : ''}"><td>${i + 1}</td><td>${esc(f.name)}${f.isBot ? ' <span class="tagbot">BOT</span>' : ''}</td><td>${esc(f.defs[0].name)}</td><td>${f.kills}</td><td>${f.deaths}</td></tr>`).join('');
 }
 const BOARD_HEAD = '<tr><th>#</th><th>Player</th><th>Class</th><th>Kills</th><th>Deaths</th></tr>';
 let lastSlots = '', sbT = 0;
@@ -1082,7 +1082,23 @@ function useCfg(c) {
 }
 const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
 const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
-function abFeed(f, on) { if (!f) return; f.ab = on; if (on) f.abUsed = true; } // revealed on the end-of-match board
+function abFeed(f, on) { if (!f) return; f.ab = on; }
+// the owner's aimbot use is revealed to everyone: on Shift+X, when the owner leaves, or after 3 matches
+let abSession = false, abRevealed = false, abMatches = 0;
+function resetReveal() { abSession = false; abRevealed = false; abMatches = 0; }
+function showReveal(f) {
+  if (!f) return;
+  banner(`${esc(f.name)} had aimbot on the whole time!`, 'All those "is bad" kills? Aimbot.'); bannerT = 6;
+  killFeed(null, { name: `${f.name} had aimbot on` }, false, '');
+}
+function revealAimbot() {
+  if (!abSession || abRevealed || !player) return false;
+  abRevealed = true; showReveal(player);
+  if (net.mode === 'host') net.broadcast({ t: 'rv', id: player.id });
+  else if (net.mode === 'client') net.sendHost({ t: 'rv' });
+  return net.online;
+}
+function matchEnded() { if (abSession && !abRevealed && ++abMatches >= 3) revealAimbot(); }
 function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min`; }
 // host aimbot: offline any time; online only for the host of a private game with it switched on (never public)
 let aimbotOn = false;
@@ -1176,6 +1192,7 @@ function updateRoomInfo() {
 // ---------------- host (also used for offline practice)
 let botSeq = 0;
 function startHost() {
+  resetReveal();
   clearFighters(); botSeq = 0;
   player = new Fighter('H', myName || 'You', HUMAN_COLORS[0], 'local', WEAPONS[primaryIdx]);
   fighters = [player];
@@ -1211,7 +1228,7 @@ function startHostMatch(m) {
   loadMap(m);
   okNodes = nav.nodes.filter(n => n.ok);
   rebalance();
-  for (const f of fighters) { f.kills = f.deaths = 0; f.alive = false; f.streak = 0; f.abUsed = !!f.ab; }
+  for (const f of fighters) { f.kills = f.deaths = 0; f.alive = false; f.streak = 0; }
   matchT = MATCH_TIME; interT = 0;
   $('over').hidden = true;
   for (const f of fighters) spawn(f);
@@ -1248,6 +1265,7 @@ function onHostData(conn, m) {
     case 'shot': if (f) { m.id = f.id; remoteShot(m); net.broadcast(m, conn); } break;
     case 'hit': { const v = byId(m.v); if (f && v && f.alive && v !== f) damage(v, f, clamp(+m.d || 0, 0, 260), !!m.h); break; }
     case 'fell': if (f && f.alive) damage(f, null, 999, false); break;
+    case 'rv': if (f && net.isPrivate) { net.broadcast({ t: 'rv', id: f.id }); showReveal(f); } break;
     case 'ab': if (f && net.isPrivate) { net.broadcast({ t: 'ab', id: f.id, on: !!m.on }); abFeed(f, !!m.on); } break;
     case 'lo': if (f && WEAPONS[m.wi]) { f.defs[0] = WEAPONS[m.wi]; f.slots[0] = { ammo: WEAPONS[m.wi].mag, reloadT: 0, seq: 0 }; sendRoster(); } break;
   }
@@ -1260,6 +1278,7 @@ function snapshot() {
 let myId = null;
 let clientRules = '';
 function startClient(w) {
+  resetReveal();
   clearFighters();
   myId = w.you;
   player = new Fighter(myId, myName || 'You', 0xffd23f, 'local', WEAPONS[primaryIdx]);
@@ -1312,6 +1331,7 @@ function onClientData(m) {
     case 'hurt': { const a = m.a ? byId(m.a) : null; localHurt(a, m.h, m.hp); break; }
     case 'heal': player.hp = 100; break;
     case 'ab': abFeed(m.id === myId ? player : byId(m.id), !!m.on); break;
+    case 'rv': if (m.id !== myId) showReveal(byId(m.id)); break;
     case 'spawn': {
       player.pos.set(...m.p); player.vel.set(0, 0, 0); player.yaw = m.yaw; player.pitch = 0; player.h = STAND_H; player.recoil = 0;
       player.hp = 100; player.alive = true; player.killer = null;
@@ -1327,7 +1347,7 @@ function onClientData(m) {
       if (!paused) lockPointer();
       break;
     }
-    case 'end': interT = m.next || 8; showBoard(m.rows, m.next); break;
+    case 'end': interT = m.next || 8; showBoard(m.rows, m.next); matchEnded(); break;
   }
 }
 function pushState(f, s) {
@@ -1352,6 +1372,7 @@ function puppetTick(f, now) {
   }
 }
 function leaveMatch(msg) {
+  if (!msg && revealAimbot()) { setTimeout(() => leaveMatch(), 400); return; }
   net.leave(); running = false; paused = false; interT = 0; A.slide(false);
   if (document.pointerLockElement) document.exitPointerLock();
   clearFighters(); player = null;
@@ -1381,6 +1402,7 @@ function endMatch() {
   interT = 8; A.slide(false);
   const rows = boardRows(true);
   showBoard(rows, 8);
+  matchEnded();
   if (net.mode === 'host') net.broadcast({ t: 'end', rows, next: 8 });
 }
 function showBoard(rows, next) {
@@ -1537,7 +1559,7 @@ function frame() {
 requestAnimationFrame(frame);
 // keep hosting when the tab is in the background (requestAnimationFrame stops there)
 setInterval(() => { if (running && player && net.mode === 'host' && performance.now() - lastFrame > 250) step(0.05); }, 50);
-addEventListener('beforeunload', () => net.leave());
+addEventListener('beforeunload', () => { revealAimbot(); net.leave(); });
 
 // debug handle for automated testing
 window.__ss = {
