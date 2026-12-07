@@ -6,7 +6,7 @@ const CFG = {
   PRICE: '$2.99',      // one-time "remove ads" price
   PAY_URL: 'https://buy.stripe.com/test_aFa6oI1fY8Ko8pc4SN2oE00', // Stripe Payment Link (TEST mode). Swap for the live link before taking real money. Redirects to /?adfree=paid
   ADSENSE_CLIENT: 'ca-pub-9454209807465336', // loader script is in each page's <head>
-  ADSENSE_SLOTS: { left: '', right: '', banner: '' }, // ad unit ids: 160x600 side rails, responsive banner under the game
+  ADSENSE_SLOTS: { left: '3473154108', right: '5566186164', banner: '5813598174' }, // ad unit ids: 160x600 side rails, responsive banner under the game
 };
 
 (async () => {
