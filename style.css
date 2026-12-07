@@ -194,3 +194,5 @@ body.adfree .ad-banner { display: none !important; }
 
 /* ---------- Focus view: the game alone in its own tab, ads still around it ---------- */
 .focus .more, .focus footer { display: none; }
+.focus .game-head { display: none; }
+.focus .stage { margin-top: 4px; }
