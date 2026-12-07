@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Card Night | LootRush Games</title>
+<meta name="description" content="Family card night in the browser: Crazy Eights, Go Fish and Hearts. Join by code or link, bots fill empty seats. Free, no sign-up.">
+<meta name="theme-color" content="#145a43">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="table" hidden>
+  <header>
+    <button id="menu" class="icon" aria-label="Menu">☰</button>
+    <div class="title"><b id="game-name">Card Night</b><span id="sub"></span></div>
+    <button id="help" class="icon" aria-label="How to play">?</button>
+  </header>
+  <div id="opps"></div>
+  <div id="status"></div>
+  <div id="center"></div>
+  <div id="log"></div>
+  <div id="actions"></div>
+  <div id="hand-wrap"><div id="hand"></div></div>
+</main>
+<div id="sheet" class="sheet" hidden><div class="card" id="sheet-card"></div></div>
+<script type="module" src="game.js"></script>
+<script type="module" src="/lootrush-live.js" data-game="card-night"></script>
+</body>
+</html>

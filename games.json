@@ -225,5 +225,55 @@
     "scene": "assets/scene-crowdblast.svg",
     "section": "Arcade & sports",
     "daily": false
+  },
+  {
+    "slug": "sudoku",
+    "title": "Sudoku Squad",
+    "tagline": "Solve together on one shared grid, or race the family on the same puzzle. Join by code.",
+    "tags": [
+      "Multiplayer",
+      "Puzzle",
+      "Family"
+    ],
+    "cover": "assets/sudoku.svg",
+    "box": "assets/box-sudoku.svg",
+    "color": "#5b5bd6",
+    "ink": "#ffffff",
+    "facts": [
+      "1-10 players",
+      "Join by code or link",
+      "Free"
+    ],
+    "url": "sudoku/",
+    "added": "2026-12-07",
+    "featured": false,
+    "scene": "assets/scene-sudoku.svg",
+    "section": "Family game night",
+    "daily": false
+  },
+  {
+    "slug": "card-night",
+    "title": "Card Night",
+    "tagline": "Crazy Eights, Go Fish and Hearts with the family. Share a code, bots fill empty seats.",
+    "tags": [
+      "Multiplayer",
+      "Cards",
+      "Family"
+    ],
+    "cover": "assets/card-night.svg",
+    "box": "assets/box-card-night.svg",
+    "color": "#145a43",
+    "ink": "#ffffff",
+    "facts": [
+      "1-6 players",
+      "Bots fill empty seats",
+      "Free"
+    ],
+    "url": "card-night/",
+    "added": "2026-12-07",
+    "featured": false,
+    "scene": "assets/scene-card-night.svg",
+    "section": "Family game night",
+    "daily": false
   }
 ]

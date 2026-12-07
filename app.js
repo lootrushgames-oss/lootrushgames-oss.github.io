@@ -90,10 +90,13 @@ const CFG = {
       <div><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
       ${g.url ? `<div class="actions">
         <button class="btn dark" id="fs" type="button">Full screen</button>
-        ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener"><span><span class="hide-sm">Open in a </span>new tab</span></a>`}
+        ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}${q.get('join') ? '&join=' + encodeURIComponent(q.get('join')) : ''}" target="_blank" rel="noopener"><span><span class="hide-sm">Open in a </span>new tab</span></a>`}
       </div>` : ''}`;
+    // Family room links (?join=CODE) pass straight through to the game inside the frame.
+    const join = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+    const src = g.url && join ? `${g.url}${g.url.includes('?') ? '&' : '?'}join=${join}` : g.url;
     $('stage').innerHTML = g.url
-      ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write; web-share" allowfullscreen></iframe>`
+      ? `<iframe src="${esc(src)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write; web-share" allowfullscreen></iframe>`
       : `<div class="workshop" style="height:100%;aspect-ratio:auto"><b>${esc(g.title)} isn't playable yet</b><span>Check back soon.</span></div>`;
     // Games built for portrait: on a phone held sideways, suggest turning it upright (CSS shows this only on short landscape screens).
     if (g.url && !g.landscape) {

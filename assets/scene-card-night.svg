@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Card Night scene: original artwork for LootRush Games. -->
+  <rect width="640" height="400" fill="#3a2418"/>
+  <g fill="#ffd98a" opacity=".18"><circle cx="320" cy="20" r="160"/></g>
+  <ellipse cx="320" cy="300" rx="330" ry="150" fill="#6b3f22"/>
+  <ellipse cx="320" cy="292" rx="300" ry="130" fill="#17694d"/>
+  <ellipse cx="320" cy="292" rx="300" ry="130" fill="none" stroke="#0d3f2f" stroke-width="6"/>
+  <g stroke="#0b2e23" stroke-width="4">
+    <g><circle cx="90" cy="150" r="46" fill="#f2c49a"/><path d="M44 146q2-50 46-52q44 2 46 52q-18-24-46-24t-46 24z" fill="#5a3320"/><path d="M30 260q0-70 60-70t60 70z" fill="#ff7a45"/></g>
+    <g><circle cx="320" cy="108" r="44" fill="#ffe2c4"/><path d="M276 104q2-48 44-50q42 2 44 50q-14-20-44-20t-44 20z" fill="#d9d9d9"/><path d="M262 210q0-66 58-66t58 66z" fill="#5b5bd6"/></g>
+    <g><circle cx="550" cy="150" r="46" fill="#c98e62"/><path d="M504 144q2-50 46-52q44 2 46 52q-18-22-46-22t-46 22z" fill="#1b1d24"/><path d="M490 260q0-70 60-70t60 70z" fill="#ffc93c"/></g>
+  </g>
+  <g fill="#0b2e23"><circle cx="76" cy="152" r="4.5"/><circle cx="104" cy="152" r="4.5"/><circle cx="306" cy="110" r="4.5"/><circle cx="334" cy="110" r="4.5"/><circle cx="536" cy="152" r="4.5"/><circle cx="564" cy="152" r="4.5"/></g>
+  <g fill="none" stroke="#0b2e23" stroke-width="3.5" stroke-linecap="round"><path d="M78 170q12 10 24 0"/><path d="M308 128q12 10 24 0"/><path d="M538 170q12 10 24 0"/></g>
+  <g stroke="#0b2e23" stroke-width="3">
+    <g transform="rotate(-14 270 300)"><rect x="248" y="262" width="56" height="78" rx="7" fill="#fffdf7"/></g>
+    <g transform="rotate(8 340 300)"><rect x="318" y="258" width="56" height="78" rx="7" fill="#fffdf7"/></g>
+    <rect x="160" y="270" width="52" height="74" rx="7" fill="#e0503d"/><rect x="164" y="266" width="52" height="74" rx="7" fill="#e0503d"/>
+    <g transform="rotate(10 470 300)"><rect x="440" y="266" width="52" height="74" rx="7" fill="#e0503d"/></g>
+  </g>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle">
+    <g transform="rotate(-14 270 300)" fill="#d22f3a"><text x="276" y="312" font-size="30">♥</text></g>
+    <g transform="rotate(8 340 300)" fill="#1b1d24"><text x="346" y="308" font-size="30">♠</text></g>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="2" opacity=".7"><rect x="174" y="278" width="32" height="50" rx="4"/></g>
+</svg>

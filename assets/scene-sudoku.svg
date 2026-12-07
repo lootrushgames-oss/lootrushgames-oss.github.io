@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Sudoku Squad scene: original artwork for LootRush Games. -->
+  <defs><linearGradient id="ss-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7474ec"/><stop offset="1" stop-color="#3b3ba6"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#ss-bg)"/>
+  <g fill="#fff" opacity=".1"><circle cx="80" cy="80" r="60"/><circle cx="590" cy="330" r="80"/><circle cx="560" cy="70" r="24"/></g>
+  <rect x="200" y="40" width="240" height="240" rx="16" fill="#fff" stroke="#1d1d4a" stroke-width="5"/>
+  <g stroke="#d6d6f5" stroke-width="2"><path d="M226.7 40v240M253.3 40v240M306.7 40v240M333.3 40v240M386.7 40v240M413.3 40v240M200 66.7h240M200 93.3h240M200 146.7h240M200 173.3h240M200 226.7h240M200 253.3h240"/></g>
+  <g stroke="#1d1d4a" stroke-width="4"><path d="M280 40v240M360 40v240M200 120h240M200 200h240"/></g>
+  <rect x="306.7" y="146.7" width="26.6" height="26.6" fill="#ffd34d"/><rect x="226.7" y="226.7" width="26.6" height="26.6" fill="#bff0e2"/><rect x="386.7" y="66.7" width="26.6" height="26.6" fill="#ffd9c7"/>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="19" text-anchor="middle" fill="#2b2b7a">
+    <text x="213" y="60">8</text><text x="266" y="87">3</text><text x="373" y="60">6</text><text x="426" y="113">1</text><text x="240" y="140">7</text><text x="320" y="167" fill="#d6401f">4</text><text x="400" y="87" fill="#ff7a45">5</text><text x="240" y="247" fill="#14957a">2</text><text x="346" y="220">9</text><text x="293" y="273">5</text><text x="426" y="193">3</text>
+  </g>
+  <g stroke="#1d1d4a" stroke-width="4">
+    <g><ellipse cx="110" cy="400" rx="70" ry="90" fill="#ff7a45"/><circle cx="110" cy="290" r="44" fill="#ffd9b8"/><path d="M66 286q4-46 44-48q40 2 44 48q-20-22-44-22t-44 22z" fill="#6b3b22"/></g>
+    <g><ellipse cx="530" cy="400" rx="70" ry="90" fill="#22c9a6"/><circle cx="530" cy="292" r="42" fill="#f2c49a"/><path d="M488 284q2-44 42-46q40 2 42 46q-16-14-42-16q-26 2-42 16z" fill="#2b2b4a"/></g>
+    <g><ellipse cx="320" cy="430" rx="62" ry="80" fill="#ffd34d"/><circle cx="320" cy="340" r="36" fill="#ffe2c4"/><path d="M284 336q2-36 36-38q34 2 36 38q-12-16-36-16t-36 16z" fill="#c25a2c"/></g>
+  </g>
+  <g fill="#1d1d4a"><circle cx="96" cy="292" r="4"/><circle cx="124" cy="292" r="4"/><circle cx="516" cy="294" r="4"/><circle cx="544" cy="294" r="4"/><circle cx="308" cy="342" r="3.5"/><circle cx="332" cy="342" r="3.5"/></g>
+  <g fill="none" stroke="#1d1d4a" stroke-width="3.5" stroke-linecap="round"><path d="M98 308q12 10 24 0"/><path d="M518 310q12 10 24 0"/><path d="M310 356q10 8 20 0"/></g>
+  <g stroke="#1d1d4a" stroke-width="3"><circle cx="160" cy="215" r="18" fill="#fff"/><circle cx="480" cy="215" r="18" fill="#fff"/></g>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="18" text-anchor="middle" fill="#2b2b7a"><text x="160" y="222">7</text><text x="480" y="222">2</text></g>
+</svg>

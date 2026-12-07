@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Box art for Card Night, original artwork for LootRush Games. -->
+  <defs><radialGradient id="cn-felt" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#1f7d5b"/><stop offset="1" stop-color="#0d3f2f"/></radialGradient></defs>
+  <rect width="300" height="300" fill="url(#cn-felt)"/>
+  <g stroke="#0b2e23" stroke-width="4">
+    <g transform="rotate(-22 150 190)"><rect x="104" y="120" width="92" height="130" rx="10" fill="#fffdf7"/></g>
+    <g transform="rotate(0 150 190)"><rect x="104" y="116" width="92" height="130" rx="10" fill="#fffdf7"/></g>
+    <g transform="rotate(22 150 190)"><rect x="104" y="120" width="92" height="130" rx="10" fill="#fffdf7"/></g>
+  </g>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle">
+    <g transform="rotate(-22 150 190)" fill="#1b1d24"><text x="120" y="146" font-size="20">8</text><text x="150" y="200" font-size="44">♣</text></g>
+    <g fill="#d22f3a"><text x="120" y="142" font-size="20">Q</text><text x="150" y="196" font-size="48">♥</text></g>
+    <g transform="rotate(22 150 190)" fill="#1b1d24"><text x="120" y="146" font-size="20">A</text><text x="150" y="200" font-size="44">♠</text></g>
+  </g>
+  <g stroke="#0b2e23" stroke-width="3"><circle cx="58" cy="250" r="16" fill="#ffc93c"/><circle cx="244" cy="252" r="16" fill="#e0503d"/><circle cx="262" cy="222" r="12" fill="#fff"/></g>
+  <text x="150" y="62" font-family="Lilita One,Arial Black,sans-serif" font-size="44" fill="#ffc93c" text-anchor="middle" stroke="#0b2e23" stroke-width="7" paint-order="stroke">CARD NIGHT</text>
+  <text x="150" y="92" font-family="Arial Black,Arial,sans-serif" font-size="14" fill="#fff" text-anchor="middle" opacity=".9">EIGHTS · FISH · HEARTS</text>
+</svg>
