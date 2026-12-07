@@ -492,7 +492,8 @@ $('btn-share').onclick = async () => {
 // ---------- leaderboard ----------
 const LB_ON = !!(SUPABASE_URL && SUPABASE_KEY);
 const PLAYER = LS.get('player', null) || (() => { const id = crypto.randomUUID(); LS.set('player', id); return id; })();
-const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+// new-style publishable keys (sb_...) go only in the apikey header; old anon JWTs also as a bearer token
+const H = { apikey: SUPABASE_KEY, ...(SUPABASE_KEY.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + SUPABASE_KEY }) };
 async function lbTop(day) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/boomhole_scores?day=eq.${day}&select=name,depth,moves&order=depth.desc,moves.asc,created_at.asc&limit=50`, { headers: H });
   if (!r.ok) throw new Error('board ' + r.status); return r.json();
@@ -507,7 +508,7 @@ async function lbSubmit(name) {
     body: JSON.stringify({ day: TODAY, player_id: PLAYER, name, depth: g.depth, moves: g.moves, log: g.log }),
   });
   if (r.ok || r.status === 409) return true;
-  throw new Error('submit ' + r.status);
+  throw Object.assign(new Error('submit ' + r.status), { status: r.status });
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function renderBoard(el, fromEnd) {
@@ -541,7 +542,7 @@ function wireForm(el) {
       const keep = g; g = day; await lbSubmit(name); g = keep; LS.set('name', name);
       saved.submitted = { name, depth: day.depth, moves: day.moves }; LS.set('day:' + TODAY, saved);
       toast('Posted to the board'); renderBoard(el, true);
-    } catch { toast("Couldn't post. Try again."); f.querySelector('button').disabled = false; }
+    } catch (e) { toast(e && (e.status === 401 || e.status === 403) ? "That name isn't allowed. Try another." : "Couldn't post. Try again."); f.querySelector('button').disabled = false; }
   };
 }
 function renderMyStats() {
