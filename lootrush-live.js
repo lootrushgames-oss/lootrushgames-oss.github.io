@@ -4,11 +4,11 @@
 // and whether the tab is in view. Nothing personal is sent; a tab gets a random id that is
 // never stored. The admin page (/admin/) reads the same channel and counts.
 //
-// Fill these in from Supabase: Project Settings -> API (Project URL, anon public key).
+// Fill these in from Supabase: Project Settings -> API (Project URL, publishable key).
 // Both are designed to be public. Leave empty and nothing is loaded or sent.
 export const LIVE = {
-  url: '',
-  key: '',
+  url: 'https://xrhuqlmtjbletqwvrzep.supabase.co',
+  key: 'sb_publishable_zZ-h5c3UPRdmHJFhbFUyLw_iexE97pG',
 };
 
 export const CHANNEL = 'lootrush-live';
