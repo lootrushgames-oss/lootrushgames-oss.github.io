@@ -246,3 +246,51 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Google's recommended way to hide AdSense units that come back empty (e.g. before the site is approved),
    so an unfilled Auto ad doesn't leave a big blank hole. Filled ads are untouched. */
 ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+
+/* ---------- Phone pass: bigger tap targets, no empty ad holes, a usable landscape ---------- */
+.ad-banner:has(ins[data-ad-status="unfilled"]) { display: none !important; }
+@media (max-width: 600px) {
+  .today ul { gap: 10px; }
+  .today a { min-height: 44px; padding: 8px 14px 8px 8px; font-size: .95rem; }
+  .today a img { width: 28px; height: 28px; }
+  .strip a { display: inline-block; padding-block: 6px; }
+  .list a { min-height: 56px; }
+  .play .game-head .btn, .play:not(.focus) .game-head .btn { min-height: 40px; padding: 8px 13px; font-size: .88rem; }
+  .play:not(.focus) .mini-home { width: 44px; height: 44px; }
+  .section { margin-top: 36px; }
+  .grid { gap: 18px 12px; }
+}
+/* Phones held sideways (short screens): one slim row above the game, everything else out of the way */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play .top { display: none; }
+  .play main.wrap { width: calc(100% - 24px); }
+  .play .game-head { flex-wrap: nowrap; gap: 10px; padding: 4px 0; }
+  .play .game-head > img, .play .game-head p { display: none; }
+  .play .game-head h1 { font-size: 1.15rem; }
+  .play .game-head .actions { margin-left: auto; flex-wrap: nowrap; }
+  .play .game-head .btn { min-height: 36px; padding: 6px 12px; font-size: .85rem; }
+  .play .mini-home { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; }
+  .play .mini-home img { width: 26px; height: auto; }
+  .play:not(.focus) .stage { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; box-shadow: none; min-height: 0; }
+  .play .ad-banner { display: none !important; }
+  .play .more { margin-top: 28px; }
+}
+/* "Turn your phone upright" for portrait games */
+.stage { position: relative; }
+.rotate { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .stage:not(.rotate-ok) .rotate {
+    display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center;
+    position: absolute; inset: 0; z-index: 2; background: #17140fe6; color: #fff; padding: 16px;
+  }
+  .rotate svg { width: 46px; height: 46px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; margin-bottom: 6px; animation: turn 2.4s var(--ease-out) infinite; }
+  .rotate b { font: 400 1.4rem/1.1 var(--display); }
+  .rotate span { color: #ffffffb3; }
+  .rotate .btn { margin-top: 12px; min-height: 40px; background: #ffffff22; color: #fff; }
+  @keyframes turn { 0%, 30% { rotate: -90deg; } 60%, 100% { rotate: 0deg; } }
+}
+@media (pointer: coarse) {
+  .today a { min-height: 44px; padding: 8px 14px 8px 8px; }
+  .top nav a:not(.pill) { padding: 10px 4px; }
+  .play .game-head .btn { min-height: 40px; }
+}

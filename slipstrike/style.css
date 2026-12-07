@@ -213,3 +213,52 @@ h3 small{display:block;text-transform:none;letter-spacing:0;font-weight:500;opac
 @keyframes bindPulse{50%{background:#2a2140}}
 #bindHint{min-height:18px}
 #menu .tab{max-height:calc(100vh - 150px);overflow-y:auto}
+
+/* ---------- Touch controls (phones and tablets) ---------- */
+#touch{display:none;position:fixed;inset:0;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none}
+body.touch.playing #touch{display:block}
+.tpad{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .12s}
+#touch.sticking .tpad{opacity:1}
+.tpad i{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tb{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,8,20,.38);color:#fff;
+  font:800 13px "Segoe UI",sans-serif;letter-spacing:.06em;touch-action:none;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(2px)}
+.tb.on{background:rgba(255,214,64,.85);color:#1a1405;border-color:#ffd640}
+.tfire{right:calc(max(18px,env(safe-area-inset-right)) + 70px);bottom:26px;width:92px;height:92px;font-size:16px;border-color:rgba(255,120,120,.8);background:rgba(120,20,30,.4)}
+.tads{right:max(18px,env(safe-area-inset-right));bottom:120px;width:62px;height:62px}
+.tjump{right:max(18px,env(safe-area-inset-right));bottom:30px;width:62px;height:62px}
+.tslide{right:calc(max(18px,env(safe-area-inset-right)) + 176px);bottom:22px;width:58px;height:58px;font-size:11px}
+.treload{right:calc(max(18px,env(safe-area-inset-right)) + 86px);bottom:132px;width:48px;height:48px;font-size:16px}
+.tswap{right:calc(max(18px,env(safe-area-inset-right)) + 150px);bottom:100px;width:48px;height:48px;font-size:18px}
+.tpause{left:max(12px,env(safe-area-inset-left));top:12px;width:44px;height:44px;border-radius:12px;font-size:13px}
+.tboard{left:calc(max(12px,env(safe-area-inset-left)) + 52px);top:12px;width:44px;height:44px;border-radius:12px;font-size:20px}
+#turnPhone{display:none}
+@media (orientation:portrait){
+  body.touch.playing #turnPhone{display:grid;place-content:center;justify-items:center;gap:6px;position:fixed;inset:0;z-index:30;background:rgba(10,8,20,.94);color:#fff;text-align:center;font-family:"Segoe UI",sans-serif;padding:24px}
+  #turnPhone b{font:900 italic 26px/1.1 "Arial Black",sans-serif}
+  #turnPhone span{opacity:.7}
+}
+/* Menu on small screens */
+@media (max-width:820px),(max-height:500px){
+  #menu{grid-template-columns:1fr;column-gap:0;padding:12px 16px;overflow-y:auto}
+  #menu .logo{font-size:40px}
+}
+body.touch #hud .hint, body.touch .kbd-only{display:none}
+/* HUD rearranged around the touch buttons */
+body.touch #score{left:calc(max(12px,env(safe-area-inset-left)) + 106px);top:12px;font-size:30px}
+body.touch #score small{font-size:14px}
+body.touch #leader{font-size:11px}
+body.touch #vitals{left:calc(max(12px,env(safe-area-inset-left)) + 106px);top:62px;bottom:auto}
+body.touch #hpBar{width:130px;height:10px}
+body.touch #hpNum{font-size:18px}
+body.touch #feed{top:10px;right:max(12px,env(safe-area-inset-right));font-size:11px;max-height:78px;overflow:hidden;gap:3px}
+body.touch #feed div{padding:2px 7px}
+body.touch #feed .wpn{display:none}
+body.touch #ammo{right:auto;left:50%;bottom:8px;transform:translateX(-50%);font-size:26px;text-align:center}
+body.touch #ammo small{font-size:13px}
+body.touch #slots{display:none}
+body.touch #wname{font-size:10px}
+body.touch #timer{font-size:16px;top:8px;padding:2px 10px}
+body.touch #mapName{display:none}
+body.touch #speed{display:none}
+body.touch #scoreboard{min-width:0;width:min(560px,90vw);top:8%;font-size:13px}
+@media (max-height:500px){ #menu .ver{display:none} #menu .logo{font-size:34px;margin-bottom:12px} #tabs button{font-size:20px} }

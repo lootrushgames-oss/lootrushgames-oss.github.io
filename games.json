@@ -126,6 +126,7 @@
   },
   {
     "slug": "putt-peaks",
+    "landscape": true,
     "title": "Putt Peaks",
     "tagline": "Mini golf on floating islands. Drag back, let go, and sink it in as few putts as you can.",
     "tags": [
@@ -151,6 +152,7 @@
   },
   {
     "slug": "slipstrike",
+    "landscape": true,
     "title": "Slipstrike",
     "tagline": "Fast online arena shooter. Slide, wall run and bunny hop through 10-player matches.",
     "tags": [

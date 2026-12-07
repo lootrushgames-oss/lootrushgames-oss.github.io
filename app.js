@@ -95,6 +95,11 @@ const CFG = {
     $('stage').innerHTML = g.url
       ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
       : `<div class="workshop" style="height:100%;aspect-ratio:auto"><b>${esc(g.title)} isn't playable yet</b><span>Check back soon.</span></div>`;
+    // Games built for portrait: on a phone held sideways, suggest turning it upright (CSS shows this only on short landscape screens).
+    if (g.url && !g.landscape) {
+      $('stage').insertAdjacentHTML('beforeend', `<div class="rotate" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>${esc(g.title)} plays best in portrait.</span><button class="btn" type="button">Play anyway</button></div>`);
+      $('stage').querySelector('.rotate button').addEventListener('click', () => $('stage').classList.add('rotate-ok'));
+    }
     // iPhone Safari can't put a page element into full screen, so there the button opens the game's full-page view instead.
     const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
     $('fs')?.addEventListener('click', () => {
@@ -107,7 +112,7 @@ const CFG = {
     // Only the space above and below the game is measured here; the screen height itself comes from CSS (100dvh),
     // because in-app browsers (Instagram, TikTok…) report a wrong window height while the page is loading.
     const fit = () => {
-      const tight = focus || innerWidth <= 600;
+      const tight = focus || innerWidth <= 600 || (innerHeight <= 500 && innerWidth > innerHeight);
       const above = $('stage').getBoundingClientRect().top + scrollY;
       const banner = $('banner');
       // AdSense Auto ads can drop a tall unit (e.g. 390px square) into the banner. Only make room for a slim strip;

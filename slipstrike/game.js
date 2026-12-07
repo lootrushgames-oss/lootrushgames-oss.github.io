@@ -772,7 +772,8 @@ function loadBinds() { for (const [a] of ACTIONS) binds[a] = (prefs.binds?.[a] |
 loadBinds();
 const keys = new Set(); // every held key code and mouse button ('Mouse0' = left)
 let sens = +(prefs.sens || 1), locked = false, fireQueued = 0, rebinding = null;
-const held = a => binds[a].some(c => c && keys.has(c));
+const touchHeld = new Set(); // actions held through on-screen touch buttons
+const held = a => touchHeld.has(a) || binds[a].some(c => c && keys.has(c));
 const actionsFor = code => ACTIONS.map(x => x[0]).filter(a => binds[a].includes(code));
 function pressAction(a) {
   if (a === 'scoreboard') { if (running) $('scoreboard').hidden = false; return; }
@@ -814,6 +815,7 @@ addEventListener('mousemove', e => {
   vm.swayX = clamp(vm.swayX - e.movementX * 0.0003, -0.035, 0.035); vm.swayY = clamp(vm.swayY + e.movementY * 0.0003, -0.035, 0.035);
 });
 function lockPointer() {
+  if (touchMode) return; // phones and tablets: on-screen controls instead of a locked mouse
   try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* not allowed right now */ }
 }
 document.addEventListener('pointerlockchange', () => {
@@ -825,9 +827,73 @@ function readPlayerInput() {
   if (paused) { i.f = i.s = 0; i.jump = i.slide = false; return; }
   i.f = (held('forward') ? 1 : 0) - (held('back') ? 1 : 0);
   i.s = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
+  if (stick.id != null && Math.hypot(stick.x, stick.y) > 0.25) { i.f = -stick.y; i.s = stick.x; }
   i.jump = held('jump');
   i.slide = held('slide');
 }
+// ---------------------------------------------------------------- touch controls (phones and tablets)
+// Left half: a floating stick to move. Right half: drag to look. Buttons: fire (drag on it to aim), aim, jump, slide, reload, swap.
+const touchMode = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches;
+const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const lookTouches = new Map(); // pointerId -> last x,y
+const STICK_R = 56;
+function lookBy(dx, dy) {
+  if (!player?.alive || paused) return;
+  const k = 0.0052 * sens * (camera.fov / 80);
+  player.yaw -= dx * k; player.pitch = clamp(player.pitch - dy * k, -1.5, 1.5);
+  vm.swayX = clamp(vm.swayX - dx * 0.0004, -0.035, 0.035); vm.swayY = clamp(vm.swayY + dy * 0.0004, -0.035, 0.035);
+}
+if (touchMode) {
+  document.body.classList.add('touch');
+  const layer = $('touch'), pad = $('tpad'), knob = $('tstick');
+  const placeStick = () => {
+    pad.style.transform = `translate(${stick.ox - STICK_R}px, ${stick.oy - STICK_R}px)`;
+    knob.style.transform = `translate(${stick.x * STICK_R}px, ${stick.y * STICK_R}px)`;
+  };
+  layer.addEventListener('pointerdown', e => {
+    if (e.target.closest('.tb')) return;
+    e.preventDefault();
+    if (e.clientX < innerWidth * 0.42 && stick.id == null) {
+      stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.x = stick.y = 0;
+      layer.classList.add('sticking'); placeStick();
+    } else lookTouches.set(e.pointerId, [e.clientX, e.clientY]);
+    layer.setPointerCapture(e.pointerId);
+  });
+  layer.addEventListener('pointermove', e => {
+    if (e.pointerId === stick.id) {
+      let dx = (e.clientX - stick.ox) / STICK_R, dy = (e.clientY - stick.oy) / STICK_R;
+      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+      stick.x = dx; stick.y = dy; placeStick();
+    } else if (lookTouches.has(e.pointerId)) {
+      const [lx, ly] = lookTouches.get(e.pointerId);
+      lookBy(e.clientX - lx, e.clientY - ly); lookTouches.set(e.pointerId, [e.clientX, e.clientY]);
+    }
+  });
+  const up = e => {
+    if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; layer.classList.remove('sticking'); }
+    lookTouches.delete(e.pointerId);
+  };
+  layer.addEventListener('pointerup', up); layer.addEventListener('pointercancel', up);
+  for (const b of layer.querySelectorAll('.tb')) {
+    const a = b.dataset.t;
+    let last = null;
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); b.classList.add('on'); last = [e.clientX, e.clientY];
+      if (a === 'pause') { if (running && !paused) pause(); return; }
+      if (a === 'aim') { if (touchHeld.has('aim')) { touchHeld.delete('aim'); b.classList.remove('on'); } else touchHeld.add('aim'); return; } // aim toggles
+      touchHeld.add(a); pressAction(a);
+    });
+    b.addEventListener('pointermove', e => { if (a === 'fire' && last) { lookBy(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; } });
+    const rel = () => {
+      last = null; if (a === 'aim') return;
+      touchHeld.delete(a); b.classList.remove('on');
+      if (a === 'scoreboard') $('scoreboard').hidden = true;
+    };
+    b.addEventListener('pointerup', rel); b.addEventListener('pointercancel', rel); b.addEventListener('lostpointercapture', rel);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+}
+function touchReset() { touchHeld.clear(); stick.id = null; stick.x = stick.y = 0; lookTouches.clear(); $('touch').querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
 // controls screen
 const MOUSE_NAMES = ['Left mouse', 'Middle mouse', 'Right mouse', 'Mouse 4', 'Mouse 5'];
 function keyName(code) {
@@ -1300,7 +1366,7 @@ function leaveMatch(msg) {
   status(msg || '', !!msg);
 }
 function pause() {
-  paused = true; keys.clear(); $('scoreboard').hidden = true; A.slide(false);
+  paused = true; keys.clear(); touchReset(); $('scoreboard').hidden = true; A.slide(false);
   $('menu').hidden = false; $('lobbyBox').hidden = true; $('pauseBox').hidden = false; setTab('play');
   updateRoomInfo();
   $('pauseNote').textContent = net.online ? 'The match keeps going while this menu is open.' : '';
@@ -1465,6 +1531,7 @@ function render(dt) {
 }
 
 function frame() {
+  document.body.classList.toggle('playing', running && !paused && $('over').hidden);
   const dt = Math.min(clock.getDelta(), 0.05);
   lastFrame = performance.now();
   if (running && player && (!paused || net.online)) step(dt);
