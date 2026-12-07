@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Box art for Downbore, original artwork for LootRush Games. -->
+  <rect width="300" height="300" fill="#1c140f"/>
+  <rect y="0" width="300" height="70" fill="#ff9a5a"/><rect y="62" width="300" height="12" fill="#5c8a2e"/>
+  <g stroke="#1c140f" stroke-width="4">
+    <rect x="10" y="80" width="60" height="60" rx="8" fill="#2bb3a3"/><rect x="70" y="80" width="60" height="60" rx="8" fill="#2bb3a3"/>
+    <rect x="170" y="80" width="60" height="60" rx="8" fill="#e8566c"/><rect x="230" y="80" width="60" height="60" rx="8" fill="#f2a93b"/>
+    <rect x="10" y="140" width="60" height="60" rx="8" fill="#f2a93b"/><rect x="230" y="140" width="60" height="60" rx="8" fill="#f2a93b"/>
+    <rect x="10" y="200" width="60" height="60" rx="8" fill="#8a6cf0"/><rect x="70" y="200" width="60" height="60" rx="8" fill="#4c4f58"/>
+    <rect x="170" y="200" width="60" height="60" rx="8" fill="#e8566c"/><rect x="230" y="200" width="60" height="60" rx="8" fill="#8a6cf0"/>
+    <rect x="70" y="260" width="60" height="40" rx="8" fill="#2bb3a3"/><rect x="130" y="260" width="40" height="40" fill="#e8566c"/><rect x="170" y="260" width="60" height="40" rx="8" fill="#2a3a22"/>
+  </g>
+  <rect x="186" y="266" width="28" height="30" rx="5" fill="#c6f24e"/>
+  <path d="M128 214h44l-22 40z" fill="#d7dde3"/>
+  <rect x="104" y="160" width="16" height="44" rx="6" fill="#2a211b"/><rect x="180" y="160" width="16" height="44" rx="6" fill="#2a211b"/>
+  <circle cx="150" cy="182" r="34" fill="#ff8a1f"/><circle cx="138" cy="168" r="11" fill="#fff" opacity=".28"/>
+  <circle cx="150" cy="182" r="15" fill="#1d130c"/><circle cx="150" cy="182" r="7" fill="#7ef0e0"/>
+  <path d="M160 152l8-16" stroke="#1d130c" stroke-width="4" stroke-linecap="round"/><circle cx="168" cy="135" r="5" fill="#ffd35a"/>
+</svg>

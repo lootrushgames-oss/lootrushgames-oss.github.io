@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Downbore: the daily dig</title>
+<meta name="description" content="A new shaft every day. Drill as deep as you can before your fuel runs out, then see where you rank.">
+<meta name="theme-color" content="#1c140f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Bowlby+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="side">
+      <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btn-sound" aria-label="Sound on" title="Sound">♪</button>
+    </div>
+    <div class="brand">
+      <span class="logo">DOWNBORE</span>
+      <span class="tag" id="mode-tag">Daily #1</span>
+    </div>
+    <div class="side right">
+      <button class="icon-btn" id="btn-practice" aria-label="Practice dig" title="Practice dig (doesn't count)">∞</button>
+      <button class="icon-btn" id="btn-board" aria-label="Leaderboard and stats" title="Leaderboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="meter">
+      <div class="meter-label"><span>Fuel</span><b id="fuel-num">30</b></div>
+      <div class="bar"><div class="bar-fill" id="fuel-bar"></div></div>
+    </div>
+    <div class="depth">
+      <b id="depth-num">0</b><span>m</span>
+      <small id="stratum">Topsoil</small>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas id="board" tabindex="0" aria-label="The shaft. Use arrow keys, swipe, or tap a block next to the drill."></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <nav class="pad" aria-label="Drill controls">
+    <button class="pad-btn" data-dir="L" aria-label="Drill left">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span class="cost" id="cost-L"></span>
+    </button>
+    <button class="pad-btn down" data-dir="D" aria-label="Drill down">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg><span class="cost" id="cost-D"></span>
+    </button>
+    <button class="pad-btn" data-dir="R" aria-label="Drill right">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg><span class="cost" id="cost-R"></span>
+    </button>
+  </nav>
+</div>
+
+<dialog id="dlg-help" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>How to dig</h2>
+  <p>Everyone gets the same shaft today. Get as deep as you can before your fuel runs out.</p>
+  <ul class="rules">
+    <li><span class="sw sw-c"></span><div><b>Drill a coloured block</b> and the whole patch of that colour breaks at once. Costs <b>1 fuel</b>.</div></li>
+    <li><span class="sw sw-f"></span><div><b>Fuel cells</b> give <b>+7 fuel</b>. Drill one, or break a patch of 3 or more blocks that touches it.</div></li>
+    <li><span class="sw sw-h"></span><div><b>Bedrock</b> is slow going: <b>3 fuel</b> to drill.</div></li>
+    <li><span class="sw sw-b"></span><div><b>Loose boulders</b> drop when the space under them opens up. One landing on you costs <b>6 fuel</b>.</div></li>
+  </ul>
+  <p class="small">Moving through open space and falling are free. Your best depth is your score. You get one scored dig a day; ∞ starts a practice dig.</p>
+  <p class="small"><b>Controls:</b> arrow keys or A/S/D, swipe, or tap a block next to the drill.</p>
+  <form method="dialog"><button class="cta">Start digging</button></form>
+</dialog>
+
+<dialog id="dlg-end" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <p class="over" id="end-over">Out of fuel</p>
+  <div class="big"><b id="end-depth">0</b><span>m</span></div>
+  <p class="end-sub" id="end-sub"></p>
+  <div class="strata-strip" id="end-strip"></div>
+  <div class="end-stats" id="end-stats"></div>
+  <div class="row">
+    <button class="cta" id="btn-share">Share result</button>
+    <button class="ghost" id="btn-again">Practice dig</button>
+  </div>
+  <section class="board-sec" id="end-board"></section>
+  <p class="next" id="end-next"></p>
+</dialog>
+
+<dialog id="dlg-board" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>Today's deepest</h2>
+  <section class="board-sec" id="board-list"></section>
+  <h3>Your digs</h3>
+  <div class="mystats" id="my-stats"></div>
+</dialog>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
