@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ballpark</title>
+<meta name="description" content="Six numbers, one target, three tries against the clock. Get as close as you can. New puzzle every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  ADS: when hosted on your own domain, paste your Google AdSense loader here, e.g.
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  Then put an <ins class="adsbygoogle"> unit inside each .ad box (#adTop, #adBottom, #adModal, #adLeft, #adRight).
+
+  REWARDED ADS (bonus tries): after Google approves you for H5 game ads, also paste
+  <script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};</script>
+  and add data-ad-frequency-hint="30s" to the loader script above, then set CFG.H5_ADS to true in the script below.
+-->
+<style>
+/* VOICE  playful daily numbers game with game-show energy, its own look
+   IDEA   a studio scoreboard: a big target on a cobalt board, chunky number chips you smash together
+   PICTURE the target board and the six chips
+   COLOUR white ground, cobalt board, sunflower for selection and the clock, coral operators, deep ink
+   TYPE   Rubik, heavy for numbers
+   LAYOUT one column up to 480px: header, board, chips, operators, actions, workings, ad */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e1c);--ink:light-dark(#14142b,#f3f3ff);--mute:light-dark(#5d6079,#a3a6c4);--board:light-dark(#2340ff,#1c33d6);--chip:light-dark(#ffffff,#1b1d36);--line:light-dark(#14142b,#dcdcff);--soft:light-dark(#eef0ff,#1b1d36);--sun:#ffd23f;--coral:#ff5a3c;--shade:light-dark(rgba(20,20,43,.45),rgba(0,0,0,.65))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{width:min(480px,100%);margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:26px;letter-spacing:-.03em}
+.logo svg{width:30px;height:30px}
+.hb{display:flex;gap:4px}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center}
+.ib:hover{background:var(--soft)}
+.noads{height:36px;align-self:center;border:2px solid var(--line);border-radius:999px;background:var(--bg);font-weight:700;font-size:13px;padding:0 12px;margin-right:4px;white-space:nowrap}
+body.adfree .noads,body.adfree .ad{display:none!important}
+.ad.top{width:min(320px,calc(100% - 32px));height:56px;margin:0 auto 12px}
+@media (min-width:760px){.ad.top{width:728px;height:90px}}
+.ib svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<header class="wrap">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2340ff"/><circle cx="16" cy="16" r="10" fill="#fff"/><circle cx="16" cy="16" r="5.5" fill="#ffd23f"/><circle cx="16" cy="16" r="2" fill="#14142b"/></svg>ballpark</div>
+  <div class="hb">
+    <button class="noads" id="bNoAds">Remove ads</button>
+    <button class="ib" id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.6h.01"/></svg></button>
+    <button class="ib" id="bStats" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+  </div>
+</header>
+
+<style>
+.board{background:var(--board);color:#fff;padding:18px 0 20px}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.dots{display:flex;gap:6px}
+.dot{min-width:34px;height:26px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px;font-weight:700;white-space:nowrap}
+.dot.now{background:#fff;color:#2340ff}
+.dot.hit{background:var(--sun);color:#14142b}
+.dot.lock{background:none;border:2px dashed rgba(255,255,255,.45)}
+.lbl{font-size:13px;font-weight:600;opacity:.85;margin-top:12px}
+.target{font-weight:900;font-size:clamp(68px,22vw,104px);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tline{display:flex;align-items:center;gap:12px;margin-top:14px}
+.track{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--sun);border-radius:999px;transition:width .25s linear}
+.fill.low{background:var(--coral)}
+.secs{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;width:3.2em;text-align:right}
+.near{margin-top:10px;font-size:15px;font-weight:500;min-height:22px}
+.near b{font-weight:800}
+</style>
+<div class="ad top" id="adTop"><!-- AdSense unit (728x90 desktop / 320x50 phone) goes here -->Advertisement</div>
+<section class="board">
+  <div class="wrap">
+    <div class="brow"><span id="tag">Puzzle #1</span><div class="dots" id="dots"></div></div>
+    <div class="lbl">Target</div>
+    <div class="target" id="target">000</div>
+    <div class="tline"><div class="track"><div class="fill" id="fill"></div></div><div class="secs" id="secs">1:00</div></div>
+    <div class="near" id="near"></div>
+  </div>
+</section>
+
+<style>
+.play{padding-top:22px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.chip{height:76px;border:3px solid var(--line);border-radius:16px;background:var(--chip);box-shadow:4px 4px 0 var(--line);font-weight:800;font-size:32px;font-variant-numeric:tabular-nums;transition:transform .08s,box-shadow .08s,background .15s}
+.chip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.chip.sel{background:var(--sun);color:#14142b;transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.chip.gone{visibility:hidden}
+.chip.hid{color:var(--mute);background:var(--soft)}
+.chip.new{animation:pop .35s ease-out}
+.chip.bad{animation:shake .4s}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.op{height:58px;border:3px solid var(--line);border-radius:999px;background:var(--coral);color:#fff;font-weight:800;font-size:30px;line-height:1;box-shadow:3px 3px 0 var(--line)}
+.op.sel{background:var(--ink);color:var(--sun);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.op:disabled,.chip:disabled{cursor:default}
+.acts{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;margin-top:20px}
+.act{height:52px;border:2.5px solid var(--line);border-radius:14px;background:var(--bg);font-weight:700;font-size:15px;padding:0 16px}
+.go{background:var(--ink);color:var(--bg);font-size:17px;font-weight:800;white-space:nowrap}
+.acts:has(.more){grid-template-columns:auto minmax(0,1fr)}
+.acts .more{grid-column:auto}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.more svg{width:18px;height:18px;fill:currentColor}
+.start{grid-column:1/-1;background:var(--sun);color:#14142b;font-size:19px;font-weight:800;height:58px;box-shadow:4px 4px 0 var(--line)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:34px;font-size:14px;color:var(--mute)}
+.step{background:var(--soft);color:var(--ink);font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#back{display:none;margin:14px auto 0;border:0;background:none;font-weight:700;text-decoration:underline;color:var(--mute)}
+body.practice #back{display:block}
+.ad{width:min(320px,100%);height:56px;margin:22px auto 24px;border:1.5px dashed color-mix(in srgb,var(--mute) 50%,transparent);border-radius:8px;display:grid;place-items:center;font-size:11px;color:var(--mute);letter-spacing:.04em}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+<main class="wrap play">
+  <div class="chips" id="chips"></div>
+  <div class="ops" id="ops">
+    <button class="op" data-o="+" aria-label="Add">+</button><button class="op" data-o="−" aria-label="Subtract">−</button><button class="op" data-o="×" aria-label="Multiply">×</button><button class="op" data-o="÷" aria-label="Divide">÷</button>
+  </div>
+  <div class="acts" id="acts"></div>
+  <div class="steps" id="steps"></div>
+  <button id="back">Back to today’s puzzle</button>
+  <div class="ad" id="adBottom"><!-- AdSense unit (320x50) goes here -->Advertisement</div>
+</main>
+
+<style>
+#toasts{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:30;display:grid;gap:8px;justify-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;transition:opacity .3s;max-width:calc(100vw - 32px);text-align:center}
+#modal{position:fixed;inset:0;background:var(--shade);display:grid;place-items:center;z-index:20;padding:16px}
+#modal[hidden]{display:none}
+.card{background:var(--bg);width:min(440px,100%);max-height:100%;overflow:auto;border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:24px 22px;position:relative;animation:rise .2s ease-out}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+.x{position:absolute;top:10px;right:10px;z-index:2}
+.card h2{font-size:30px;font-weight:900;letter-spacing:-.03em;margin:0 0 4px;line-height:1.1}
+.card h3{font-size:15px;font-weight:800;margin:20px 0 8px}
+.card p,.card li{font-size:15px}
+.card ul{padding-left:20px;margin:8px 0}
+.big{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
+.big b{font-size:64px;font-weight:900;line-height:1;letter-spacing:-.04em;color:var(--board)}
+.big span{font-weight:700;color:var(--mute)}
+.tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1.5px solid var(--soft);font-size:15px}
+.tr b{font-variant-numeric:tabular-nums}
+.tr .p{font-weight:800;white-space:nowrap}
+.sol{display:flex;flex-wrap:wrap;gap:8px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:6px;margin-top:8px}
+.sgrid b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.sgrid span{font-size:12px;color:var(--mute);font-weight:500}
+.dist{display:grid;gap:6px}
+.curve{margin-top:4px}.curve svg{display:block;width:100%;height:160px;overflow:visible}
+.curve svg text{font:600 12px Rubik,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.curve svg .you{fill:var(--coral)}
+.cnote{font-size:14px;color:var(--mute);margin:6px 0 0}.cnote b{color:var(--ink)}
+.dr{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;font-weight:600}
+.bar{background:var(--board);color:#fff;font-weight:800;padding:3px 8px;border-radius:6px;text-align:right;min-width:28px}
+.bar.cur{background:var(--sun);color:#14142b}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:20px;padding-top:16px;border-top:2px solid var(--soft)}
+.cd{font-size:13px;font-weight:600;color:var(--mute)}.cd b{display:block;font-size:28px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.btn{height:50px;border:3px solid var(--line);border-radius:999px;background:var(--sun);color:#14142b;font-weight:800;font-size:17px;padding:0 24px;box-shadow:3px 3px 0 var(--line)}
+.btn.o{background:var(--bg);color:var(--ink)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mini span{border:2.5px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:18px}
+.mini .s{background:var(--sun);color:#14142b}
+.mini .o{background:var(--coral);color:#fff;border-radius:999px}
+textarea{width:100%;height:160px;font:14px/1.4 ui-monospace,Menlo,monospace;margin-top:10px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.again{margin:16px 0 4px;text-align:center}
+.link{border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;text-decoration:underline;padding:8px}
+.pay{display:inline-flex;align-items:center;text-decoration:none}
+.adfake{height:200px;border-radius:14px;background:#14142b;color:#fff;display:grid;place-items:center;align-content:center;gap:6px;margin-top:12px;font-weight:600}
+.adfake b{font-size:48px;font-weight:900;color:var(--sun)}
+#adModal{margin:20px auto 0;width:100%;max-width:300px;height:100px}
+</style>
+<style>
+.rail{display:none;position:absolute;top:350px;width:160px;height:600px;background:var(--bg)}
+.rail.l{left:max(16px,calc(50% - 240px - 200px))}
+.rail.r{right:max(16px,calc(50% - 240px - 200px))}
+@media (min-width:900px){.rail{display:grid;margin:0}}
+</style>
+<div class="ad rail l" id="adLeft"><!-- AdSense unit (160x600 skyscraper) goes here -->Advertisement</div>
+<div class="ad rail r" id="adRight"><!-- AdSense unit (160x600 skyscraper) goes here -->Advertisement</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden><div class="card" role="dialog" aria-modal="true"><button class="ib x" id="mx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="mb"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const TIME=30,TRIES=3;
+const API='/api/times',MIN_SECS=5; // solve times under MIN_SECS are treated as not humanly possible and left out of the curve
+
+/* ---------- puzzle maker + solver ---------- */
+function hash(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function solveAll(nums){
+  const n=nums.length,M=1<<n,S=Array.from({length:M},()=>new Map());
+  nums.forEach((v,i)=>S[1<<i].set(v,''));
+  for(let mask=1;mask<M;mask++){if(!(mask&(mask-1)))continue;const T=S[mask];
+    for(let sub=(mask-1)&mask;sub>0;sub=(sub-1)&mask){const o=mask^sub;if(sub<o)continue;
+      for(const [a,ea] of S[sub])for(const [b,eb] of S[o]){const st=ea+eb,hi=Math.max(a,b),lo=Math.min(a,b);
+        const add=(v,op)=>{if(v>0&&v<=60000&&!T.has(v))T.set(v,st+`${op==='÷'?hi:hi} ${op} ${lo} = ${v};`)};
+        add(a+b,'+');if(a!==b)add(hi-lo,'−');if(lo>1)add(a*b,'×');if(lo>1&&hi%lo===0)add(hi/lo,'÷');}}}
+  const best=new Map();
+  S.forEach(m=>m.forEach((e,v)=>{const k=e.split(';').length;if(!best.has(v)||k<best.get(v).split(';').length)best.set(v,e)}));
+  return best;
+}
+function makePuzzle(r){
+  const bigs=shuffle([25,50,75,100],r).slice(0,r()<.55?1:2);
+  const smalls=shuffle([1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10],r).slice(0,6-bigs.length);
+  const nums=[...bigs,...smalls.sort((a,b)=>b-a)];
+  const all=solveAll(nums),opts=[];
+  for(let v=101;v<=999;v++){const e=all.get(v);if(e&&e.split(';').length>=4)opts.push(v)}
+  const pool=opts.length?opts:[...all.keys()].filter(v=>v>100&&v<1000);
+  const target=pool[Math.floor(r()*pool.length)];
+  return {nums,target,sol:all.get(target).split(';').filter(Boolean)};
+}
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date();
+const TODAY=dkey(now),YESTERDAY=dkey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+const NUM=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,6))/864e5)+1;
+
+/* ---------- settings you edit ---------- */
+const CFG={
+  PRICE:'$2.99',     // one-time price shown on the "Remove ads" button
+  PAY_URL:'',        // your Stripe Payment Link. Set its after-payment redirect to https://YOURSITE/?session_id={CHECKOUT_SESSION_ID}
+  H5_ADS:false       // set to true once Google's H5 game ads (rewarded) code is pasted in <head>
+};
+const MAX_TRIES=3;   // try 1 is free and is the only one that counts; tries 2 and 3 are unlocked with a rewarded ad
+
+/* ---------- state ---------- */
+let P=null,R=null;   // puzzle, record {tries:[],unlocked,active,counted,posted}
+let chips=[],sel=null,op=null,hist=[],steps=[],t0=0,timer=null,lastNew=-1,adTimer=null,adFree=false;
+const stats=store.get('bp:stats',{played:0,points:0,exact:0,streak:0,max:0,dist:[0,0,0,0],last:null});
+const pts=d=>d===0?10:d<=5?7:d<=10?5:0;
+const ORD=['First','Second','Third'];
+const first=()=>R.tries[0]||null;
+const hit=()=>R.tries.some(t=>t.diff===0);
+const allDone=()=>hit()||R.tries.length>=MAX_TRIES;
+const canStart=()=>!R.active&&!allDone()&&R.tries.length<R.unlocked;
+const needAd=()=>!R.active&&!allDone()&&R.tries.length>=R.unlocked;
+const bestDiff=()=>R.tries.length?Math.min(...R.tries.map(t=>t.diff)):null;
+const save=()=>{if(P.mode==='daily')store.set('bp:'+TODAY,R)};
+const closest=()=>{let b=null;chips.forEach(v=>{if(v!=null&&(b==null||Math.abs(v-P.target)<Math.abs(b-P.target)))b=v});return b};
+const pick=()=>sel!=null?chips[sel]:closest();
+const fmt=l=>{const c=Math.ceil(l);return `${Math.floor(c/60)}:${pad(c%60)}`};
+function toast(m,ms=1500){const el=document.createElement('div');el.className='toast';el.textContent=m;$('#toasts').prepend(el);setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),300)},ms)}
+
+/* ---------- render ---------- */
+function render(){
+  $('#tag').textContent=P.mode==='daily'?`Puzzle #${NUM}`:'Practice · not counted';
+  document.body.classList.toggle('practice',P.mode==='practice');
+  document.body.classList.toggle('adfree',adFree);
+  $('#target').textContent=P.target;
+  $('#dots').innerHTML=Array.from({length:MAX_TRIES},(_,i)=>{const t=R.tries[i];
+    if(t)return `<span class="dot${t.diff===0?' hit':''}">${t.diff===0?'Bang on':'±'+t.diff}</span>`;
+    if(i===R.tries.length&&R.active)return `<span class="dot now">${i+1}</span>`;
+    return `<span class="dot${i>=R.unlocked?' lock':''}">${i>=R.unlocked?'+':i+1}</span>`}).join('');
+  const left=R.active?Math.max(0,TIME-(Date.now()-t0)/1000):TIME;
+  $('#fill').style.width=(left/TIME*100)+'%';$('#fill').classList.toggle('low',!!R.active&&left<=8);
+  $('#secs').textContent=fmt(left);
+  const c=R.active?pick():null,f=first();
+  $('#near').innerHTML=R.active?`Submitting <b>${c}</b> · ${c===P.target?'bang on':`${Math.abs(c-P.target)} away`}${R.tries.length?' · bonus try, not scored':''}`
+    :!f?'Make the target from the six numbers. Your first try is your score.'
+    :`Score <b>${pts(f.diff)}/10</b> from your first try${R.tries.length>1?` · best bonus try: ${Math.min(...R.tries.slice(1).map(t=>t.diff))} away`:''}.${allDone()?' Come back tomorrow.':''}`;
+  $('#chips').innerHTML=(R.active?chips:P.nums).map((v,i)=>{
+    if(!R.active)return `<button class="chip hid" disabled>${R.tries.length?v:'?'}</button>`;
+    return v==null?'<button class="chip gone" disabled aria-hidden="true">0</button>':`<button class="chip${sel===i?' sel':''}${lastNew===i?' new':''}" data-i="${i}">${v}</button>`}).join('');
+  lastNew=-1;
+  document.querySelectorAll('.op').forEach(b=>{b.disabled=!R.active;b.classList.toggle('sel',op===b.dataset.o)});
+  const n=R.tries.length;
+  if(R.active)$('#acts').innerHTML=`<button class="act" id="aUndo">Undo</button><button class="act" id="aReset">Reset</button><button class="act go" id="aGo">Submit ${c}</button>`;
+  else if(allDone())$('#acts').innerHTML=`<button class="act start" id="aRes">See results</button>`;
+  else if(canStart())$('#acts').innerHTML=`<button class="act start" id="aStart">${n?ORD[n]+' try':'Start'} · ${TIME}s</button>`;
+  else $('#acts').innerHTML=`<button class="act" id="aRes">Results</button><button class="act start more" id="aMore">${adFree?'':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'}${ORD[n]} try${adFree?'':' · watch ad'}</button>`;
+  $('#steps').innerHTML=R.active?(steps.length?steps.map(s=>`<span class="step">${s}</span>`).join(''):'Tap a number, an operation, then another number.')
+    :!n?'The clock starts when you press start.':needAd()?'Bonus tries are just for fun. Only your first try counts.':'';
+}
+
+/* ---------- play ---------- */
+function startTry(){
+  if(!canStart())return;
+  chips=[...P.nums];sel=null;op=null;hist=[];steps=[];t0=Date.now();R.active=true;save();
+  clearInterval(timer);timer=setInterval(tick,250);render();
+}
+function tick(){
+  if(!R.active)return;
+  if(Date.now()-t0>=TIME*1000){toast('Time’s up');submit();return}
+  const left=Math.max(0,TIME-(Date.now()-t0)/1000);
+  $('#fill').style.width=(left/TIME*100)+'%';$('#fill').classList.toggle('low',left<=8);
+  $('#secs').textContent=fmt(left);
+}
+function tapChip(i){
+  if(!R.active||chips[i]==null)return;
+  if(sel===null)sel=i;else if(sel===i){sel=null;op=null}else if(op===null)sel=i;else return combine(sel,op,i);
+  render();
+}
+function tapOp(o){if(!R.active)return;if(sel===null){toast('Pick a number first');return}op=op===o?null:o;render()}
+function combine(a,o,b){
+  const x=chips[a],y=chips[b];let v=null,err='';
+  if(o==='+')v=x+y;
+  if(o==='−'){v=x-y;if(v<=0)err='No negatives or zero'}
+  if(o==='×')v=x*y;
+  if(o==='÷'){if(x%y)err='Has to divide evenly';else v=x/y}
+  if(err){toast(err);const el=document.querySelector(`.chip[data-i="${b}"]`);if(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad')}return}
+  hist.push({chips:[...chips],steps:[...steps]});
+  chips[b]=v;chips[a]=null;steps.push(`${x} ${o} ${y} = ${v}`);sel=b;op=null;lastNew=b;render();
+  if(v===P.target){toast('Bang on!',1800);setTimeout(()=>{if(R.active)submit()},700)}
+}
+function undo(){const h=hist.pop();if(!h)return;chips=h.chips;steps=h.steps;sel=null;op=null;render()}
+function reset(){if(!hist.length)return;chips=[...P.nums];steps=[];hist=[];sel=null;op=null;render()}
+function record(val,secs,st){
+  R.active=false;R.tries.push({val,diff:Math.abs(val-P.target),secs,steps:st});
+  if(R.tries.length===1)scoreFirst();
+  save();
+}
+function submit(){
+  if(!R.active)return;
+  const val=pick(),secs=Math.min(TIME,Math.round((Date.now()-t0)/1000));
+  clearInterval(timer);sel=null;op=null;record(val,secs,[...steps]);render();
+  const t=R.tries[R.tries.length-1];
+  if(R.tries.length===1||allDone())setTimeout(showResult,1300);
+  else toast(`${t.val}: ${t.diff===0?'bang on':t.diff+' away'} · bonus try`,2000);
+}
+function scoreFirst(){
+  if(P.mode!=='daily'||R.counted)return;
+  const p=pts(first().diff);R.counted=true;
+  stats.played++;stats.points+=p;if(p===10)stats.exact++;stats.dist[[10,7,5,0].indexOf(p)]++;
+  stats.streak=stats.last===YESTERDAY?stats.streak+1:(stats.last===TODAY?stats.streak:1);stats.last=TODAY;stats.max=Math.max(stats.max,stats.streak);
+  store.set('bp:stats',stats);
+}
+
+/* ---------- rewarded ad for bonus tries ---------- */
+function unlockTry(){R.unlocked=Math.min(MAX_TRIES,R.tries.length+1);save();close();render();toast(`${ORD[R.tries.length]} try unlocked`)}
+function rewarded(){
+  if(adFree)return unlockTry();
+  if(CFG.H5_ADS&&typeof window.adBreak==='function'){
+    let viewed=false;
+    window.adBreak({type:'reward',name:'bonus-try',
+      beforeReward:show=>show(),
+      adViewed:()=>{viewed=true},
+      adDismissed:()=>toast('Watch the whole ad to unlock the try'),
+      adBreakDone:info=>{const s=info&&info.breakStatus;if(viewed||(s&&s!=='viewed'&&s!=='dismissed'))unlockTry()}});
+    return;
+  }
+  // Placeholder until Google's rewarded ads are approved: a 5-second stand-in.
+  open(`<h2>Sponsored</h2><div class="adfake"><span>Rewarded video ad</span><b id="adc">5</b></div><p class="cnote">Placeholder. A real video ad plays here once Google H5 game ads are set up.</p>`);
+  let n=5;clearInterval(adTimer);
+  adTimer=setInterval(()=>{n--;const e=$('#adc');if(e)e.textContent=n;if(n<=0){clearInterval(adTimer);unlockTry()}},1000);
+}
+
+/* ---------- ad-free purchase ---------- */
+function showNoAds(){
+  open(`<h2>Go ad-free</h2><div class="big"><b>${CFG.PRICE}</b><span>one time</span></div>
+  <ul><li>No banner ads, anywhere</li><li>Bonus tries without watching ads</li><li>Supports a student-made game</li></ul>
+  ${CFG.PAY_URL?`<p><a class="btn pay" href="${CFG.PAY_URL}">Pay ${CFG.PRICE}</a></p><p class="cnote">Secure checkout by Stripe. Ad-free is saved in this browser after payment.</p>`
+  :`<p class="cnote">Payments aren’t switched on yet. Check back soon.</p>`}`);
+}
+async function checkAdFree(){
+  const q=new URLSearchParams(location.search).get('session_id');
+  try{
+    if(q){const r=await fetch('/api/unlock?session_id='+encodeURIComponent(q));
+      if(r.ok){const j=await r.json();if(j.token){store.set('bp:adfree',j.token);adFree=true;toast('Ads removed. Thank you!',2500)}}
+      history.replaceState(null,'',location.pathname);}
+    else{const tk=store.get('bp:adfree',null);
+      if(tk){const r=await fetch('/api/verify?token='+encodeURIComponent(tk));if(r.ok){const j=await r.json();adFree=!!j.ok}}}
+  }catch(e){}
+  render();
+}
+
+/* ---------- input ---------- */
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip[data-i]');if(b)tapChip(+b.dataset.i)});
+$('#ops').addEventListener('click',e=>{const b=e.target.closest('.op');if(b)tapOp(b.dataset.o)});
+$('#acts').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='aStart')startTry();if(id==='aUndo')undo();if(id==='aReset')reset();if(id==='aGo')submit();if(id==='aRes')showResult();if(id==='aMore')rewarded()});
+document.addEventListener('keydown',e=>{
+  if(!$('#modal').hidden){if(e.key==='Escape')close();return}
+  const m={'+':'+','-':'−','*':'×','x':'×','/':'÷'};
+  if(m[e.key]){e.preventDefault();tapOp(m[e.key])}
+  else if(e.key==='Backspace'){e.preventDefault();undo()}
+  else if(e.key==='Enter'){e.preventDefault();R.active?submit():startTry()}
+  else if(/^[1-6]$/.test(e.key)&&R.active){const i=+e.key-1;if(chips[i]!=null)tapChip(i)}
+});
+
+/* ---------- modals ---------- */
+function open(h){$('#mb').innerHTML=h;$('#modal').hidden=false}
+function close(){clearInterval(adTimer);$('#modal').hidden=true}
+$('#mx').onclick=close;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+function countdown(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}
+setInterval(()=>{const c=$('#cd');if(c)c.textContent=countdown()},1000);
+
+function showHelp(){
+  open(`<h2>How to play</h2><p>Get as close as you can to the target using the six numbers.</p>
+  <div class="mini"><span>75</span><span class="o">×</span><span>8</span><span>=</span><span class="s">600</span></div>
+  <ul><li>Tap a number, an operation, then another number. The two combine into one.</li><li>Use each number once. You don’t have to use them all.</li><li>No negatives, no fractions.</li><li>You get <b>30 seconds</b>. <b>Your first try is your score.</b></li><li>Missed it? Watch a short ad for a bonus try, just for fun.</li></ul>
+  <h3>Scoring</h3><p><b>10</b> for bang on, <b>7</b> within 5, <b>5</b> within 10.</p>
+  <p style="color:var(--mute);font-size:14px">A new puzzle every day at midnight. Keyboard: + − * / for operations, 1–6 for numbers, Enter to submit, Backspace to undo.</p>`);
+}
+function shareText(){
+  const f=first(),p=pts(f.diff),bonus=R.tries.slice(1);
+  const icon=d=>d===0?'🎯':d<=5?'🟢':d<=10?'🟡':'🔴';
+  return `ballpark #${NUM} · ${p}/10\nTarget ${P.target}\n${icon(f.diff)} ${f.diff===0?'Bang on':'Off by '+f.diff} in ${f.secs}s`
+    +(bonus.length?`\nBonus: ${bonus.map(t=>icon(t.diff)).join(' ')}`:'')+(stats.streak>1?`\n🔥 ${stats.streak} day streak`:'');
+}
+function share(){
+  const txt=shareText();
+  const fb=()=>{open(`<h2>Share</h2><p>Copy this and paste it anywhere.</p><textarea id="st" readonly></textarea>`);const t=$('#st');t.value=txt;t.focus();t.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard')).catch(fb)}catch(e){fb()}
+}
+function showResult(){
+  const f=first();if(!f)return showStats();
+  const p=pts(f.diff),done=allDone(),n=R.tries.length;
+  open(`<h2>${f.diff===0?'Bang on!':f.diff<=5?'So close':f.diff<=10?'Not bad':'Tough one'}</h2>
+  <div class="big"><b>${p}</b><span>/ 10 · first try counts</span></div>
+  ${R.tries.map((t,i)=>`<div class="tr"><span>${i?'Bonus':'Try 1'}</span><b>${t.val}</b><span class="p">${t.diff===0?'bang on':'off by '+t.diff}</span></div>`).join('')}
+  ${!done?`<div class="again"><button class="btn" id="mMore">${adFree?'':'▶ '}${ORD[n]} try${adFree?'':' · watch ad'}</button><p class="cnote">Just for fun, it won’t change your score. The answer is shown once you’re out of tries.</p></div>`:''}
+  ${P.mode==='daily'?`<h3>Bang-on times today</h3><div class="curve" id="curve"><p class="cnote">Loading…</p></div>`:''}
+  ${done?`<h3>One way to make ${P.target}</h3><div class="sol">${P.sol.map(s=>`<span class="step">${s}</span>`).join('')}</div>`:''}
+  ${P.mode==='daily'?`<div class="foot"><div class="cd">Next puzzle<b id="cd">${countdown()}</b></div><button class="btn" id="mShare">Share</button></div>
+  <div style="text-align:center;margin-top:14px"><button class="btn o" id="mPr">Play a practice round</button></div>`
+  :`<div class="foot"><div class="cd">Practice doesn’t count toward stats.</div><button class="btn" id="mPr">Next puzzle</button></div>`}
+  ${adFree?'':`<div class="ad" id="adModal"><!-- AdSense unit (300x100 or responsive) goes here -->Advertisement</div><p style="text-align:center;margin:8px 0 0"><button class="link" id="mNoAds">Remove ads for ${CFG.PRICE}</button></p>`}`);
+  const s=$('#mShare');if(s)s.onclick=share;
+  const m=$('#mMore');if(m)m.onclick=()=>{close();rewarded()};
+  const na=$('#mNoAds');if(na)na.onclick=showNoAds;
+  $('#mPr').onclick=()=>{close();startPractice()};
+  if(P.mode==='daily')loadCurve();
+}
+function showStats(){
+  const mx=Math.max(1,...stats.dist),avg=stats.played?(stats.points/stats.played).toFixed(1):'0';
+  const cur=P.mode==='daily'&&first()?[10,7,5,0].indexOf(pts(first().diff)):-1;
+  open(`<h2>Statistics</h2><div class="sgrid"><div><b>${stats.played}</b><span>Played</span></div><div><b>${avg}</b><span>Avg points</span></div><div><b>${stats.exact}</b><span>Bang on</span></div><div><b>${stats.streak}</b><span>Streak</span></div></div>
+  <h3>Daily scores (first try)</h3><div class="dist">${[10,7,5,0].map((p,i)=>`<div class="dr"><span>${p} pts</span><div class="bar${i===cur?' cur':''}" style="width:${Math.max(8,stats.dist[i]/mx*100)}%">${stats.dist[i]}</div></div>`).join('')}</div>
+  <p style="color:var(--mute);font-size:14px;margin-top:16px">Longest streak: ${stats.max} ${stats.max===1?'day':'days'}</p>
+  ${adFree?'':'<div class="ad" id="adModal"><!-- AdSense unit goes here -->Advertisement</div>'}`);
+}
+$('#bHelp').onclick=showHelp;$('#bStats').onclick=showStats;$('#bNoAds').onclick=showNoAds;
+
+/* ---------- solve-time curve (first try only) ---------- */
+async function api(body){
+  try{const r=await fetch(`${API}?day=${TODAY}`,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+    if(!r.ok)return null;const h=await r.json();return h&&Array.isArray(h.bins)?h:null}catch(e){return null}
+}
+async function loadCurve(){
+  const f=first(),mine=f&&f.diff===0?f.secs:null,tooFast=mine!=null&&mine<MIN_SECS;
+  const post=mine!=null&&!tooFast&&!R.posted;
+  const h=await api(post?{secs:mine}:null);
+  if(h&&post){R.posted=true;save()}
+  const el=$('#curve');if(!el)return;
+  const note=t=>`<p class="cnote">${t}</p>`;
+  if(!h){el.innerHTML=note(`Everyone’s first-try times show here once the game is live on your own site.${mine!=null?` Your time: <b>${mine}s</b>.`:''}`);return}
+  const bins=h.bins.map((v,i)=>i<MIN_SECS?0:+v||0),n=bins.reduce((a,b)=>a+b,0);
+  if(!n){el.innerHTML=note('No bang-on first tries yet today. Be the first.');return}
+  drawCurve(el,bins,n,tooFast?null:mine);
+  if(tooFast)el.insertAdjacentHTML('beforeend',note(`Your ${mine}s solve was too quick to count, so it’s left off the curve.`));
+}
+function drawCurve(el,bins,n,mine){
+  let mean=0;bins.forEach((v,i)=>mean+=v*i);mean/=n;
+  let vr=0;bins.forEach((v,i)=>vr+=v*(i-mean)**2);const sd=Math.max(1.2,Math.sqrt(vr/n));
+  const pdf=x=>n*Math.exp(-((x-mean)**2)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI));
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.innerHTML='';el.appendChild(svg);
+  const draw=()=>{
+    const W=svg.clientWidth||360,H=svg.clientHeight||160,l=8,r=8,t=22,b=22,iw=W-l-r,ih=H-t-b;
+    const X=s=>l+s/TIME*iw,top=Math.max(...bins,pdf(mean))*1.1,Y=v=>t+ih-v/top*ih,bw=Math.max(2,iw/(TIME+1)-2);
+    let out=bins.map((v,i)=>v?`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${t+ih-Y(v)}" rx="2" fill="var(--board)" opacity=".18"/>`:'').join('');
+    let d='';for(let x=0;x<=TIME;x+=.25)d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(pdf(x)).toFixed(1);
+    out+=`<path d="${d}L${X(TIME)},${t+ih}L${X(0)},${t+ih}Z" fill="var(--board)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--board)" stroke-width="3" stroke-linejoin="round"/>`;
+    out+=`<line x1="${l}" x2="${W-r}" y1="${t+ih}" y2="${t+ih}" stroke="var(--line)" stroke-width="1.5"/>`;
+    out+=[0,10,20,30].map(s=>`<text x="${X(s)}" y="${H-4}" text-anchor="${s===0?'start':s===TIME?'end':'middle'}">${s}s</text>`).join('');
+    if(mine!=null){const mx=X(mine);out+=`<line x1="${mx}" x2="${mx}" y1="${t-4}" y2="${t+ih}" stroke="var(--coral)" stroke-width="3"/><text class="you" x="${mx}" y="${t-8}" text-anchor="${mine<4?'start':mine>TIME-4?'end':'middle'}">You · ${mine}s</text>`}
+    svg.innerHTML=out;
+  };
+  draw();const curveRO=new ResizeObserver(draw);curveRO.observe(svg);
+  const slower=mine!=null?bins.reduce((a,v,i)=>a+(i>mine?v:0),0):0;
+  el.insertAdjacentHTML('beforeend',`<p class="cnote">Average <b>${mean.toFixed(1)}s</b> across <b>${n}</b> ${n===1?'solve':'solves'}${mine!=null?` · you beat <b>${Math.round(slower/n*100)}%</b>`:''}. First tries only; under ${MIN_SECS}s left out.</p>`);
+}
+
+/* ---------- boot ---------- */
+function startDaily(){
+  clearInterval(timer);
+  P={mode:'daily',...makePuzzle(rng(hash('ballpark:'+TODAY)))};
+  R=store.get('bp:'+TODAY,null)||{tries:[]};
+  if(!Array.isArray(R.tries))R={tries:[]};
+  if(!R.unlocked)R.unlocked=Math.max(1,R.tries.length);
+  if(R.active){ // reloaded mid-try: that try counts with the closest starting number
+    const c=P.nums.reduce((a,v)=>Math.abs(v-P.target)<Math.abs(a-P.target)?v:a);
+    record(c,TIME,[]);
+  }
+  render();
+  if(first())setTimeout(showResult,500);
+}
+function startPractice(){clearInterval(timer);P={mode:'practice',...makePuzzle(rng((Math.random()*4294967296)>>>0))};R={tries:[],unlocked:1};render()}
+$('#back').onclick=startDaily;
+const placeRails=()=>{const t=$('.board').getBoundingClientRect().bottom+scrollY+22;document.querySelectorAll('.rail').forEach(r=>r.style.top=t+'px')};
+const railRO=new ResizeObserver(placeRails);railRO.observe(document.body);
+startDaily();
+checkAdFree();
+if(!store.get('bp:seen',false)){store.set('bp:seen',true);setTimeout(showHelp,300)}
+}
+</script>
+</body>
+</html>

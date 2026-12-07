@@ -1,0 +1,1 @@
+{"name":"Telepath","short_name":"Telepath","description":"Daily word game: make the robot say the secret word.","start_url":".","display":"standalone","background_color":"#ffcb2e","theme_color":"#ffcb2e","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
