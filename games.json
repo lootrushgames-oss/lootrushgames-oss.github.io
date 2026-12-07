@@ -77,10 +77,10 @@
   {
     "slug": "shaftfall",
     "title": "Shaftfall",
-    "tagline": "A new shaft every day. Drill as deep as you can before your fuel runs out.",
+    "tagline": "Launch your drill, grab ore, upgrade it, and dig deeper every run. Past the Core, the shaft never ends.",
     "tags": [
-      "Puzzle",
-      "Daily",
+      "Upgrades",
+      "Endless",
       "Digging"
     ],
     "cover": "assets/shaftfall.svg",
@@ -89,15 +89,15 @@
     "ink": "#1d130c",
     "facts": [
       "1 player",
-      "New shaft daily",
+      "Endless upgrades",
       "Free"
     ],
     "url": "shaftfall/",
     "added": "2026-12-06",
     "featured": false,
     "scene": "assets/scene-shaftfall.svg",
-    "section": "Daily puzzles",
-    "daily": true
+    "section": "Arcade & sports",
+    "daily": false
   },
   {
     "slug": "boomhole",

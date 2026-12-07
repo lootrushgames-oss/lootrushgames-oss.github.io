@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shaftfall: the daily dig</title>
-<meta name="description" content="A new shaft every day. Drill as deep as you can before your fuel runs out, then see where you rank.">
+<title>Shaftfall: dig to the Core</title>
+<meta name="description" content="Send your drill plunging into the earth, cash in the ore you grab, and upgrade it until it reaches the Core.">
 <meta name="theme-color" content="#1c140f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,89 +13,76 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
+<div id="app" class="garage">
   <header class="top">
     <div class="side">
       <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
-      <button class="icon-btn" id="btn-sound" aria-label="Sound on" title="Sound">♪</button>
     </div>
     <div class="brand">
       <span class="logo">SHAFTFALL</span>
-      <span class="tag" id="mode-tag">Daily #1</span>
+      <span class="tag" id="mode-tag">Dig to the Core</span>
     </div>
     <div class="side right">
-      <button class="icon-btn" id="btn-practice" aria-label="Practice dig" title="Practice dig (doesn't count)">∞</button>
-      <button class="icon-btn" id="btn-board" aria-label="Leaderboard and stats" title="Leaderboard">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
-      </button>
+      <button class="icon-btn" id="btn-sound" aria-label="Sound" aria-pressed="true" title="Sound">♪</button>
     </div>
   </header>
 
   <div class="hud">
     <div class="meter">
-      <div class="meter-label"><span>Fuel</span><b id="fuel-num">30</b></div>
+      <div class="meter-label"><span>⛽ Fuel</span><b id="fuel-num">8.0s</b></div>
       <div class="bar"><div class="bar-fill" id="fuel-bar"></div></div>
+      <div class="bar turbo-bar" id="turbo-wrap"><div class="bar-fill" id="turbo-bar"></div></div>
     </div>
+    <div class="cash" id="cash-chip"><span class="coin">$</span><b id="cash-num">0</b></div>
     <div class="depth">
       <b id="depth-num">0</b><span>m</span>
-      <small id="stratum">Worm Town</small>
+      <small id="stratum">Best 0m</small>
     </div>
   </div>
 
   <main class="stage" id="stage">
-    <canvas id="board" tabindex="0" aria-label="The shaft. Use arrow keys, swipe, or tap a block next to the drill."></canvas>
+    <canvas id="board" aria-label="The shaft. Hold and drag, or use the arrow keys, to steer the drill."></canvas>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <section class="shop" id="shop" aria-label="Garage upgrades">
+      <div class="progress">
+        <div class="progress-top"><span>Best <b id="best-num">0m</b></span><span id="goal-label">🌋 The Core <b>3,000m</b></span></div>
+        <div class="progress-bar" id="progress-bar"><i id="progress-fill"></i><em id="progress-pin"></em></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
   </main>
 
-  <nav class="pad" aria-label="Drill controls">
-    <button class="pad-btn" data-dir="L" aria-label="Drill left">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span class="cost" id="cost-L"></span>
-    </button>
-    <button class="pad-btn down" data-dir="D" aria-label="Drill down">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg><span class="cost" id="cost-D"></span>
-    </button>
-    <button class="pad-btn" data-dir="R" aria-label="Drill right">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg><span class="cost" id="cost-R"></span>
-    </button>
+  <nav class="pad" aria-label="Controls">
+    <button class="cta go" id="btn-go">DRILL!</button>
+    <div class="run-pad">
+      <p class="hint" id="hint">Hold and drag to steer</p>
+      <button class="turbo-btn" id="btn-turbo" aria-label="Turbo (hold)">🔥 TURBO</button>
+    </div>
   </nav>
 </div>
 
 <dialog id="dlg-help" class="sheet">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <h2>How to dig</h2>
-  <p>Everyone gets the same shaft today. Get as deep as you can before your fuel runs out.</p>
+  <p>Hit <b>DRILL!</b> and your drill plunges into the earth until its fuel runs out. Cash in, upgrade, and go again. Reach <b>the Core at 3,000m</b>, then keep going: the shaft never ends.</p>
   <ul class="rules">
-    <li><span class="sw sw-c"></span><div><b>Drill a coloured block</b> and the whole patch of that colour breaks at once. Costs <b>1 fuel</b>.</div></li>
-    <li><span class="sw sw-f"></span><div><b>Fuel cells</b> give <b>+7 fuel</b>. Drill one, or break a patch of 3 or more blocks that touches it.</div></li>
-    <li><span class="sw sw-h"></span><div><b>Bedrock</b> is slow going: <b>3 fuel</b> to drill.</div></li>
-    <li><span class="sw sw-b"></span><div><b>Loose boulders</b> drop when the space under them opens up. One landing on you costs <b>6 fuel</b>.</div></li>
+    <li><span class="sw sw-ore"></span><div><b>Ore and gems</b> are cash. Steer into them.</div></li>
+    <li><span class="sw sw-f"></span><div><b>Fuel cans</b> give you <b>+2.5 seconds</b> of digging.</div></li>
+    <li><span class="sw sw-b"></span><div><b>Boulders</b> knock your speed down. Plating helps.</div></li>
+    <li><span class="sw sw-h"></span><div><b>Bedrock pockets</b> are very slow going. Steer round them.</div></li>
   </ul>
-  <p class="small">Moving through open space and falling are free. Your best depth is your score. You get one scored dig a day; ∞ starts a practice dig.</p>
-  <p class="small"><b>Controls:</b> arrow keys or A/S/D, swipe, or tap a block next to the drill.</p>
-  <form method="dialog"><button class="cta">Start digging</button></form>
+  <p class="small">Every metre pays, deeper metres pay more, and beating your best pays a bonus. Rock gets harder the deeper you go, so a better bit matters as much as a faster motor.</p>
+  <p class="small"><b>Controls:</b> hold and drag on the shaft, or use ← → / A D. Hold the Turbo button or Space to boost.</p>
+  <form method="dialog"><button class="cta">Got it</button></form>
 </dialog>
 
 <dialog id="dlg-end" class="sheet">
-  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <p class="over" id="end-over">Out of fuel</p>
   <div class="big"><b id="end-depth">0</b><span>m</span></div>
   <p class="end-sub" id="end-sub"></p>
-  <div class="strata-strip" id="end-strip"></div>
-  <div class="end-stats" id="end-stats"></div>
-  <div class="row">
-    <button class="cta" id="btn-share">Share result</button>
-    <button class="ghost" id="btn-again">Practice dig</button>
-  </div>
-  <section class="board-sec" id="end-board"></section>
-  <p class="next" id="end-next"></p>
-</dialog>
-
-<dialog id="dlg-board" class="sheet">
-  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <h2>Today's deepest</h2>
-  <section class="board-sec" id="board-list"></section>
-  <h3>Your digs</h3>
-  <div class="mystats" id="my-stats"></div>
+  <ul class="pay" id="end-pay"></ul>
+  <form method="dialog"><button class="cta" id="btn-garage">To the garage</button></form>
 </dialog>
 
 <script type="module" src="game.js"></script>
