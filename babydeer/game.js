@@ -600,6 +600,7 @@ $("btn-friends").addEventListener("click", () => { $("invite").hidden = true; op
 function say(text, bad = false) {
   const d = document.querySelector("dialog[open]"), m = d && d.querySelector(".msg");
   if (!m) { toast(text); return; }
+  if (!text) { m.textContent = ""; return; }
   m.textContent = text; m.classList.toggle("bad", bad); m.classList.remove("show"); void m.offsetWidth; m.classList.add("show");
 }
 async function copyText(text, input) {
@@ -609,7 +610,7 @@ async function copyText(text, input) {
 }
 $("btn-invite").addEventListener("click", async () => {
   if (!st.name) { const n = $("friends-name"); n.focus(); n.classList.add("want"); say("Give your deer a name first!", true); return; }
-  const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${st.level + 1}.`;
+  const url = friendLink(), text = `🦌💖 Be my friend on Baby Deer! My deer ${st.name} is level ${st.level + 1}. Open this link to add me, then send me yours back:`;
   $("share-link").value = url; $("share-box").hidden = false;
   // the site plays the game inside a frame, where the share sheet is often blocked
   const fp = document.permissionsPolicy || document.featurePolicy;
@@ -650,7 +651,13 @@ function handleCode(code) {
   $("invite").scrollIntoView({ block: "nearest", behavior: "smooth" });
   $("inv-yes").onclick = () => {
     if (!st.friends.some((x) => x.id === pending.id)) st.friends.push(pending);
-    const n = pending.n; pending = null; save(); sfx.fanfare(); $("invite").hidden = true; renderFriends(); say(`♡ ${n} is your friend now!`);
+    const n = pending.n; pending = null; save(); sfx.fanfare(); renderFriends();
+    // friends only travel by link, so ask them to send theirs back right away
+    $("invite").innerHTML = `<p class="big-heart">♡</p><p><b>${esc(n)}</b> is your friend now!</p>` +
+      `<p class="sub">Now send ${esc(n)} <b>your</b> link, so you show up in ${esc(n)}'s list too.</p>` +
+      `<button class="pill" id="inv-back">Send my link to ${esc(n)} ♡</button>`;
+    $("inv-back").onclick = () => $("btn-invite").click();
+    say("");
   };
   $("inv-no").onclick = () => { pending = null; $("invite").hidden = true; };
   renderFriends();

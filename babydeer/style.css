@@ -198,3 +198,4 @@ dialog.sheet::backdrop { background: rgba(80,20,50,.18); }
 .add-friend { margin: 14px 0 4px; padding: 12px; border-radius: 18px; background: #fff3f8; }
 .add-friend h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .link-box[hidden] { display: none; }
+.invite .big-heart { font-size: 40px; color: var(--pink); margin: 0 !important; line-height: 1; }
