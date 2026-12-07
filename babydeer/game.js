@@ -26,10 +26,10 @@ const RANKS = [
   [30, "Fairy princess"], [36, "Too cute to look at"], [42, "Cuteness overload"],
   [50, "Maximum cute"], [60, "Beyond adorable"], [75, "Cosmic cutie"], [100, "Cutest in the universe"],
   [150, "Cutest in every universe"], [200, "Legendary cutie"], [300, "Cuteness queen"],
-  [500, "Cuteness empress"], [1000, "Infinitely cute"],
+  [400, "Cuteness goddess"], [500, "Cuteness empress"], [700, "Queen of all the deer"], [1000, "Infinitely cute"],
 ];
 const BUTTON = [[0, "MAKE CUTER"], [10, "EVEN CUTER"], [20, "CUTER!!"], [30, "MORE CUTE"], [42, "CUTER!!!"], [50, "CUTER!!!!!"], [75, "♡ CUTER ♡"], [150, "∞ CUTER ∞"]];
-const pick = (table, L) => { let r = table[0][1]; for (const [l, v] of table) if (L >= l) r = v; return r; };
+const pick = (table, L) => { let r = table[0][1]; for (const [l, v] of table) if (L >= l) r = v; return table === RANKS && L >= 2000 ? `${r} ×${Math.floor(L / 1000)}` : r; };
 
 // ---------- wardrobe items (unlock with levels, she picks what to wear) ----------
 const FURS = [["#c98652", "#a5673a", "Caramel"], ["#d9a06b", "#b9804c", "Honey"], ["#e0a890", "#c08670", "Rose gold"], ["#c9a0c8", "#a77fa6", "Lilac"],
@@ -61,10 +61,39 @@ function look(eq, L) {
 function levelNews(L) {
   const out = [];
   if (UNLOCKS[L]) out.push(UNLOCKS[L]);
+  out.push(...endlessNews(L));
   ITEMS.forEach((it, n) => it.list.forEach((_, i) => {
     if (i === 0 || it.at(i) !== L || (it.key === "sky" && i === 1)) return;
     out.push(`New ${it.label.toLowerCase()}: ${nameOf(it, i).toLowerCase()}`);
   }));
+  return out;
+}
+// ---------- endless cuteness: from level 81 every level changes one of these, forever ----------
+const ENDLESS_AT = 80;
+const SLOTS = [
+  { label: "hat", opts: ["flower crown", "princess tiara", "strawberry beret", "bunny-ear headband", "sun hat", "cupcake hat", "star clips", "heart headband"] },
+  { label: "toy", opts: ["heart balloon", "star wand", "swirly lollipop", "teddy bear", "cupcake", "bubbles", "bunch of balloons", "flower bouquet"] },
+  { label: "pet", opts: ["bunny", "kitten", "chick", "hamster", "puppy", "lamb", "baby fox"] },
+  { label: "glasses", opts: ["none", "heart glasses", "star glasses", "round glasses", "sparkly shades"] },
+  { label: "face stickers", opts: ["hearts", "stars", "freckles", "rainbows", "gems", "flowers"] },
+  { label: "glow", opts: ["pink", "golden", "lilac", "mint", "sky blue", "peach", "rose", "starlight"] },
+  { label: "scenery", opts: ["none", "fairy castle", "big moon", "giant mushrooms", "candy trees", "hot air balloons", "cupcake tower"] },
+];
+const AURA = ["#ff8fd0", "#ffd84d", "#c49cff", "#7fe8c8", "#8ec9ff", "#ffb08a", "#ff6f9f", "#ffffff"];
+const TIER_EVERY = 56;
+function endless(L) {
+  if (L < ENDLESS_AT) return null;
+  const k = L - ENDLESS_AT;
+  const o = SLOTS.map((sl, i) => (k < i ? 0 : Math.floor((k - i) / SLOTS.length) + 1) % sl.opts.length);
+  return { hat: o[0], toy: o[1], pet: o[2], glasses: o[3], cheek: o[4], aura: o[5], prop: o[6], tier: Math.floor(k / TIER_EVERY) };
+}
+function endlessNews(L) {
+  if (L < ENDLESS_AT) return [];
+  const k = L - ENDLESS_AT, out = [];
+  if (k === 0) return ["Endless cuteness unlocked: hats, toys, pets and more"];
+  if (k % TIER_EVERY === 0) out.push(`Sparkle tier ${k / TIER_EVERY}`);
+  const i = k % SLOTS.length, sl = SLOTS[i], name = sl.opts[endless(L)[["hat", "toy", "pet", "glasses", "cheek", "aura", "prop"][i]]];
+  out.push(name === "none" ? (i === 3 ? "Glasses off" : "Clear skies") : `New ${sl.label}: ${name}`);
   return out;
 }
 function nextUnlock(L) {
@@ -101,8 +130,8 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 
 const CREAM = "#fbe8d3", INK = "#3a2219", PINK = "#ff9bb8";
 let nose = null; // main deer's nose in SVG units, for boops
 
-function deerSVG(c, p, mini = false, happy = false) {
-  const L = Math.floor(c);
+function deerSVG(c, p, mini = false, happy = false, extras = !mini, realL = Math.floor(c)) {
+  const L = Math.floor(c), X = extras ? endless(realL) : null;
   const t = clamp(c / 45, 0, 1), te = 1 - (1 - t) * (1 - t);
   const legLen = 55 * (1 - 0.45 * te), legW = 16 + 7 * te;
   const bRx = 72 * (1 - 0.2 * te), bRy = 52 * (1 - 0.15 * te);
@@ -202,6 +231,7 @@ function deerSVG(c, p, mini = false, happy = false) {
     }
     s += `<g class="blink" style="${ph(4.2, d * 0.02)}">${e}</g>`;
   }
+  if (X) s += faceExtras(X, hx, eyY, er, R, te);
   const nr = R * 0.1 * (1 - 0.35 * te), ny = hy + R * 0.38;
   if (!mini) nose = { x: hx, y: ny, r: Math.max(R * 0.2, 22) };
   s += `<ellipse cx="${hx}" cy="${ny}" rx="${nr * 1.25}" ry="${nr}" fill="${INK}"/><ellipse cx="${hx - nr * 0.4}" cy="${ny - nr * 0.35}" rx="${nr * 0.4}" ry="${nr * 0.25}" fill="#fff" opacity=".7"/>`;
@@ -215,7 +245,8 @@ function deerSVG(c, p, mini = false, happy = false) {
     s += `<g transform="rotate(18 ${x} ${y})"><path d="M${x} ${y} l-22 -13 v26Z" fill="${p.bow}" stroke="${p.bow}" stroke-width="6" stroke-linejoin="round"/>` +
       `<path d="M${x} ${y} l22 -13 v26Z" fill="${p.bow}" stroke="${p.bow}" stroke-width="6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="#fff" opacity=".45"/></g>`;
   }
-  if (L >= 26) {
+  if (X && X.hat > 0) s += hatSVG(X.hat, hx, hy, R);
+  else if (L >= 26) {
     const cols = ["#ff86b0", "#fff", "#ffd84d", "#c9a8ff"];
     for (let i = 0; i < 7; i++) {
       const a = (-55 + i * 18.3) * Math.PI / 180;
@@ -225,13 +256,117 @@ function deerSVG(c, p, mini = false, happy = false) {
   if (L >= 34) s += `<g class="halo" style="${ph(2.6)}"><ellipse cx="${hx}" cy="${hy - R - 22}" rx="${R * 0.55}" ry="${R * 0.13}" fill="none" stroke="#ffd84d" stroke-width="8"/>` +
     `<ellipse cx="${hx}" cy="${hy - R - 22}" rx="${R * 0.55}" ry="${R * 0.13}" fill="none" stroke="#fff6b0" stroke-width="3"/></g>`;
 
+  if (X && X.tier > 0) {
+    const n = Math.min(X.tier, 16); let o = "";
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; o += star((hx + Math.cos(a) * R * 1.32).toFixed(1), (hy + Math.sin(a) * R * 1.25).toFixed(1), 7 + (i % 3) * 2, i % 2 ? "#ffd84d" : "#fff"); }
+    s += `<g class="spin" style="${ph(40)}">${o}</g>`;
+  }
   const glow = L >= 50 && !mini ? ` filter="url(#glow)"` : "";
   return `<g class="bob" style="${ph(2.4, mini ? 0.7 : 0)}"${glow}>${s}</g>`;
 }
 
+function faceExtras(X, hx, eyY, er, R, te) {
+  let s = "";
+  for (const d of [-1, 1]) {
+    const cx = hx + d * R * (0.42 + 0.02 * te) + d * er * 0.35, cy = eyY + er * 1.35;
+    if (X.cheek === 0) s += heart(cx + d * 10, cy - 2, 12, "#ff5c93");
+    else if (X.cheek === 1) s += star(cx + d * 10, cy - 4, 7, "#ffd84d") + star(cx + d * 2, cy + 6, 4, "#fff");
+    else if (X.cheek === 2) for (const [dx, dy] of [[-6, 0], [2, -4], [6, 4], [-1, 6]]) s += `<circle cx="${cx + dx}" cy="${cy + dy}" r="2.2" fill="#b0694a"/>`;
+    else if (X.cheek === 3) ["#ff8a8a", "#ffd27a", "#8ec9ff"].forEach((col, i) => { const r = 10 - i * 3; s += `<path d="M${cx - r} ${cy + 4} a${r} ${r} 0 0 1 ${2 * r} 0" fill="none" stroke="${col}" stroke-width="3"/>`; });
+    else if (X.cheek === 4) s += `<path d="M${cx} ${cy - 8} l6 7 -6 7 -6 -7Z" fill="#9fe3ff" stroke="#fff" stroke-width="1.5"/>`;
+    else s += flower(cx + d * 6, cy, 4, "#fff", "#ff86b0");
+  }
+  if (X.glasses > 0) {
+    const col = ["", "#ff5c93", "#ffb72e", "#b67cff", "#ff5c93"][X.glasses];
+    let f = "";
+    for (const d of [-1, 1]) {
+      const ex = hx + d * R * (0.42 + 0.02 * te), k = er * 1.35;
+      if (X.glasses === 1) f += `<path d="${HEART}" transform="translate(${ex} ${eyY + k * 0.1}) scale(${k * 2.3})" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="${3 / (k * 2.3)}"/>`;
+      else if (X.glasses === 2) f += `<path d="${STAR}" transform="translate(${ex} ${eyY}) scale(${k * 1.35})" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="${3 / (k * 1.35)}"/>`;
+      else if (X.glasses === 3) f += `<circle cx="${ex}" cy="${eyY}" r="${k}" fill="#fff" fill-opacity=".15" stroke="${col}" stroke-width="4"/>`;
+      else f += `<rect x="${ex - k}" y="${eyY - k * 0.75}" width="${k * 2}" height="${k * 1.5}" rx="${k * 0.6}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="4"/>` + star(ex + k * 0.45, eyY - k * 0.3, 6, "#fff");
+    }
+    f += `<path d="M${hx - R * 0.12} ${eyY - er * 0.3} q${R * 0.12} ${-10} ${R * 0.24} 0" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+    s += f;
+  }
+  return s;
+}
+function hatSVG(h, hx, hy, R) {
+  const top = hy - R * 0.92;
+  if (h === 1) { // tiara
+    const w = R * 0.55;
+    return `<path d="M${hx - w} ${top + 10} L${hx - w * 0.75} ${top - 14} L${hx - w * 0.4} ${top + 2} L${hx} ${top - 26} L${hx + w * 0.4} ${top + 2} L${hx + w * 0.75} ${top - 14} L${hx + w} ${top + 10} Z" fill="#ffd84d" stroke="#f2b632" stroke-width="3" stroke-linejoin="round"/>` +
+      `<circle cx="${hx}" cy="${top - 8}" r="6" fill="#ff5c93"/><circle cx="${hx - w * 0.72}" cy="${top}" r="4" fill="#9fe3ff"/><circle cx="${hx + w * 0.72}" cy="${top}" r="4" fill="#9fe3ff"/>`;
+  }
+  if (h === 2) { // strawberry beret
+    let seeds = ""; for (let i = 0; i < 8; i++) seeds += `<ellipse cx="${hx - R * 0.42 + (i % 4) * R * 0.18 + (i > 3 ? 12 : 0)}" cy="${top - 4 + (i > 3 ? 10 : 0)}" rx="2" ry="3" fill="#ffe08a"/>`;
+    return `<ellipse cx="${hx - R * 0.12}" cy="${top + 2}" rx="${R * 0.62}" ry="${R * 0.24}" fill="#ff4d6d" transform="rotate(-10 ${hx} ${top})"/>${seeds}` +
+      `<path d="M${hx - R * 0.1} ${top - R * 0.2} l-10 -8 l12 2 l4 -10 l4 10 l12 -2 l-10 8Z" fill="#4cc38a"/>`;
+  }
+  if (h === 3) { // bunny-ear headband
+    let e = ""; for (const d of [-1, 1]) e += `<g transform="rotate(${d * 12} ${hx + d * R * 0.28} ${top})"><ellipse cx="${hx + d * R * 0.28}" cy="${top - R * 0.38}" rx="${R * 0.14}" ry="${R * 0.42}" fill="#fff" stroke="#f3d3df" stroke-width="2"/><ellipse cx="${hx + d * R * 0.28}" cy="${top - R * 0.36}" rx="${R * 0.07}" ry="${R * 0.3}" fill="#ffb3cb"/></g>`;
+    return e + `<path d="M${hx - R * 0.7} ${top + R * 0.2} Q${hx} ${top - R * 0.2} ${hx + R * 0.7} ${top + R * 0.2}" fill="none" stroke="#ff86b0" stroke-width="8" stroke-linecap="round"/>`;
+  }
+  if (h === 4) { // sun hat
+    return `<ellipse cx="${hx}" cy="${top + 8}" rx="${R * 1.0}" ry="${R * 0.2}" fill="#ffe9b0" stroke="#f0cf80" stroke-width="3"/>` +
+      `<path d="M${hx - R * 0.48} ${top + 6} Q${hx - R * 0.45} ${top - R * 0.42} ${hx} ${top - R * 0.44} Q${hx + R * 0.45} ${top - R * 0.42} ${hx + R * 0.48} ${top + 6}Z" fill="#ffe9b0" stroke="#f0cf80" stroke-width="3"/>` +
+      `<rect x="${hx - R * 0.48}" y="${top - 8}" width="${R * 0.96}" height="12" fill="#ff86b0"/>` + flower(hx + R * 0.36, top - 3, 7, "#fff", "#ffd84d");
+  }
+  if (h === 5) { // cupcake hat
+    const y = top - 6;
+    return `<path d="M${hx - 26} ${y} L${hx + 26} ${y} L${hx + 18} ${y + 26} L${hx - 18} ${y + 26}Z" fill="#8ec9ff"/>` +
+      [[-18, -4], [0, -10], [18, -4], [-8, -20], [10, -20]].map(([dx, dy]) => `<circle cx="${hx + dx}" cy="${y + dy}" r="13" fill="#ffd1e3"/>`).join("") +
+      `<circle cx="${hx + 2}" cy="${y - 36}" r="8" fill="#ff4d6d"/><path d="M${hx + 2} ${y - 43} q4 -8 10 -8" stroke="#4cc38a" stroke-width="3" fill="none"/>` +
+      [[-12, -6, "#ff8a8a"], [8, -14, "#8ee6a0"], [14, -2, "#ffd27a"], [-2, -22, "#c49cff"]].map(([dx, dy, c]) => `<rect x="${hx + dx}" y="${y + dy}" width="6" height="2.5" rx="1" fill="${c}"/>`).join("");
+  }
+  if (h === 6) return star(hx - R * 0.5, hy - R * 0.62, 14, "#ffd84d") + star(hx - R * 0.3, hy - R * 0.78, 9, "#fff6b0") + star(hx + R * 0.15, hy - R * 0.85, 10, "#ffd84d");
+  // heart headband
+  return `<path d="M${hx - R * 0.8} ${top + R * 0.3} Q${hx} ${top - R * 0.2} ${hx + R * 0.8} ${top + R * 0.3}" fill="none" stroke="#ff5c93" stroke-width="9" stroke-linecap="round"/>` + heart(hx, top - 8, 44, "#ff5c93") + `<ellipse cx="${hx - 8}" cy="${top - 14}" rx="4" ry="3" fill="#fff" opacity=".7"/>`;
+}
+function toySVG(t, bx, by) {
+  const x = 78, y = 170;
+  if (t === 0) return `<path d="M${bx - 40} ${by} Q${x + 30} ${y + 120} ${x} ${y + 30}" fill="none" stroke="#c8a2b8" stroke-width="2"/>${heart(x, y, 64, "#ff5c93")}<ellipse cx="${x - 10}" cy="${y - 12}" rx="6" ry="4" fill="#fff" opacity=".6"/>`;
+  if (t === 6) return ["#ff5c93", "#c49cff", "#8ec9ff", "#ffd84d"].map((c, i) => { const px = x - 22 + i * 16, py = y - 4 + (i % 2) * 18; return `<path d="M${bx - 40} ${by} Q${px + 10} ${py + 120} ${px} ${py + 20}" fill="none" stroke="#c8a2b8" stroke-width="1.5"/><ellipse cx="${px}" cy="${py}" rx="15" ry="18" fill="${c}"/>`; }).join("");
+  let s = "";
+  if (t === 1) s = `<rect x="${x - 3}" y="${y}" width="6" height="70" rx="3" fill="#c49cff" transform="rotate(-20 ${x} ${y + 35})"/>` + star(x - 12, y - 4, 22, "#ffd84d");
+  else if (t === 2) s = `<rect x="${x - 3}" y="${y + 10}" width="6" height="70" rx="3" fill="#fff" stroke="#f0d8e0"/><circle cx="${x}" cy="${y}" r="26" fill="#ff86b0"/><path d="M${x} ${y} m-18 0 a18 18 0 1 1 18 18 a12 12 0 1 1 -12 -12 a6 6 0 1 1 6 6" fill="none" stroke="#fff" stroke-width="4"/>`;
+  else if (t === 3) s = `<circle cx="${x}" cy="${y + 40}" r="24" fill="#d9a06b"/><circle cx="${x}" cy="${y}" r="20" fill="#d9a06b"/><circle cx="${x - 15}" cy="${y - 15}" r="8" fill="#d9a06b"/><circle cx="${x + 15}" cy="${y - 15}" r="8" fill="#d9a06b"/><ellipse cx="${x}" cy="${y + 6}" rx="8" ry="6" fill="#f3d6b0"/><circle cx="${x - 7}" cy="${y - 3}" r="2.5" fill="${INK}"/><circle cx="${x + 7}" cy="${y - 3}" r="2.5" fill="${INK}"/><circle cx="${x}" cy="${y + 4}" r="2.5" fill="${INK}"/>` + heart(x, y + 42, 18, "#ff5c93");
+  else if (t === 4) s = `<path d="M${x - 24} ${y + 10} L${x + 24} ${y + 10} L${x + 17} ${y + 42} L${x - 17} ${y + 42}Z" fill="#ffd27a"/>` + [[-14, 4], [0, -2], [14, 4], [-6, -12], [8, -12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="12" fill="#c9a8ff"/>`).join("") + `<circle cx="${x + 1}" cy="${y - 26}" r="7" fill="#ff4d6d"/>`;
+  else if (t === 5) s = `<rect x="${x - 2}" y="${y + 20}" width="4" height="50" rx="2" fill="#ff86b0"/><circle cx="${x}" cy="${y + 12}" r="11" fill="none" stroke="#ff86b0" stroke-width="4"/>` + [[-30, -30, 14], [12, -48, 10], [26, -16, 8], [-8, -70, 7]].map(([dx, dy, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#dff4ff" fill-opacity=".5" stroke="#9fd8ff" stroke-width="2"/><circle cx="${x + dx - r * 0.35}" cy="${y + dy - r * 0.35}" r="${r * 0.2}" fill="#fff"/>`).join("");
+  else s = `<path d="M${x} ${y + 70} L${x - 14} ${y + 10} L${x + 14} ${y + 10}Z" fill="#8ee6a0"/>` + [[-14, 0, "#ff86b0"], [12, -2, "#fff"], [0, -14, "#ffd84d"], [-6, 10, "#c49cff"], [10, 12, "#ff86b0"]].map(([dx, dy, c]) => flower(x + dx, y + dy, 6, c)).join("") + `<path d="M${x - 12} ${y + 34} l24 0" stroke="#ff5c93" stroke-width="5"/>`;
+  return `<g class="halo" style="${ph(3.2, 1)}">${s}</g>`;
+}
+function petSVG(t, x, y) {
+  const col = ["#fff", "#ffcf9e", "#ffe066", "#f0c08a", "#e8c39e", "#fff", "#ff9a5c"][t];
+  const ear = col === "#fff" ? "#ffd1df" : "#fff0e0";
+  let ears = "";
+  if (t === 0) ears = `<ellipse cx="${x - 8}" cy="${y - 44}" rx="6" ry="16" fill="${col}" stroke="#f0dde4" stroke-width="1.5"/><ellipse cx="${x + 8}" cy="${y - 44}" rx="6" ry="16" fill="${col}" stroke="#f0dde4" stroke-width="1.5"/><ellipse cx="${x - 8}" cy="${y - 44}" rx="3" ry="10" fill="${ear}"/><ellipse cx="${x + 8}" cy="${y - 44}" rx="3" ry="10" fill="${ear}"/>`;
+  else if (t === 1 || t === 6) ears = `<path d="M${x - 18} ${y - 30} l4 -18 l12 10Z M${x + 18} ${y - 30} l-4 -18 l-12 10Z" fill="${col}"/>${t === 6 ? `<path d="M${x - 15} ${y - 34} l3 -9 l6 5Z M${x + 15} ${y - 34} l-3 -9 l-6 5Z" fill="#fff"/>` : ""}`;
+  else if (t === 2) ears = `<path d="M${x - 3} ${y - 44} q3 -10 6 0" fill="${col}" stroke="#e8c840" stroke-width="2"/>`;
+  else if (t === 3) ears = `<circle cx="${x - 14}" cy="${y - 36}" r="6" fill="${col}"/><circle cx="${x + 14}" cy="${y - 36}" r="6" fill="${col}"/>`;
+  else if (t === 4) ears = `<ellipse cx="${x - 19}" cy="${y - 24}" rx="7" ry="13" fill="#b9804c" transform="rotate(20 ${x - 19} ${y - 24})"/><ellipse cx="${x + 19}" cy="${y - 24}" rx="7" ry="13" fill="#b9804c" transform="rotate(-20 ${x + 19} ${y - 24})"/>`;
+  else ears = [[-12, -36], [0, -40], [12, -36]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="8" fill="#f6f0ea"/>`).join("");
+  const face = `<circle cx="${x - 7}" cy="${y - 24}" r="3.2" fill="${INK}"/><circle cx="${x + 7}" cy="${y - 24}" r="3.2" fill="${INK}"/><circle cx="${x - 6}" cy="${y - 25}" r="1.1" fill="#fff"/><circle cx="${x + 8}" cy="${y - 25}" r="1.1" fill="#fff"/>` +
+    (t === 2 ? `<path d="M${x - 4} ${y - 19} l4 4 l4 -4Z" fill="#ff9a3c"/>` : `<ellipse cx="${x}" cy="${y - 18}" rx="2.5" ry="2" fill="#ff7aa5"/>`) +
+    `<ellipse cx="${x - 13}" cy="${y - 17}" rx="4" ry="2.5" fill="#ff7aa5" opacity=".6"/><ellipse cx="${x + 13}" cy="${y - 17}" rx="4" ry="2.5" fill="#ff7aa5" opacity=".6"/>`;
+  return `<g class="bob" style="${ph(1.8, 0.4)}"><ellipse cx="${x}" cy="${y - 6}" rx="20" ry="16" fill="${col}"/>${ears}<circle cx="${x}" cy="${y - 25}" r="18" fill="${col}"/>${face}</g>`;
+}
+function propSVG(pr) {
+  if (pr === 1) return `<g opacity=".9"><rect x="292" y="210" width="70" height="120" fill="#ffd1e3"/><rect x="276" y="180" width="26" height="150" fill="#ffc0d8"/><rect x="352" y="180" width="26" height="150" fill="#ffc0d8"/>` +
+    `<path d="M272 182 l17 -36 l17 36Z M348 182 l17 -36 l17 36Z" fill="#c49cff"/><path d="M305 212 l22 -40 l22 40Z" fill="#c49cff"/><path d="M314 330 v-34 a13 13 0 0 1 26 0 v34Z" fill="#ff86b0"/>` +
+    `<rect x="284" y="210" width="10" height="14" rx="5" fill="#fff"/><rect x="360" y="210" width="10" height="14" rx="5" fill="#fff"/></g>`;
+  if (pr === 2) return `<circle cx="80" cy="80" r="52" fill="#fff6d0"/><circle cx="64" cy="66" r="9" fill="#f3e2a8"/><circle cx="96" cy="96" r="12" fill="#f3e2a8"/><circle cx="96" cy="60" r="5" fill="#f3e2a8"/><path d="M58 96 q8 8 16 0" stroke="#e0c478" stroke-width="3" fill="none"/>`;
+  if (pr === 3) return [[60, 300, 1], [345, 290, 1.3]].map(([x, y, k]) => `<rect x="${x - 9 * k}" y="${y}" width="${18 * k}" height="${60 * k}" rx="${8 * k}" fill="#fff3e0"/><path d="M${x - 40 * k} ${y + 4} Q${x} ${y - 60 * k} ${x + 40 * k} ${y + 4}Z" fill="#ff5a6e"/>` + [[-18, -14, 6], [8, -26, 7], [22, -6, 5], [-4, -4, 4]].map(([dx, dy, r]) => `<circle cx="${x + dx * k}" cy="${y + dy * k}" r="${r * k}" fill="#fff"/>`).join("")).join("");
+  if (pr === 4) return [[48, 220, "#ff86b0"], [356, 200, "#8ec9ff"]].map(([x, y, c]) => `<rect x="${x - 4}" y="${y}" width="8" height="${360 - y}" rx="4" fill="#fff"/><circle cx="${x}" cy="${y}" r="30" fill="${c}"/><path d="M${x} ${y} m-20 0 a20 20 0 1 1 20 20 a13 13 0 1 1 -13 -13 a7 7 0 1 1 7 7" fill="none" stroke="#fff" stroke-width="5"/>`).join("");
+  if (pr === 5) return [[70, 90, 1, "#ff86b0", "#ffd84d"], [330, 60, 0.75, "#8ec9ff", "#c49cff"]].map(([x, y, k, a, b]) => `<g class="halo" style="${ph(4 + k, k)}"><ellipse cx="${x}" cy="${y}" rx="${30 * k}" ry="${36 * k}" fill="${a}"/><path d="M${x - 30 * k} ${y} h${60 * k}" stroke="${b}" stroke-width="${8 * k}"/><path d="M${x - 14 * k} ${y + 32 * k} L${x - 10 * k} ${y + 50 * k} M${x + 14 * k} ${y + 32 * k} L${x + 10 * k} ${y + 50 * k}" stroke="#c8a2b8" stroke-width="2"/><rect x="${x - 12 * k}" y="${y + 50 * k}" width="${24 * k}" height="${16 * k}" rx="3" fill="#c98652"/></g>`).join("");
+  if (pr === 6) return [[60, 316, 46, "#ffd1e3"], [60, 280, 36, "#c9a8ff"], [60, 250, 26, "#8ec9ff"]].map(([x, y, w, c]) => `<rect x="${x - w}" y="${y}" width="${w * 2}" height="34" rx="8" fill="${c}"/><path d="M${x - w} ${y + 6} q${w / 2} 10 ${w} 0 q${w / 2} 10 ${w} 0" fill="#fff"/>`).join("") + `<circle cx="60" cy="240" r="9" fill="#ff4d6d"/>`;
+  return "";
+}
+
 function sceneSVG(c) {
-  const L = Math.floor(c);
-  let back = `<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="${8 + Math.min(L - 50, 30) * 0.4}" flood-color="#ff8fd0" flood-opacity=".9"/></filter></defs>`;
+  const L = Math.floor(c), X = endless(L);
+  let back = `<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="${8 + Math.min(L - 50, 30) * 0.4}" flood-color="${X ? AURA[X.aura] : "#ff8fd0"}" flood-opacity=".9"/></filter></defs>`;
+  if (X) back += propSVG(X.prop);
   let front = "";
   if (L >= 20) {
     const cols = ["#ff8a8a", "#ffc36b", "#fff07a", "#8ee6a0", "#8ec9ff", "#c49cff"];
@@ -260,6 +395,10 @@ function sceneSVG(c) {
       `<ellipse cx="-6" cy="6" rx="6" ry="5" fill="#ffb3cb"/><ellipse cx="6" cy="6" rx="6" ry="5" fill="#ffb3cb"/></g>` +
       `<rect x="-1.5" y="-8" width="3" height="18" rx="1.5" fill="${INK}"/></g>`;
   }
+  if (X) {
+    const te = 1, legLen = 55 * 0.55, bRy = 52 * 0.85, by = 368 - legLen - bRy * 0.55;
+    front = toySVG(X.toy, 200, by) + petSVG(X.pet, 272, 384) + front;
+  }
   return { back, front };
 }
 function groundSVG(L) {
@@ -270,11 +409,12 @@ function groundSVG(L) {
 }
 
 const TWINS = [[62, 365, -1], [338, 365, 1], [30, 270, -1], [370, 270, 1], [110, 230, -1], [290, 230, 1]];
-const twinCount = (L) => (L < 38 ? 0 : L < 55 ? 1 : L < 60 ? 2 : L < 70 ? 4 : 6);
+const twinCount = (L) => (L < 38 ? 0 : L < 55 ? 1 : L < 60 ? 2 : L < 70 ? 4 : L < ENDLESS_AT ? 6 : 2);
 // a standalone deer card (used for friends)
 function miniDeer(level, eq) {
   const p = look(eq, level), c = Math.min(level, 60) + 0.5;
-  return `<svg viewBox="20 40 360 345" aria-hidden="true">${groundSVG(level)}${deerSVG(c, p, true)}</svg>`;
+  const X = endless(level);
+  return `<svg viewBox="20 40 360 345" aria-hidden="true">${X ? propSVG(X.prop) : ""}${groundSVG(level)}${deerSVG(c, p, true, false, true, level)}${X ? petSVG(X.pet, 272, 384) : ""}</svg>`;
 }
 
 // ---------- render ----------
@@ -290,7 +430,7 @@ function render() {
     const [x, y, f] = TWINS[i], k = 0.36 - (i >= 2 ? 0.06 : 0);
     tw += `<g transform="translate(${x} ${y}) scale(${f * k} ${k}) translate(-200 -368)">${deerSVG(Math.max(4, Math.min(c * 0.7, 45)), p, true)}</g>`;
   }
-  svg.innerHTML = sc.back + tw + deerSVG(c, p, false, happy) + sc.front;
+  svg.innerHTML = sc.back + tw + deerSVG(c, p, false, happy, true, L) + sc.front;
 
   $("bar").style.width = (st.prog / need(L) * 100).toFixed(1) + "%";
   $("awws").textContent = fmt(st.awws);
