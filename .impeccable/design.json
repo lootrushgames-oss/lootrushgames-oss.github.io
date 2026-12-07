@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T20:30:00Z",
+  "title": "Design System: LootRush Games",
+  "extensions": {
+    "colorMeta": {
+      "wall": { "role": "neutral", "displayName": "Café Wall" },
+      "oak": { "role": "secondary", "displayName": "Oak Shelf" },
+      "gold": { "role": "primary", "displayName": "Loot Gold" },
+      "new-tag": { "role": "tertiary", "displayName": "New Tag Coral" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Box Lettering", "purpose": "Headlines, box titles, spines, stickers." },
+      "body": { "displayName": "Body", "purpose": "All running text and UI." }
+    },
+    "shadows": [
+      { "name": "box-cast", "value": "-10px 6px 18px -6px #0006", "purpose": "Box standing on a shelf, light from upper right." },
+      { "name": "plank", "value": "0 18px 28px -6px #0008", "purpose": "Shadow under an oak plank." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Boxes lift, slide and settle like objects." },
+      { "name": "pull", "value": "view-transition .55s ease-out", "purpose": "Spine pulled into the face-out slot." }
+    ],
+    "breakpoints": [ { "name": "phone", "value": "720px" } ]
+  },
+  "components": [
+    {
+      "name": "Open the box",
+      "kind": "button",
+      "refersTo": "button-open",
+      "description": "Primary action on a face-out box, painted in the box's own ink and colour.",
+      "html": "<a class=\"ds-open\" href=\"#\">Open the box →</a>",
+      "css": ".ds-open { display:inline-flex; padding:12px 20px; border-radius:999px; background:#1b1464; color:#ffcb2e; font-weight:800; text-decoration:none; box-shadow:0 4px 10px -2px #0005; transition:translate .25s cubic-bezier(.16,1,.3,1); } .ds-open:hover { translate:0 -2px; }"
+    },
+    {
+      "name": "Shelf label",
+      "kind": "chip",
+      "refersTo": "label-filter",
+      "description": "Price-tag filter label.",
+      "html": "<button class=\"ds-label\">Puzzle</button>",
+      "css": ".ds-label { border:0; padding:4px 12px 4px 20px; background:#b8d2c2; color:#0f2e20; font-weight:800; font-size:.8rem; text-transform:uppercase; clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%); border-radius:0 4px 4px 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Board-Game Café Shelf",
+    "overview": "Every game is a printed box on an oak shelf against a bottle-green café wall. The newest stands face-out, and the rest stand spine-out and can be pulled forward. Opening a box leads to the game page, where the lid is the header and the tray holds the game.",
+    "keyCharacteristics": ["Painted green wall", "Oak planks under every row", "Each game paints its own box", "Chunky printed box lettering"],
+    "rules": [
+      { "name": "The box owns its colour", "body": "Only a game's own box, spine, lid and tray use its colour.", "section": "colors" },
+      { "name": "One colour means new", "body": "Coral appears only on the New tag.", "section": "colors" }
+    ],
+    "dos": ["Give every game authored box art.", "Keep rows standing on planks."],
+    "donts": ["No glows, halos, gradient text or glass.", "No coral outside the New tag."]
+  }
+}

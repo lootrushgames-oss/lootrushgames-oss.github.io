@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- Box art for Ballpark, authored in SVG for the LootRush shelf (original artwork). -->
+  <rect width="300" height="300" fill="#2340ff"/>
+  <g stroke="#3d58ff" stroke-width="2">
+    <path d="M0 60H300M0 120H300M0 180H300M0 240H300M60 0V300M120 0V300M180 0V300M240 0V300"/>
+  </g>
+  <!-- target plaque -->
+  <g transform="translate(150 92) rotate(-4)">
+    <rect x="-96" y="-46" width="192" height="92" rx="20" fill="#ffd23f" stroke="#14142b" stroke-width="8"/>
+    <text y="30" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="78" fill="#14142b" letter-spacing="2">742</text>
+  </g>
+  <!-- number tiles -->
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#14142b">
+    <g transform="translate(62 196) rotate(-8)"><rect x="-34" y="-28" width="68" height="56" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">25</text></g>
+    <g transform="translate(150 192)"><rect x="-34" y="-28" width="68" height="56" rx="14" fill="#ff5a3c" stroke="#14142b" stroke-width="6"/><text y="11" fill="#fff">×</text></g>
+    <g transform="translate(238 198) rotate(7)"><rect x="-34" y="-28" width="68" height="56" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">30</text></g>
+    <g transform="translate(96 262) rotate(5)"><rect x="-34" y="-26" width="68" height="52" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">8</text></g>
+    <g transform="translate(204 264) rotate(-5)"><rect x="-34" y="-26" width="68" height="52" rx="14" fill="#fff" stroke="#14142b" stroke-width="6"/><text y="11">100</text></g>
+  </g>
+</svg>

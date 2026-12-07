@@ -4,34 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Play | LootRush Games</title>
-  <meta name="theme-color" content="#0f1024">
+  <meta name="theme-color" content="#17402e">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="preload" href="assets/fonts/bowlby-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">&#9733;</span><span>LootRush <b>Games</b></span></a>
+      <a class="sign" href="./"><img src="assets/logo.svg" alt="LootRush Games" width="216" height="62"></a>
+      <nav aria-label="Main">
+        <a class="back" href="./#games">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          Back to the shelf
+        </a>
+      </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="play-top" id="info"></div>
-    <div class="stage" id="stage"></div>
+    <div class="lid" id="lid"></div>
+    <div class="tray" id="tray"><div class="stage" id="stage"></div></div>
 
-    <section>
-      <div class="sec-head"><h2>More games</h2></div>
-      <div class="grid" id="more"></div>
+    <section class="section" aria-labelledby="more-title">
+      <div class="section-head"><h2 id="more-title">More from the shelf</h2></div>
+      <div class="rack" id="rack"></div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
+      <img src="assets/logo.svg" alt="LootRush Games" width="174" height="50">
       <span>&copy; <span id="yr"></span> LootRush Games</span>
-      <a href="./">All games</a>
+      <a href="https://github.com/lootrushgames-oss">GitHub</a>
     </div>
   </footer>
 

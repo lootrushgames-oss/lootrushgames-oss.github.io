@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ffcb2e"/><path d="M32 11l6.2 13.4 14.6 1.6-10.9 9.9 3 14.4L32 43l-12.9 7.3 3-14.4-10.9-9.9 14.6-1.6z" fill="#1b1464"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64.0 64.0" role="img" aria-label="LootRush Games"><title>LootRush Games</title><rect width="64" height="64" rx="14" fill="#17402e"/><g transform="translate(5 6) scale(.84)">
+  <g stroke="#2a1708" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 13 L19 20 M5 22 L16 25.5 M11 5 L20.5 14" fill="none" stroke="#ffc93c" stroke-width="3.6"/>
+    <path d="M14 30 L18 21 Q20 17 24.5 17.5 L52 21 Q56 21.6 55.5 25.5 L54.5 31 Z" fill="#c8894a"/>
+    <path d="M24 18 L21.5 30" fill="none" stroke-width="2.4"/>
+    <path d="M46 20.2 L44.5 31" fill="none" stroke-width="2.4"/>
+    <path d="M33.5 3.5 L37.6 11.8 L46.6 13.1 L40.1 19.4 L41.6 28.4 L33.5 24.1 L25.4 28.4 L26.9 19.4 L20.4 13.1 L29.4 11.8 Z" fill="#ffc93c"/>
+    <rect x="10" y="30" width="46" height="27" rx="5" fill="#c8894a"/>
+    <path d="M10 39.5 H56" fill="none" stroke="#8c5526" stroke-width="3"/>
+    <path d="M24 30 V57 M42 30 V57" fill="none" stroke-width="2.4"/>
+    <rect x="28.5" y="34.5" width="9" height="11" rx="2.5" fill="#ffc93c"/>
+    <path d="M33 39 V42" fill="none" stroke-width="2.2"/>
+  </g></g></svg>
