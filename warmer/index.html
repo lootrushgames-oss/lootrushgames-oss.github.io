@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warmer: find the mystery country</title>
+<meta name="description" content="A new mystery country every day. Guess anywhere on the globe and every guess tells you how warm you are.">
+<meta name="theme-color" content="#ff6a3d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Bowlby+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+    <div class="brand">
+      <span class="logo">WARMER</span>
+      <span class="mode-tag" id="mode-tag">Daily #1</span>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="btn-mode" aria-label="Switch mode" title="Practice mode">∞</button>
+      <button class="icon-btn" id="btn-stats" aria-label="Stats">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="globe" aria-label="Globe. Drag to spin, tap a country to pick it."></div>
+    <div id="loading">Spinning up the globe…</div>
+
+    <div class="thermo" id="thermo" aria-hidden="true">
+      <div class="thermo-tube"><div class="thermo-fill" id="thermo-fill"></div></div>
+      <div class="thermo-bulb"></div>
+      <div class="thermo-label" id="thermo-label">—</div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <section class="panel">
+    <form id="guess-form" autocomplete="off">
+      <div class="input-wrap">
+        <input id="guess-input" type="text" placeholder="Type a country or tap the globe" aria-label="Country name" autocomplete="off" autocapitalize="words" spellcheck="false">
+        <ul id="suggest" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="go" id="guess-btn">Guess</button>
+    </form>
+    <div class="meta-row">
+      <span id="guess-count">0 guesses</span>
+      <button type="button" class="link-btn" id="btn-hint">Need a hint?</button>
+    </div>
+    <ol id="guess-list"></ol>
+  </section>
+</div>
+
+<dialog id="dlg-help">
+  <h2>How to play</h2>
+  <p>There's a mystery country somewhere on the globe. Find it in as few guesses as you can.</p>
+  <ul class="rules">
+    <li>Type a country, or tap one on the globe, and press <b>Guess</b>.</li>
+    <li>Each guess lights up by temperature. The closer its border is to the mystery country, the hotter it glows.</li>
+    <li>Neighbours of the mystery country show <b>Scorching</b> (0 km).</li>
+  </ul>
+  <div class="scale">
+    <span style="--c:#4a78d8">Freezing</span><span style="--c:#7fb3e6">Cold</span><span style="--c:#f2d36b">Mild</span><span style="--c:#ffa040">Warm</span><span style="--c:#ff6a3d">Hot</span><span style="--c:#d6232f">Scorching</span>
+  </div>
+  <p class="small">A new daily country at midnight. Tap <b>∞</b> for unlimited practice rounds.</p>
+  <button class="go wide" data-close>Let's play</button>
+</dialog>
+
+<dialog id="dlg-stats">
+  <h2 id="stats-title">Your stats</h2>
+  <div class="win-line" id="win-line" hidden></div>
+  <div class="stat-grid">
+    <div><b id="st-played">0</b><span>Played</span></div>
+    <div><b id="st-avg">–</b><span>Avg guesses</span></div>
+    <div><b id="st-streak">0</b><span>Streak</span></div>
+    <div><b id="st-best">0</b><span>Best streak</span></div>
+  </div>
+  <h3>Guesses per win</h3>
+  <div id="dist" class="dist"></div>
+  <div class="next" id="next-wrap" hidden>Next country in <b id="next-time">--:--:--</b></div>
+  <div class="dlg-actions">
+    <button class="go" id="btn-share" hidden>Share result</button>
+    <button class="go ghost" id="btn-practice" hidden>Play practice</button>
+    <button class="go ghost" data-close>Close</button>
+  </div>
+</dialog>
+
+<script src="vendor/globe.gl.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

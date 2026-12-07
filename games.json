@@ -50,6 +50,31 @@
     "daily": true
   },
   {
+    "slug": "warmer",
+    "title": "Warmer",
+    "tagline": "Find the mystery country on the globe. Every guess tells you how warm you are.",
+    "tags": [
+      "Geography",
+      "Puzzle",
+      "Daily"
+    ],
+    "cover": "assets/warmer.svg",
+    "box": "assets/box-warmer.svg",
+    "color": "#ff6a3d",
+    "ink": "#2a1a12",
+    "facts": [
+      "1 player",
+      "New country daily",
+      "Free"
+    ],
+    "url": "warmer/",
+    "added": "2026-12-06",
+    "featured": false,
+    "scene": "assets/scene-warmer.svg",
+    "section": "Daily puzzles",
+    "daily": true
+  },
+  {
     "slug": "putt-peaks",
     "title": "Putt Peaks",
     "tagline": "Mini golf on floating islands. Drag back, let go, and sink it in as few putts as you can.",
