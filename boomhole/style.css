@@ -135,14 +135,15 @@ dialog::backdrop { background: rgba(8, 5, 3, .7); }
 /* Boomhole additions */
 .pips { display: flex; flex-wrap: wrap; gap: 3px; min-height: 12px; }
 .pips i { width: 9px; height: 12px; border-radius: 3px; background: var(--accent); }
-.pips i.k-g { background: #7fc24a; } .pips i.k-b { background: #3fb7e8; } .pips i.k-s { background: #ffcf3a; } .pips i.k-m { background: #c46bff; }
-.tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px 12px 0; }
+.pips i.k-g { background: #7fc24a; } .pips i.k-b { background: #3fb7e8; } .pips i.k-s { background: #ffcf3a; } .pips i.k-m { background: #c46bff; } .pips i.k-n { background: #d8ff3a; }
+.tray { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 10px 12px 0; }
 .bomb {
   position: relative; border: 2px solid var(--line); background: var(--panel); border-radius: 14px; padding: 6px 2px 5px;
   display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--mute); line-height: 1.1;
 }
 .bomb svg { width: 30px; height: 30px; }
 .bomb .n { position: absolute; top: 3px; right: 6px; font-size: 13px; color: var(--ink); }
+.bomb[data-b="n"]:not(:disabled) { border-color: #6a7a20; }
 .bomb[aria-checked="true"] { border-color: var(--accent); background: #3a2234; color: var(--ink); box-shadow: 0 0 0 2px rgba(255,90,60,.25); }
 .bomb:disabled { opacity: .3; cursor: default; }
 .bomb .k { position: absolute; top: 3px; left: 6px; font-size: 10px; opacity: .6; }

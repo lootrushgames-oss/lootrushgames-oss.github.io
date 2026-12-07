@@ -15,7 +15,7 @@ const DAY_NUM = Math.round((new Date(TODAY + 'T12:00:00') - new Date('2026-12-07
 const DAILY_SEED = 'boomhole:' + TODAY;
 
 // ---------- look ----------
-const BOMB_COL = { d: '#ff5a3c', g: '#7fc24a', b: '#3fb7e8', s: '#ffcf3a', m: '#c46bff', gas: '#c8f05a' };
+const BOMB_COL = { d: '#ff5a3c', g: '#7fc24a', b: '#3fb7e8', s: '#ffcf3a', m: '#c46bff', n: '#d8ff3a', gas: '#c8f05a' };
 const STRATA_LOOK = [
   { bg: '#2a1c16', dirt: '#7a5238', hi: '#93664a', emoji: '🟫' },
   { bg: '#2b1a17', dirt: '#86553f', hi: '#a06a50', emoji: '🟧' },
@@ -44,6 +44,7 @@ const BOMB_SVG = {
   g: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="19" rx="9" ry="10" fill="#7fc24a"/><path d="M8 16h16M8 22h16M16 9v20" stroke="#4f7d2a" stroke-width="2"/><rect x="12" y="5" width="8" height="5" rx="1.5" fill="#5b6a52"/><circle cx="23" cy="7" r="3" fill="none" stroke="#c9c9c9" stroke-width="2"/></svg>`,
   b: `<svg viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="13" rx="3" fill="#3fb7e8"/><path d="M10 15h12l-6 15z" fill="#d7e6ee"/><path d="M12 19h8M13.5 23h5" stroke="#8aa3b0" stroke-width="2"/><rect x="10" y="7" width="12" height="3" fill="#1f6f92"/></svg>`,
   s: `<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="7" fill="#ffcf3a"/><path d="M3 17a13 13 0 0 1 4-9M29 17a13 13 0 0 0-4-9M3 17a13 13 0 0 0 4 9M29 17a13 13 0 0 1-4 9" stroke="#ffcf3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="16" cy="17" r="3" fill="#8a6a10"/></svg>`,
+  n: `<svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="22" rx="11" fill="#2a2a24"/><circle cx="16" cy="18" r="9" fill="#d8ff3a"/><circle cx="16" cy="18" r="2" fill="#2a2a24"/><path d="M16 18l-4.5-7.8a9 9 0 0 1 9 0zM16 18l9 0a9 9 0 0 1-4.5 7.8zM16 18l-4.5 7.8a9 9 0 0 1-4.5-7.8z" fill="#2a2a24"/><rect x="13" y="2" width="6" height="6" rx="1.5" fill="#55554a"/></svg>`,
   m: `<svg viewBox="0 0 32 32"><circle cx="15" cy="19" r="11" fill="#c46bff"/><circle cx="11" cy="15" r="3.5" fill="#fff" opacity=".35"/><rect x="18" y="5" width="6" height="6" rx="1.5" fill="#6b3a8c" transform="rotate(35 21 8)"/><path d="M24 6q3-4 6-3" stroke="#d8c8a8" stroke-width="2" fill="none"/><path d="M15 14l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#fff6d0"/></svg>`,
 };
 
@@ -103,9 +104,12 @@ function boom() {
   seq.boomed = true; view = g;
   const blasts = seq.ev.filter(e => e.t === 'blast');
   for (const b of blasts) seq.waveT.push({ at: seq.t + b.wave * WAVE_GAP, b, done: false });
-  for (const e of seq.ev) if (e.t === 'loot') {
-    setTimeout(() => { floatText(e.x, e.y, `+${e.n} ${R.BOMBS[e.bomb].name}`, BOMB_COL[e.bomb]); sfx('loot'); }, 120 + e.wave * WAVE_GAP * 1000);
-  }
+  const loot = {};
+  for (const e of seq.ev) if (e.t === 'loot') { const L = loot[e.bomb] || (loot[e.bomb] = { n: 0, x: e.x, y: e.y, wave: e.wave }); L.n += e.n; }
+  Object.entries(loot).forEach(([b, L], i) => {
+    const x = Math.max(1, Math.min(R.W - 2, L.x)), y = Object.keys(loot).length > 1 ? seq.y + 1 - i * .55 : L.y;
+    setTimeout(() => { floatText(x, y, `+${L.n} ${R.BOMBS[b].name}`, BOMB_COL[b]); sfx('loot'); }, 120 + L.wave * WAVE_GAP * 1000 + i * 90);
+  });
   if (!g.hand[sel]) sel = R.BOMB_ORDER.find(k => g.hand[k]) || sel;
   updateUI();
 }
@@ -151,7 +155,8 @@ function step(dt) {
   vis.shake = Math.max(0, vis.shake - dt * 28);
   for (const p of particles) { p.vy += 20 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
-  for (const s of smoke) { s.r += dt * 1.2; s.y -= dt * .6; s.life -= dt; }
+  for (const s of smoke) { s.r += dt * 1.2; s.y -= dt * (s.rise || .6); s.life -= dt; }
+  whiteout = Math.max(0, whiteout - dt * 1.6);
   smoke = smoke.filter(s => s.life > 0);
   for (const f of flashes) f.life -= dt;
   flashes = flashes.filter(f => f.life > 0);
@@ -174,8 +179,14 @@ function blastFx(b) {
     if (Math.random() < .5) smoke.push({ x: x + .5, y: y + .5, r: .3, life: .8 + Math.random() * .5 });
   }
   for (const [x, y] of b.area) if (Math.random() < .35) particles.push({ x: x + .5, y: y + .5, vx: (Math.random() - .5) * 8, vy: -Math.random() * 6, life: .3, col: '#ffd66b', s: Math.max(2, cs * .07) });
-  sfx('boom', big, o.bomb === 'gas');
+  if (o.bomb === 'n') {
+    vis.shake = 26; whiteout = 1;
+    for (let i = 0; i < 26; i++) smoke.push({ x: o.x + .5 + (Math.random() - .5) * 2.2, y: o.y + 2 - Math.random() * 3, r: .6 + Math.random() * .8, life: 1.6 + Math.random() * 1.2, rise: 2.5 + Math.random() * 2, col: i % 3 ? '#9a8a70' : '#d07a40' });
+    for (let i = 0; i < 18; i++) smoke.push({ x: o.x + .5 + (Math.random() - .5) * 5, y: o.y - 3.5 - Math.random() * 1.5, r: .9 + Math.random() * .9, life: 2 + Math.random(), rise: 1.2, col: '#b09a7a' });
+    sfx('nuke');
+  } else sfx('boom', big, o.bomb === 'gas');
 }
+let whiteout = 0;
 
 const SX = x => ox + x * cs, SY = y => (y - vis.cam) * cs;
 
@@ -207,7 +218,7 @@ function draw(t) {
   drawMole(t);
   if (seq && !seq.boomed) { const [bx, by] = bombPos(); drawBomb(seq.bomb, SX(bx), SY(by), cs * .62, t); }
 
-  for (const s of smoke) { ctx.globalAlpha = Math.max(0, s.life) * .45; ctx.fillStyle = '#8c8290'; ctx.beginPath(); ctx.arc(SX(s.x), SY(s.y), s.r * cs, 0, 7); ctx.fill(); }
+  for (const s of smoke) { ctx.globalAlpha = Math.min(1, Math.max(0, s.life)) * .45; ctx.fillStyle = s.col || '#8c8290'; ctx.beginPath(); ctx.arc(SX(s.x), SY(s.y), s.r * cs, 0, 7); ctx.fill(); }
   for (const f of flashes) {
     const k = f.life / f.max; ctx.globalAlpha = k * .85;
     const gr = ctx.createRadialGradient(SX(f.x), SY(f.y), 0, SX(f.x), SY(f.y), f.r * cs * (1.4 - k * .4));
@@ -215,6 +226,7 @@ function draw(t) {
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(SX(f.x), SY(f.y), f.r * cs * 1.4, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  if (whiteout > 0) { ctx.fillStyle = `rgba(255,252,225,${Math.min(1, whiteout * 1.3)})`; ctx.fillRect(-20, -20, cw + 40, ch + 40); }
   for (const p of particles) { ctx.globalAlpha = Math.min(1, p.life * 3); ctx.fillStyle = p.col; ctx.fillRect(SX(p.x) - p.s / 2, SY(p.y) - p.s / 2, p.s, p.s); }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.font = `800 ${Math.round(cs * .34)}px "Bricolage Grotesque", sans-serif`;
@@ -302,6 +314,12 @@ function drawBomb(k, cx, cy, s, t) {
     ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.arc(0, 0, s * .24, 0, 7); ctx.fill();
     ctx.strokeStyle = '#ffcf3a'; ctx.lineWidth = s * .06; const p = (t / 300) % 1;
     ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.arc(0, 0, s * (.3 + p * .2), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+  } else if (k === 'n') {
+    ctx.fillStyle = '#2a2a24'; ctx.beginPath(); ctx.arc(0, s * .04, s * .4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#d8ff3a'; ctx.beginPath(); ctx.arc(0, s * .04, s * .3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2a2a24';
+    for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 3 + t / 400; ctx.beginPath(); ctx.moveTo(0, s * .04); ctx.arc(0, s * .04, s * .27, a - .5, a + .5); ctx.fill(); }
+    ctx.fillStyle = '#d8ff3a'; ctx.beginPath(); ctx.arc(0, s * .04, s * .07, 0, 7); ctx.fill();
   } else if (k === 'm') {
     ctx.fillStyle = '#c46bff'; ctx.beginPath(); ctx.arc(0, s * .04, s * .36, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(-s * .12, -s * .1, s * .1, 0, 7); ctx.fill();
@@ -377,7 +395,7 @@ addEventListener('keydown', e => {
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); walk('L'); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); walk('R'); }
   else if (k === ' ' || k === 'ArrowDown' || k === 's' || k === 'S' || k === 'Enter') { e.preventDefault(); if (!e.repeat) drop(); }
-  else if (k >= '1' && k <= '5') pick(R.BOMB_ORDER[+k - 1]);
+  else if (k >= '1' && k <= '6') pick(R.BOMB_ORDER[+k - 1]);
 });
 document.querySelectorAll('.pad-btn').forEach(b => b.addEventListener('click', () => {
   const a = b.dataset.act; if (a === 'drop') drop(); else walk(a); cv.focus({ preventScroll: true });
@@ -415,6 +433,7 @@ function sfx(kind, n = 1, gas = false) {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { return; }
   if (kind === 'toss') { tone(500, .12, 'sine', .05, 1.6); noise(FUSE + .1, .04, 6000, TOSS); }
   else if (kind === 'boom') { const v = Math.min(.5, .22 + n * .01); noise(.6, v, gas ? 900 : 420); tone(gas ? 120 : 75, .45, 'sine', v * .8, .4); }
+  else if (kind === 'nuke') { noise(2.2, .5, 300); noise(.4, .35, 4000); tone(55, 1.8, 'sine', .45, .35); tone(110, 1.2, 'sawtooth', .08, .3, .05); }
   else if (kind === 'loot') { tone(660, .08, 'triangle', .07); tone(990, .12, 'triangle', .07, 1, .07); }
   else if (kind === 'fall') { tone(420, .2, 'sine', .04, .45); }
   else if (kind === 'deny') { tone(150, .12, 'square', .05); }
@@ -463,7 +482,7 @@ $('btn-again').onclick = () => { $('dlg-end').close(); startPractice(); };
 $('btn-share').onclick = async () => {
   const em = []; for (let m = 0; m < Math.max(g.depth, 1); m += 20) em.push(STRATA_LOOK[R.stratumAt(m)].emoji);
   const url = location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
-  const text = `Boomhole #${DAY_NUM} 💣 ${g.depth}m\n${em.slice(0, 16).join('')}\n💥${g.thrown} 📦${g.crates} ⛓️${g.chains}\n${url}`;
+  const text = `Boomhole #${DAY_NUM} 💣 ${g.depth}m${saved && saved.log.includes('n') ? ' ☢️' : ''}\n${em.slice(0, 16).join('')}\n💥${g.thrown} 📦${g.crates} ⛓️${g.chains}\n${url}`;
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text });
     else { await navigator.clipboard.writeText(text); toast('Result copied'); }

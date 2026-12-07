@@ -18,10 +18,11 @@ export const BOMBS = {
   b: { key: 'b', name: 'Bore Charge',  blurb: 'Punches a column 6 deep, cuts stone',   power: 2, cells: square(0, 5, 0, 0) },
   s: { key: 's', name: 'Shockwave',    blurb: 'Clears two whole rows wall to wall',   power: 1, cells: square(0, 1, -W, W) },
   m: { key: 'm', name: 'Mega Charge',  blurb: 'Huge blast that even cracks bedrock',   power: 3, cells: disc(1, 3) },
+  n: { key: 'n', name: 'Nuke',         blurb: 'Rare. Vaporises everything, bedrock too', power: 4, cells: disc(3, 5) },
 };
-export const BOMB_ORDER = ['d', 'g', 'b', 's', 'm'];
-export const START_HAND = { d: 10, g: 4, b: 2, s: 1, m: 0 };
-const CRATE_TABLE = [['d', 2, 44], ['g', 1, 26], ['b', 1, 14], ['s', 1, 9], ['m', 1, 7]]; // bomb, count, weight
+export const BOMB_ORDER = ['d', 'g', 'b', 's', 'm', 'n'];
+export const START_HAND = { d: 10, g: 4, b: 2, s: 1, m: 0, n: 0 };
+const CRATE_TABLE = [['d', 2, 44], ['g', 1, 26], ['b', 1, 14], ['s', 1, 9], ['m', 1, 6], ['n', 1, 2]]; // bomb, count, weight
 
 export const TUNE = { stone0: 0.08, stoneSlope: 0.0011, stoneMax: 0.42, bed0: 0.02, bedSlope: 0.0004, bedMax: 0.14, gas: 0.035, crate: 0.075, crateSlope: 0.00002, crateMin: 0.04, cave: 0.025 };
 
@@ -140,7 +141,7 @@ function explode(g, cells, power, ev, wave, origin) {
     if (c === EMPTY) continue;
     if (c === DIRT) setCell(g, x, y, EMPTY);
     else if (c === STONE) setCell(g, x, y, power >= 2 ? EMPTY : DIRT);
-    else if (c === BEDROCK) { if (power >= 3) setCell(g, x, y, STONE); else continue; }
+    else if (c === BEDROCK) { if (power >= 4) setCell(g, x, y, EMPTY); else if (power >= 3) setCell(g, x, y, STONE); else continue; }
     else if (c === GAS) { setCell(g, x, y, EMPTY); chained.push([x, y]); }
     else if (c === CRATE) {
       setCell(g, x, y, EMPTY);
