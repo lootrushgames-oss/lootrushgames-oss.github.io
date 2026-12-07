@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Propwash</title>
+<meta name="description" content="Grow your plane on the pier, launch off the ramp and glide over the islands. A free LootRush game.">
+<meta name="theme-color" content="#3f7fd4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+<script type="module" src="/lootrush-live.js" data-game="propwash"></script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="loading">
+  <div class="logo">Prop<span>wash</span></div>
+  <div class="lbar"><i id="loadFill"></i></div>
+  <p id="loadMsg">Fuelling up the planes...</p>
+</div>
+
+<!-- hangar -->
+<section class="screen" id="hangar" hidden>
+  <header class="top">
+    <div class="pill stage">Stage <b id="stageNum">1</b><small>Goal <span id="goalTxt">200 m</span></small></div>
+    <div class="right">
+      <div class="pill coins"><i class="coin"></i><b data-coins>0</b></div>
+      <button id="muteBtn" class="iconbtn" aria-label="Toggle sound">
+    <svg class="on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="offi" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+    </div>
+  </header>
+  <div class="title">
+    <div class="logo">Prop<span>wash</span></div>
+    <p>Fly through gates to grab cogs. More cogs build a better plane. Then hit the ramp and glide!</p>
+  </div>
+  <div class="bottom">
+    <div class="fleetwrap"><div class="lbl">Your fleet</div><div id="fleet"></div></div>
+    <div id="upgrades"></div>
+    <button id="flyBtn" class="big">Fly!</button>
+  </div>
+</section>
+
+<!-- results -->
+<section class="screen" id="results" hidden>
+  <div class="card">
+    <h2 id="rTitle">Splashdown!</h2>
+    <div class="dist" id="rDist">0 m</div>
+    <div class="best" id="rBest">Best 0 m</div>
+    <div class="flew"><img id="rPlane" alt=""><span>Flown in the <b id="rPlaneName">Sparrow</b></span></div>
+    <div class="rows" id="rRows"></div>
+    <p class="sub" id="rSub"></p>
+    <button id="collectBtn" class="big">Collect</button>
+  </div>
+</section>
+<section class="screen" id="none" hidden></section>
+
+<!-- in-run HUD -->
+<div id="hud" hidden data-mode="run">
+  <div class="runhud">
+    <div id="cogBox" class="pill cogs">
+      <svg class="cog" viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>
+      <b id="cogNum">0</b>
+    </div>
+    <div class="tier">
+      <span id="tierName">Sparrow</span>
+      <div class="tbar"><i id="tierFill"></i></div>
+      <div id="tierNext"><img id="nextThumb" alt=""><small><span id="nextNeed">30</span></small></div>
+    </div>
+  </div>
+  <div class="flyhud">
+    <div class="distbox"><b id="distNum">0</b><small>m</small></div>
+    <div class="goalbar"><i id="goalFill"></i><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 3L16 10H7v11z" fill="currentColor"/></svg></div>
+    <div class="ringc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg><b id="ringNum">0</b></div>
+  </div>
+  <div id="hint">Drag left and right to steer</div>
+  <div id="gauge" hidden>
+    <div class="arc"><i id="needle"></i></div>
+    <b>Tap to launch!</b>
+  </div>
+</div>
+<div id="pops"></div>
+<div id="banner"></div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

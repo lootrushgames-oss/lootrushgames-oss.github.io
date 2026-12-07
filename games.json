@@ -275,5 +275,30 @@
     "scene": "assets/scene-card-night.svg",
     "section": "Family game night",
     "daily": false
+  },
+  {
+    "slug": "propwash",
+    "title": "Propwash",
+    "tagline": "Fly down the pier through cog gates to build a better plane, then launch off the ramp and glide over the islands.",
+    "tags": [
+      "Planes",
+      "3D",
+      "Upgrades"
+    ],
+    "cover": "assets/propwash.svg",
+    "box": "assets/box-propwash.jpg",
+    "color": "#3f7fd4",
+    "ink": "#ffffff",
+    "facts": [
+      "1 player",
+      "7 planes to build",
+      "Free"
+    ],
+    "url": "propwash/",
+    "added": "2026-12-07",
+    "featured": false,
+    "scene": "assets/scene-propwash.jpg",
+    "section": "Arcade & sports",
+    "daily": false
   }
 ]
