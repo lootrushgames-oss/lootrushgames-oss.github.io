@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const GRAV = 24, JUMP = 8.8, RUN = 8.5, CROUCH_SPD = 4;
 const ACC = 12, FRIC = 7, SLIDE_FRIC = 0.45, AIR_ACC = 12, AIR_CAP = 0.85, MAX_SPD = 24;
 const SLIDE_BOOST = 4.5, SLIDE_CAP = 16, SLIDE_TIME = 0.8, SLIDE_CD = 0.9;
-const DIFF = { easy: { react: 1.7, spread: 0.035, skill: [0.4, 0.6] }, normal: { react: 1.2, spread: 0.018, skill: [0.55, 0.8] }, hard: { react: 0.85, spread: 0.006, skill: [0.75, 0.95] }, insane: { react: 0.55, spread: 0.002, skill: [0.9, 1] } };
+const DIFF = { casual: { react: 2.1, spread: 0.065, skill: [0.22, 0.42], err: 2.2 }, easy: { react: 1.7, spread: 0.035, skill: [0.4, 0.6] }, normal: { react: 1.2, spread: 0.018, skill: [0.55, 0.8] }, hard: { react: 0.85, spread: 0.006, skill: [0.75, 0.95] }, insane: { react: 0.55, spread: 0.002, skill: [0.9, 1] } };
 let diff = DIFF.normal;
 const RESPAWN = 2.5;
 let MATCH_TIME = 300, GOAL = 20;
@@ -576,7 +576,7 @@ function botThink(b, dt) {
       const d = b.pos.distanceTo(f.pos);
       if (d < bestD && los(b, f)) { bestD = d; best = f; }
     }
-    if (best && best !== ai.target) { ai.seeT = 0; ai.errX = rand(-0.25, 0.25); ai.errY = rand(-0.12, 0.12); }
+    if (best && best !== ai.target) { ai.seeT = 0; const em = diff.err || 1; ai.errX = rand(-0.25, 0.25) * em; ai.errY = rand(-0.12, 0.12) * em; }
     ai.visible = !!best;
     if (best) { ai.target = best; ai.lastSeen = best.pos.clone(); }
     else if (ai.target && !ai.target.alive) ai.target = null;
@@ -1120,14 +1120,14 @@ const MAX_PLAYERS = 10;
 const hello = () => ({ t: 'hello', name: myName || 'Player', wi: primaryIdx, v: 2 });
 const randomMap = () => MAPS[(Math.random() * MAPS.length) | 0];
 // match rules: public / quick practice use PUBLIC_CFG; custom games use the Custom tab
-const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300 };
+const PUBLIC_CFG = { bots: 9, diff: 'casual', map: 'random', goal: 20, time: 300 };
 const custom = Object.assign({ ...PUBLIC_CFG, bots: 5 }, prefs.custom || {});
 let cfg = { ...PUBLIC_CFG };
 function useCfg(c) {
   cfg = { ...c }; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
 }
 const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
-const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
+const DIFF_LABEL = { casual: 'Casual', easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
 function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min`; }
 function clearFighters() { for (const f of fighters) if (f.avatar) scene.remove(f.avatar); fighters = []; }
 function enterGame() {
@@ -1148,8 +1148,27 @@ async function guarded(label, fn) {
 const quickPlay = () => guarded('Finding a match…', async () => {
   if (!netAvailable()) throw new Error('Online play is unavailable right now.');
   const r = await net.quickPlay(hello());
-  if (r.joined) startClient(r.joined); else { useCfg(PUBLIC_CFG); startHost(); }
+  if (r.joined) startClient(r.joined);
+  else { useCfg({ ...PUBLIC_CFG, bots: 0 }); startHost(); queueT = QUEUE_TIME; showQueue(); }
 });
+// Quick Match queue: the host roams the map for up to QUEUE_TIME seconds while real
+// players can join; then bots fill the empty slots and the match starts fresh.
+const QUEUE_TIME = 10;
+let queueT = 0;
+function showQueue() {
+  let el = $('queue');
+  if (!el) { el = document.createElement('div'); el.id = 'queue'; $('hud').appendChild(el); }
+  const humans = fighters.filter(f => !f.isBot).length;
+  el.hidden = queueT <= 0;
+  el.innerHTML = `Finding players… <b>${Math.ceil(queueT)}</b><small>${humans} of ${MAX_PLAYERS} joined · bots fill the rest</small>`;
+}
+function queueTick(dt) {
+  if (queueT <= 0) return;
+  queueT -= dt;
+  const humans = fighters.filter(f => !f.isBot).length;
+  if (queueT <= 0 || humans >= MAX_PLAYERS) { queueT = 0; showQueue(); useCfg(PUBLIC_CFG); startHostMatch(map); updateRoomInfo(); }
+  else showQueue();
+}
 const createPrivate = () => guarded('Creating your game…', async () => {
   if (!netAvailable()) throw new Error('Online play is unavailable right now.');
   useCfg(custom);
@@ -1184,7 +1203,7 @@ function updateRoomInfo() {
 // ---------------- host (also used for offline practice)
 let botSeq = 0;
 function startHost() {
-  clearFighters(); botSeq = 0;
+  clearFighters(); botSeq = 0; queueT = 0; if ($('queue')) $('queue').hidden = true;
   player = new Fighter('H', myName || 'You', HUMAN_COLORS[0], 'local', WEAPONS[primaryIdx]);
   fighters = [player];
   if (net.mode === 'host') {
@@ -1421,7 +1440,8 @@ function netTick(dt) {
 function regen(f, dt) { f.hurtT += dt; if (f.hurtT > 4 && f.hp < 100) f.hp = Math.min(100, f.hp + 25 * dt); }
 function step(dt) {
   const auth = authority(), now = performance.now();
-  if (auth && interT <= 0) matchT -= dt;
+  if (auth && interT <= 0 && queueT <= 0) matchT -= dt;
+  if (auth) queueTick(dt);
   if (!auth && interT > 0) interT -= dt;
   fireQueued -= dt;
   if (player.alive) {

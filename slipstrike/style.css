@@ -262,3 +262,7 @@ body.touch #mapName{display:none}
 body.touch #speed{display:none}
 body.touch #scoreboard{min-width:0;width:min(560px,90vw);top:8%;font-size:13px}
 @media (max-height:500px){ #menu .ver{display:none} #menu .logo{font-size:34px;margin-bottom:12px} #tabs button{font-size:20px} }
+
+#queue{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(20,12,40,.75);padding:10px 22px;border-radius:14px;font-size:22px;font-weight:800;text-align:center;pointer-events:none}
+#queue b{color:#ffd23f}
+#queue small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:4px}
