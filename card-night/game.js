@@ -177,7 +177,7 @@ function lobbyOptions(el, host) {
   const fixed = g.min === g.max; const maxBots = Math.max(0, g.max - humans);
   if (!fixed) opts.bots = Math.min(Math.max(opts.bots, Math.max(0, g.min - humans)), maxBots);
   el.innerHTML = `<label>Game</label><div class="seg" id="o-game">${Object.values(GAMES).map((x) => `<button data-v="${x.id}">${x.title}</button>`).join('')}</div>
-    ${fixed ? `<div class="note">${g.title} is for 4 players. Computer players fill any empty seats.</div>` : `<label>Computer players</label><div class="seg" id="o-bots">${[0, 1, 2, 3].filter((k) => k <= maxBots).map((k) => `<button data-v="${k}" ${humans + k < g.min ? 'disabled' : ''}>${k}</button>`).join('')}</div>`}
+    ${fixed ? `<div class="note">${humans > g.max ? `<b>${g.title} seats ${g.max}.</b> ${esc(L.players().slice(g.max).map((p) => p.name).join(', '))} will watch this one. Pick Crazy Eights or Go Fish so everyone plays.` : `${g.title} is for ${g.max} players. Computer players fill any empty seats.`}</div>` : `<label>Computer players</label><div class="seg" id="o-bots">${[0, 1, 2, 3].filter((k) => k <= maxBots).map((k) => `<button data-v="${k}" ${humans + k < g.min ? 'disabled' : ''}>${k}</button>`).join('')}</div>`}
     <div class="note">${esc(g.rules[0])}</div>`;
   el.querySelectorAll('#o-game button').forEach((b) => { b.classList.toggle('on', b.dataset.v === opts.game); b.onclick = () => { opts.game = b.dataset.v; store.set('cn_opts', opts); L && L.room.send('view', { phase: 'lobby', opts }); lobbyOptions(el, true); }; });
   el.querySelectorAll('#o-bots button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === opts.bots); b.onclick = () => { opts.bots = +b.dataset.v; store.set('cn_opts', opts); lobbyOptions(el, true); }; });
