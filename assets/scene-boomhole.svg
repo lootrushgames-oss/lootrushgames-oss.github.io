@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- Boomhole scene: original artwork for LootRush Games. -->
+  <defs>
+    <linearGradient id="bs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6a"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+    <radialGradient id="bs-boom" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffcf3a"/><stop offset=".7" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bs-sky)"/><circle cx="520" cy="60" r="34" fill="#ffd27a"/>
+  <path d="M0 110l70-30 60 18 80-34 70 26 90-30 80 28 90-22 100 26v20H0z" fill="#4a2f4a"/>
+  <rect y="110" width="640" height="100" fill="#7a5238"/><rect y="210" width="640" height="90" fill="#86553f"/><rect y="300" width="640" height="100" fill="#5d5a36"/>
+  <rect y="106" width="640" height="10" fill="#5b8a3a"/>
+  <path d="M270 110h100v70h40v70h-40v150h-100v-150h-40v-70h40z" fill="#2a1c16"/>
+  <circle cx="320" cy="330" r="90" fill="url(#bs-boom)"/>
+  <g fill="#c08a48"><rect x="230" y="270" width="12" height="12" transform="rotate(20 236 276)"/><rect x="400" y="260" width="10" height="10"/><rect x="250" y="320" width="9" height="9" fill="#9a97a0"/><rect x="392" y="330" width="12" height="12" fill="#c8f05a"/></g>
+  <g fill="#8c8290" opacity=".5"><circle cx="300" cy="260" r="22"/><circle cx="345" cy="250" r="18"/><circle cx="322" cy="235" r="14"/></g>
+  <rect x="470" y="150" width="44" height="44" rx="4" fill="#b07a3c" stroke="#7a4f22" stroke-width="5"/><circle cx="492" cy="172" r="7" fill="#ff5a3c"/>
+  <circle cx="140" cy="250" r="22" fill="#3f5a1c"/><circle cx="140" cy="250" r="15" fill="#c8f05a"/>
+  <rect x="80" y="150" width="44" height="44" rx="8" fill="#8d8a93"/><rect x="500" y="320" width="50" height="50" fill="#2b2730"/>
+  <g transform="translate(320 160)">
+    <ellipse cx="0" cy="8" rx="24" ry="26" fill="#7a5a8a"/><ellipse cx="0" cy="16" rx="14" ry="14" fill="#9d7fae"/>
+    <circle cx="-7" cy="0" r="3" fill="#1a1220"/><circle cx="7" cy="0" r="3" fill="#1a1220"/><ellipse cx="4" cy="7" rx="6" ry="4" fill="#ff8fb0"/>
+    <path d="M-21-13a21 15 0 0 1 42 0z" fill="#ffcf3a"/><rect x="-26" y="-15" width="52" height="5" fill="#ffcf3a"/><circle cx="5" cy="-21" r="4" fill="#fff6d0"/>
+  </g>
+</svg>

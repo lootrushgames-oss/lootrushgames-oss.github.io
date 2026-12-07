@@ -100,6 +100,31 @@
     "daily": true
   },
   {
+    "slug": "boomhole",
+    "title": "Boomhole",
+    "tagline": "Pick the right bomb, blast a hole, drop in. How deep can you get before your bombs run out?",
+    "tags": [
+      "Puzzle",
+      "Daily",
+      "Explosions"
+    ],
+    "cover": "assets/boomhole.svg",
+    "box": "assets/box-boomhole.svg",
+    "color": "#ff5a3c",
+    "ink": "#1a0b08",
+    "facts": [
+      "1 player",
+      "New dig site daily",
+      "Free"
+    ],
+    "url": "boomhole/",
+    "added": "2026-12-07",
+    "featured": false,
+    "scene": "assets/scene-boomhole.svg",
+    "section": "Daily puzzles",
+    "daily": true
+  },
+  {
     "slug": "putt-peaks",
     "title": "Putt Peaks",
     "tagline": "Mini golf on floating islands. Drag back, let go, and sink it in as few putts as you can.",

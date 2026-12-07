@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boomhole: blast your way down</title>
+<meta name="description" content="A new dig every day. Pick the right bomb, blast a hole, drop in, and see how deep you get before your bombs run out.">
+<meta name="theme-color" content="#1a1220">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Bowlby+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="side">
+      <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btn-sound" aria-label="Sound on" title="Sound">♪</button>
+    </div>
+    <div class="brand">
+      <span class="logo">BOOMHOLE</span>
+      <span class="tag" id="mode-tag">Daily #1</span>
+    </div>
+    <div class="side right">
+      <button class="icon-btn" id="btn-practice" aria-label="Practice run" title="Practice run (doesn't count)">∞</button>
+      <button class="icon-btn" id="btn-board" aria-label="Leaderboard and stats" title="Leaderboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="meter">
+      <div class="meter-label"><span>Bombs left</span><b id="bombs-num">17</b></div>
+      <div class="pips" id="pips"></div>
+    </div>
+    <div class="depth">
+      <b id="depth-num">0</b><span>m</span>
+      <small id="stratum">Mudflats</small>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas id="board" tabindex="0" aria-label="The dig site. Arrow keys walk, number keys pick a bomb, space drops it."></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <div class="tray" id="tray" role="radiogroup" aria-label="Bombs"></div>
+
+  <nav class="pad" aria-label="Controls">
+    <button class="pad-btn" data-act="L" aria-label="Walk left">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button class="pad-btn drop" data-act="drop" id="btn-drop" aria-label="Drop bomb">
+      <span id="drop-label">Drop Dynamite</span>
+    </button>
+    <button class="pad-btn" data-act="R" aria-label="Walk right">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </nav>
+</div>
+
+<dialog id="dlg-help" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>How to blast</h2>
+  <p>Everyone gets the same dig site today. Pick a bomb, drop it at your feet, and fall into the hole. Go as deep as you can before your bombs run out.</p>
+  <ul class="rules" id="help-bombs"></ul>
+  <ul class="rules">
+    <li><span class="sw sw-stone"></span><div><b>Stone</b> takes two blasts. Bore Charges cut straight through.</div></li>
+    <li><span class="sw sw-bed"></span><div><b>Bedrock</b> shrugs off blasts. Walk around it, or crack it with a Mega Charge.</div></li>
+    <li><span class="sw sw-gas"></span><div><b>Gas pockets</b> go off when hit, and their blasts set off more gas.</div></li>
+    <li><span class="sw sw-crate"></span><div><b>Supply crates</b> give you more bombs when you blow them open.</div></li>
+  </ul>
+  <p class="small">Walking over open ground is free. Your deepest point is your score. You get one scored run a day; ∞ starts a practice run.</p>
+  <p class="small"><b>Controls:</b> ← → walk, 1–5 pick a bomb, Space or ↓ drops it. On a phone, tap a bomb, then tap Drop.</p>
+  <form method="dialog"><button class="cta">Light the fuse</button></form>
+</dialog>
+
+<dialog id="dlg-end" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <p class="over" id="end-over">Out of bombs</p>
+  <div class="big"><b id="end-depth">0</b><span>m</span></div>
+  <p class="end-sub" id="end-sub"></p>
+  <div class="strata-strip" id="end-strip"></div>
+  <div class="end-stats" id="end-stats"></div>
+  <div class="row">
+    <button class="cta" id="btn-share">Share result</button>
+    <button class="ghost" id="btn-again">Practice run</button>
+  </div>
+  <section class="board-sec" id="end-board"></section>
+  <p class="next" id="end-next"></p>
+</dialog>
+
+<dialog id="dlg-board" class="sheet">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>Today's deepest</h2>
+  <section class="board-sec" id="board-list"></section>
+  <h3>Your runs</h3>
+  <div class="mystats" id="my-stats"></div>
+</dialog>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
