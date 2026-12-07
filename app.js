@@ -103,7 +103,7 @@ const CFG = {
       <div><h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
       ${g.url ? `<div class="actions">
         <button class="btn dark" id="fs" type="button">Full screen</button>
-        ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener">Open in a new tab</a>`}
+        ${focus ? '' : `<a class="btn open-tab" href="play.html?focus=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener"><span class="hide-sm">Open in a&nbsp;</span>new tab</a>`}
       </div>` : ''}`;
     $('stage').innerHTML = g.url
       ? `<iframe src="${esc(g.url)}" title="${esc(g.title)}" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>`
