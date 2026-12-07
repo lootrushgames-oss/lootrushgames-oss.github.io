@@ -242,3 +242,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .play:not(.focus) .mini-home { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; }
   .mini-home img { width: 28px; height: auto; }
 }
+
+/* Google's recommended way to hide AdSense units that come back empty (e.g. before the site is approved),
+   so an unfilled Auto ad doesn't leave a big blank hole. Filled ads are untouched. */
+ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }

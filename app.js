@@ -124,6 +124,8 @@ const CFG = {
     addEventListener('pageshow', fit);
     addEventListener('load', fit);
     document.fonts?.ready.then(fit);
+    // Re-measure whenever an ad changes size (AdSense fills, resizes or collapses it after load).
+    if (window.ResizeObserver && $('banner')) new ResizeObserver(() => fit()).observe($('banner'));
     [250, 1000].forEach((ms) => setTimeout(fit, ms));
     $('more').innerHTML = games.filter((x) => x !== g).sort(byNewest).map(card).join('') + workshop;
     return;
