@@ -760,12 +760,12 @@ function updateViewmodel(dt) {
 const ACTIONS = [
   ['forward', 'Move forward'], ['back', 'Move back'], ['left', 'Strafe left'], ['right', 'Strafe right'],
   ['jump', 'Jump (hold to hop)'], ['slide', 'Slide / crouch'], ['fire', 'Fire'], ['aim', 'Aim down sights'],
-  ['reload', 'Reload'], ['primary', 'Primary weapon'], ['secondary', 'Sidearm'], ['swap', 'Swap weapon'], ['scoreboard', 'Scoreboard'],
+  ['reload', 'Reload'], ['primary', 'Primary weapon'], ['secondary', 'Sidearm'], ['swap', 'Swap weapon'], ['scoreboard', 'Scoreboard'], ['aimbot', 'Host aimbot on/off'],
 ];
 const DEFAULT_BINDS = {
   forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
   jump: ['Space', ''], slide: ['ShiftLeft', 'KeyC'], fire: ['Mouse0', ''], aim: ['Mouse2', ''],
-  reload: ['KeyR', ''], primary: ['Digit1', ''], secondary: ['Digit2', ''], swap: ['KeyQ', ''], scoreboard: ['Tab', ''],
+  reload: ['KeyR', ''], primary: ['Digit1', ''], secondary: ['Digit2', ''], swap: ['KeyQ', ''], scoreboard: ['Tab', ''], aimbot: ['KeyX', ''],
 };
 const binds = {};
 function loadBinds() { for (const [a] of ACTIONS) binds[a] = (prefs.binds?.[a] || DEFAULT_BINDS[a]).slice(0, 2); }
@@ -777,6 +777,10 @@ const actionsFor = code => ACTIONS.map(x => x[0]).filter(a => binds[a].includes(
 function pressAction(a) {
   if (a === 'scoreboard') { if (running) $('scoreboard').hidden = false; return; }
   if (!running || paused || !player) return;
+  if (a === 'aimbot') {
+    if (!cheatsOK()) { banner('Aimbot unavailable', 'Only the host, offline or in a private game with host aimbot on'); return; }
+    aimbotOn = !aimbotOn; banner(aimbotOn ? 'Aimbot on' : 'Aimbot off'); A.ui(); return;
+  }
   if (a === 'fire') fireQueued = 0.15;
   if (a === 'reload') startReload(player);
   if (a === 'primary') swapTo(player, 0);
@@ -930,6 +934,7 @@ function updateHud(dt) {
   $('crosshair').style.setProperty('--g', `${(currentSpread(p) * 320 + 3).toFixed(1)}px`);
   $('crosshair').style.opacity = vm.ads > 0.5 ? 0 : 1;
   $('scope').classList.toggle('on', scoped(p.w) && vm.ads > 0.85);
+  $('aimbotTag').hidden = !(aimbotOn && cheatsOK());
   if (!$('scoreboard').hidden && (sbT -= dt) <= 0) { sbT = 0.25; $('sbTable').innerHTML = BOARD_HEAD + boardRows(); }
 }
 
@@ -1013,6 +1018,7 @@ function buildCustom() {
   segment($('cDiff'), Object.keys(DIFF_LABEL), custom.diff, v => { custom.diff = v; save(); }, v => DIFF_LABEL[v]);
   segment($('cMap'), ['random', ...MAPS.map(m => m.id)], custom.map, v => { custom.map = v; save(); }, v => (v === 'random' ? 'Random' : MAPS.find(m => m.id === v).name));
   segment($('cGoal'), [10, 20, 30, 50], custom.goal, v => { custom.goal = +v; save(); });
+  segment($('cCheats'), ['off', 'on'], custom.cheats ? 'on' : 'off', v => { custom.cheats = v === 'on'; save(); }, v => (v === 'on' ? 'Allowed' : 'Off'));
   segment($('cTime'), [180, 300, 600, 900], custom.time, v => { custom.time = +v; save(); }, v => `${v / 60} min`);
 }
 function buildMenu() {
@@ -1051,15 +1057,42 @@ const MAX_PLAYERS = 10;
 const hello = () => ({ t: 'hello', name: myName || 'Player', wi: primaryIdx, v: 2 });
 const randomMap = () => MAPS[(Math.random() * MAPS.length) | 0];
 // match rules: public / quick practice use PUBLIC_CFG; custom games use the Custom tab
-const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300 };
+const PUBLIC_CFG = { bots: 9, diff: 'normal', map: 'random', goal: 20, time: 300, cheats: false };
 const custom = Object.assign({ ...PUBLIC_CFG, bots: 5 }, prefs.custom || {});
 let cfg = { ...PUBLIC_CFG };
 function useCfg(c) {
-  cfg = { ...c }; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
+  cfg = { ...c }; aimbotOn = false; diff = DIFF[cfg.diff] || DIFF.normal; GOAL = cfg.goal; MATCH_TIME = cfg.time;
 }
 const nextMap = () => (cfg.map === 'random' ? randomMap() : MAPS.find(m => m.id === cfg.map) || randomMap());
 const DIFF_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard', insane: 'Insane' };
-function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min`; }
+function cfgText() { return `${cfg.bots ? `${cfg.bots} ${DIFF_LABEL[cfg.diff]} bot${cfg.bots === 1 ? '' : 's'}` : 'No bots'} · first to ${cfg.goal} · ${cfg.time / 60} min${cfg.cheats && net.isPrivate ? ' · host aimbot allowed' : ''}`; }
+// host aimbot: offline any time; online only for the host of a private game with it switched on (never public)
+let aimbotOn = false;
+const cheatsOK = () => net.mode === 'offline' || (net.mode === 'host' && net.isPrivate && cfg.cheats);
+const _ah = new V3(), _ae = new V3();
+function aimbot(dt) {
+  if (!aimbotOn || !cheatsOK() || !player.alive || paused) return;
+  if (!(held('aim') || held('fire'))) return;
+  eyePos(player, _ae);
+  let best = null, bestA = 1.6, by = 0, bp = 0;
+  const fy = player.yaw, fp = player.pitch + player.recoil;
+  for (const f of fighters) {
+    if (f === player || !f.alive) continue;
+    _ah.set(f.pos.x, f.pos.y + f.h - 0.21, f.pos.z);
+    const dx = _ah.x - _ae.x, dy = _ah.y - _ae.y, dz = _ah.z - _ae.z, hd = Math.hypot(dx, dz), dist = Math.hypot(hd, dy);
+    if (dist > 120) continue;
+    const yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, hd);
+    const ang = Math.hypot(angDiff(yaw, fy), pitch - fp);
+    if (ang >= bestA) continue;
+    _d.set(dx / dist, dy / dist, dz / dist);
+    if (rayWorld(_ae, _d, dist) < dist - 0.3) continue;
+    best = f; bestA = ang; by = yaw; bp = pitch;
+  }
+  if (!best) return;
+  const k = Math.min(1, dt * 30);
+  player.yaw += angDiff(by, player.yaw) * k;
+  player.pitch = clamp(player.pitch + (bp - player.recoil - player.pitch) * k, -1.5, 1.5);
+}
 function clearFighters() { for (const f of fighters) if (f.avatar) scene.remove(f.avatar); fighters = []; }
 function enterGame() {
   A.initAudio(); A.warmGunshots([...WEAPONS, SECONDARY].map(w => w.snd));
@@ -1357,6 +1390,7 @@ function step(dt) {
   fireQueued -= dt;
   if (player.alive) {
     readPlayerInput();
+    aimbot(dt);
     const want = !paused && $('over').hidden && (player.w.auto ? held('fire') : fireQueued > 0);
     if (want && tryFire(player, currentSpread(player))) fireQueued = 0;
   }
