@@ -189,7 +189,8 @@ body.adfree .ad-rail { display: none; }
 /* ---------- Banner ad under the game, for screens too narrow for side rails ---------- */
 .ad-banner { display: none; height: 90px; margin-top: 10px; }
 .ad-banner .ad-slot { border-radius: 10px; }
-@media (max-width: 1399px) { .play .ad-banner { display: block; } }
+@media (max-width: 1399px) { .ad-banner { display: block; } }
+.ad-banner.inline { margin: 28px 0 4px; }
 @media (max-width: 767px) { .ad-banner { height: 50px; } }
 body.adfree .ad-banner { display: none !important; }
 
